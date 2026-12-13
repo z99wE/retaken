@@ -33,7 +33,7 @@ Close everything else. Terminal at 15pt, warm background. Have
 | 4 | 1:00–1:14 | `/rewind`, then `/tree` | "Rewind. The sandbox was checkpointed before I answered, so this forks the entire room — buyer, transcript, her notes — at that moment. She has no memory of the answer I just took back." |
 | 5 | 1:14–1:38 | the better answer, the new reaction, `bought 6x%` | "Now the test that ordinary practice cannot run: same buyer, same memory, better answer. Did the verdict move, and did the objection change?" |
 | 6 | 1:38–1:58 | `/focus "…"` → three buyers react | "Focus group is the same primitive sideways: one answer, three forks from one checkpoint, three buyers who cannot influence each other." |
-| 7 | 1:58–2:12 | `secondtake export`, then `report.html` scrolled to the diff table | "And it exports the thing a coach actually wants: the branch tree, and the two answers side by side with the delta." |
+| 7 | 1:58–2:12 | `secondtake export`, then `report.html` — the eggplant band with the two answers side by side | "And it exports the thing a coach actually wants: the same buyer on both sides of the rewind, with the delta, and the branch lineage underneath to prove each retry is a separate sandbox." |
 | 8 | 2:12–2:25 | `console.archil.com` sandbox list showing base + forks | "Every branch here is a forked Archil sandbox. Pause is the checkpoint, fork is the rewind, and the buyer's model call runs inside the branch — so the memory fork is the memory the model actually has." |
 | 9 | 2:25–2:35 | repo + `#ArchilHolidayHack` | "Second Take. Repo and the report are in the description." |
 

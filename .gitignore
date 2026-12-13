@@ -6,3 +6,6 @@ __pycache__/
 .pytest_cache/
 *.egg-info/
 .DS_Store
+
+# local design reference (third-party published spec, not redistributed)
+influence.design.md

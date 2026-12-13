@@ -185,10 +185,14 @@ plumbing honest.
 
 `secondtake export` writes:
 
-- **`report.html`** — the branch tree, a "what the rewind changed" table (the answer
-  that lost the buyer next to the one that replaced it, with both likelihoods and
-  the delta), the focus-group table, and every branch's full transcript plus the
-  notes the buyer wrote about you.
+- **`report.html`** — the page a coach opens: the branch lineage as live sandboxes,
+  a single eggplant band carrying the rewind (the answer that lost the buyer next to
+  the one that replaced it, both likelihoods, the delta), the focus group as a
+  comparison grid, and every branch's full transcript plus the notes the buyer wrote
+  about you. The visual system is adapted from Fastly's published `DESIGN.md`: ink on
+  white, the brand red held back to the wordmark and one decorative protractor arc,
+  lime as the only real accent, warm cream cards on hairline borders, and one
+  emphasis band that is spent on the rewind and nowhere else.
 - **`scorecard.md`** — the same thing as something a coach reads in a paid hour:
   per buyer, what was said, what the buyer said back, what stayed unresolved.
 - **`session.json`** — the raw state of every branch, for your own analysis.
