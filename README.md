@@ -13,6 +13,12 @@ that has already heard your weak answer can never be surprised by your better on
 Built for the [Archil Holiday Hackathon](https://archil.com) — every branch is a
 forked Archil sandbox.
 
+> **Measured in the real run** (Muse Ember inside an Archil sandbox, region
+> `aws-us-east-1`): the same buyer went from **5%** on the weak answer to **30%**
+> after a rewind to the pre-answer checkpoint. The focus group then ran that same
+> answer past three buyers forked from one checkpoint and got **25% / 28% / 38%**.
+> Report: `runs/st-demo/report.html`.
+
 ---
 
 ## The problem this actually solves
@@ -207,7 +213,7 @@ plumbing honest.
 ## Tests
 
 ```bash
-python3 -m pytest -q      # 10 tests, no network, no account
+python3 -m pytest -q      # 13 tests, no network, no account
 ```
 
 They check the only claim that matters: after a rewind the fork's transcript and

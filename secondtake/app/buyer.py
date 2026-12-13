@@ -42,8 +42,10 @@ Rules:
 - If the candidate dodges, press the same point harder rather than moving on.
 
 Return JSON only, with exactly these keys:
-{{"reply": str, "bought": 0-100, "stance": "cold"|"cool"|"warm"|"committed",
+{{"reply": str, "bought": int, "stance": "cold"|"cool"|"warm"|"committed",
   "objection": str, "note": str}}
+`bought` must be an integer from 0 to 100 — never true/false, never a word.
+`stance` must be exactly one of the four strings above.
 `objection` is the live reason you are not buying yet, in under 15 words.
 `bought` is how likely you are to sign at this offer today, 0 to 100."""
 
@@ -110,6 +112,7 @@ def _post(url, payload, headers, timeout=90):
     data = json.dumps(payload).encode()
     request = urllib.request.Request(url, data=data, method="POST")
     request.add_header("Content-Type", "application/json")
+    request.add_header("User-Agent", "secondtake/0.1")
     for key, value in headers.items():
         request.add_header(key, value)
     try:
@@ -144,6 +147,37 @@ def parse_json_block(text):
             pass
     return {"reply": text, "bought": 40, "stance": "cold",
             "objection": "unclear answer", "note": ""}
+
+
+STANCES = ("cold", "cool", "warm", "committed")
+
+
+def normalize_result(result, verdict):
+    """Models drift: `bought` arrives as true/false, "85%", or a word.
+
+    The score drives the report, so coerce it here rather than trusting the
+    model's typing. A boolean is read as a yes/no answer.
+    """
+    raw = result.get("bought", verdict.get("bought", 20))
+    if isinstance(raw, bool):
+        raw = 90 if raw else 0
+    try:
+        bought = int(round(float(str(raw).strip().rstrip("%"))))
+    except (TypeError, ValueError):
+        try:
+            bought = int(verdict.get("bought", 20))
+        except (TypeError, ValueError):
+            bought = 20
+    bought = max(0, min(100, bought))
+    stance = str(result.get("stance") or "").strip().lower()
+    if stance not in STANCES:
+        stance = ("committed" if bought >= 75 else "warm" if bought >= 55
+                  else "cool" if bought >= 35 else "cold")
+    result["bought"] = bought
+    result["stance"] = stance
+    result["objection"] = str(result.get("objection") or "").strip()
+    result["note"] = str(result.get("note") or "").strip()
+    return result
 
 
 # ----------------------------------------------------------------- offline
@@ -254,10 +288,8 @@ def main(argv=None):
             doc = (call_openai if cfg["kind"] == "openai" else call_anthropic)(cfg, messages)
             result = parse_json_block(extract_text(doc, cfg["kind"]))
 
-    result.setdefault("bought", verdict.get("bought", 20))
-    result.setdefault("stance", verdict.get("stance", "cold"))
-    result.setdefault("objection", "")
-    result.setdefault("note", "")
+    result.setdefault("reply", "")
+    result = normalize_result(result, verdict)
     result["persona"] = persona_slug
     result["buyer_name"] = persona.get("name", "Buyer")
 

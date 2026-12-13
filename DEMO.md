@@ -6,10 +6,12 @@ Target 2:20. One screen: terminal, then the browser for the report. No slides.
 
 ```bash
 cd ~/shippa/archil-agent
+python3 -m secondtake.cli destroy || true   # free the five Free-plan slots
 rm -rf .secondtake runs
-python3 -m secondtake.cli doctor          # keys present, region, model
-python3 -m secondtake.cli destroy || true
+python3 -m secondtake.cli doctor            # key accepted, region, model
 ```
+
+The demo used NaraRouter's OpenAI-compatible endpoint with `muse-ember-1.1-free`:
 
 Close everything else. Terminal at 15pt, warm background. Have
 `https://console.archil.com` open in a second tab for the last beat, and
