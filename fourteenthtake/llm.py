@@ -1,0 +1,71 @@
+"""Host-side model calls.
+
+The buyer's brain lives inside the sandbox (see `app/buyer.py`). Reading a
+uploaded deck is a host job — there is no reason to put a user's PDF into a VM
+just to extract four fields — so it gets its own client here.
+
+NaraRouter (and Cloudflare in front of it) rejects Python's default
+User-Agent, so every request sends an explicit one.
+"""
+from __future__ import annotations
+
+import json
+import re
+import urllib.error
+import urllib.request
+
+
+def _post(url, payload, headers, timeout=120):
+    data = json.dumps(payload).encode()
+    request = urllib.request.Request(url, data=data, method="POST")
+    request.add_header("Content-Type", "application/json")
+    request.add_header("User-Agent", "fourteenthtake/1.0")
+    for key, value in headers.items():
+        request.add_header(key, value)
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return json.loads(response.read().decode())
+
+
+def available(provider):
+    return bool(provider and provider.get("key"))
+
+
+def complete(messages, provider, timeout=120, json_mode=True, temperature=0.2):
+    """Return the model's text. Raises on transport or provider errors."""
+    kind = provider.get("kind")
+    if kind == "openai":
+        payload = {"model": provider["model"], "messages": messages,
+                   "temperature": temperature}
+        if json_mode:
+            payload["response_format"] = {"type": "json_object"}
+        body = _post(provider["base"] + "/chat/completions", payload,
+                     {"Authorization": "Bearer %s" % provider["key"]}, timeout)
+        return body["choices"][0]["message"]["content"]
+    if kind == "anthropic":
+        system = "\n".join(m["content"] for m in messages if m["role"] == "system")
+        payload = {"model": provider["model"], "max_tokens": 1500,
+                   "system": system, "temperature": temperature,
+                   "messages": [m for m in messages if m["role"] != "system"]}
+        body = _post(provider["base"] + "/v1/messages", payload,
+                     {"x-api-key": provider["key"],
+                      "anthropic-version": "2023-06-01"}, timeout)
+        return "".join(block.get("text", "") for block in body.get("content", []))
+    raise RuntimeError("no model provider configured")
+
+
+def parse_json(text, fallback=None):
+    text = (text or "").strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```[a-zA-Z]*\n?", "", text)
+        text = re.sub(r"```$", "", text).strip()
+    try:
+        return json.loads(text)
+    except ValueError:
+        pass
+    match = re.search(r"\{.*\}", text, re.S)
+    if match:
+        try:
+            return json.loads(match.group(0))
+        except ValueError:
+            pass
+    return fallback

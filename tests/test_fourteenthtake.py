@@ -6,14 +6,14 @@ import pathlib
 
 import pytest
 
-from secondtake import config, report
-from secondtake.session import Session
+from fourteenthtake import config, report
+from fourteenthtake.session import Session
 
 
 @pytest.fixture()
 def room(tmp_path, monkeypatch):
-    monkeypatch.setattr(config, "STATE_DIR", tmp_path / ".secondtake")
-    monkeypatch.setattr(config, "STATE_FILE", tmp_path / ".secondtake" / "state.json")
+    monkeypatch.setattr(config, "STATE_DIR", tmp_path / ".fourteenthtake")
+    monkeypatch.setattr(config, "STATE_FILE", tmp_path / ".fourteenthtake" / "state.json")
     monkeypatch.setattr(config, "ENV_FILE", tmp_path / "no.env")
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
@@ -130,7 +130,7 @@ def test_export_writes_the_artifacts(room, tmp_path):
     report.scorecard(data, out / "scorecard.md")
     page = (out / "report.html").read_text()
     card = (out / "scorecard.md").read_text()
-    assert "Second Take" in page or "Pitch session" in page
+    assert "14th Take" in page or "Pitch session" in page
     assert room.state["session"] in page
     assert "-base" in card
     assert "It costs less than your last hire." in card
@@ -153,14 +153,14 @@ def test_archil_cli_gets_credentials_from_the_env_file(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "ENV_FILE", env_file)
     monkeypatch.delenv("ARCHIL_API_KEY", raising=False)
     monkeypatch.delenv("ARCHIL_REGION", raising=False)
-    from secondtake import box
+    from fourteenthtake import box
     environ = box._cli_env()
     assert environ["ARCHIL_API_KEY"] == "key-from-dotenv"
     assert environ["ARCHIL_REGION"] == "aws-us-west-2"
 
 
 def test_sandbox_names_are_valid_slug_names():
-    from secondtake.session import _slug
+    from fourteenthtake.session import _slug
     assert _slug("My Pitch/Session 01") == "my-pitch-session-01"
     assert len(_slug("x" * 200)) == 63
 
@@ -168,7 +168,7 @@ def test_sandbox_names_are_valid_slug_names():
 def test_model_output_is_normalised_before_it_reaches_the_report():
     import importlib.util
     spec = importlib.util.spec_from_file_location(
-        "buyer", config.PROJECT / "secondtake" / "app" / "buyer.py")
+        "buyer", config.PROJECT / "fourteenthtake" / "app" / "buyer.py")
     buyer = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(buyer)
 

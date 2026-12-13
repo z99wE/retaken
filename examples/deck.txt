@@ -1,0 +1,20 @@
+14th Take — pitch practice with a rewindable buyer
+
+The problem: every founder practises against an AI that remembers their worst
+answer. The retry is contaminated — the bot already knows you flinched.
+
+What it is: a pitch room built from your own deck. Three simulated buyers —
+the person who signs the invoice, the one who was burned last time, and the
+one who has to sell it internally. When an answer loses the room, you rewind:
+the buyer, the transcript and the private notes go back to the checkpoint, so
+the retry is a clean first impression.
+
+Price: $49 per coach per month, or $19 per month for an individual founder.
+
+Who pays: pitch coaches, accelerator leads, and the founders they put in front
+of investors.
+
+Proof points from the pilot:
+- 14 founders ran 3 rewinds each in the first week
+- median verdict moved from 22% to 41% on the retry
+- the exported scorecard replaced the coach's hand-written notes in 9 of 14

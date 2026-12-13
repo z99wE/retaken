@@ -19,7 +19,7 @@ import sys
 import urllib.error
 import urllib.request
 
-DEFAULT_ROOT = "/root/secondtake"
+DEFAULT_ROOT = "/root/fourteenthtake"
 
 SYSTEM = """You are {name}, {role}.
 
@@ -112,7 +112,7 @@ def _post(url, payload, headers, timeout=90):
     data = json.dumps(payload).encode()
     request = urllib.request.Request(url, data=data, method="POST")
     request.add_header("Content-Type", "application/json")
-    request.add_header("User-Agent", "secondtake/0.1")
+    request.add_header("User-Agent", "fourteenthtake/1.0")
     for key, value in headers.items():
         request.add_header(key, value)
     try:
@@ -128,6 +128,20 @@ def extract_text(doc, kind):
         return doc["choices"][0]["message"]["content"]
     parts = doc.get("content") or []
     return "".join(part.get("text", "") for part in parts if part.get("type") == "text")
+
+
+def call_model(cfg, messages):
+    """Call the model, or return None.
+
+    A production buyer never takes the whole session down: a timeout, a 4xx/5xx
+    or a malformed payload falls back to the offline heuristic buyer (marked
+    `offline: true`) instead of crashing the run.
+    """
+    try:
+        doc = (call_openai if cfg["kind"] == "openai" else call_anthropic)(cfg, messages)
+        return parse_json_block(extract_text(doc, cfg["kind"]))
+    except (Exception, SystemExit):
+        return None
 
 
 def parse_json_block(text):
@@ -247,7 +261,16 @@ def main(argv=None):
     }
 
     if args.intro:
-        if cfg["kind"] == "offline":
+        result = None
+        if cfg["kind"] != "offline":
+            messages = [
+                {"role": "system", "content": system_prompt(persona)},
+                {"role": "user", "content":
+                    "The candidate is about to open. Say your opening line as this buyer, "
+                    "then return the JSON."},
+            ]
+            result = call_model(cfg, messages)
+        if result is None:
             result = {
                 "reply": persona.get("opening") or "Go ahead. You have my attention for two minutes.",
                 "bought": verdict.get("bought", 20),
@@ -256,20 +279,9 @@ def main(argv=None):
                 "note": "",
                 "offline": True,
             }
-        else:
-            messages = [
-                {"role": "system", "content": system_prompt(persona)},
-                {"role": "user", "content":
-                    "The candidate is about to open. Say your opening line as this buyer, "
-                    "then return the JSON."},
-            ]
-            doc = (call_openai if cfg["kind"] == "openai" else call_anthropic)(cfg, messages)
-            result = parse_json_block(extract_text(doc, cfg["kind"]))
     else:
-        if cfg["kind"] == "offline":
-            result = heuristic_buyer(persona, args.answer, len(transcript),
-                                     int(verdict.get("bought", 20)))
-        else:
+        result = None
+        if cfg["kind"] != "offline":
             system = system_prompt(persona)
             user = (
                 "WHAT IS BEING SOLD\n%s\n\n"
@@ -285,8 +297,10 @@ def main(argv=None):
             )
             messages = [{"role": "system", "content": system},
                         {"role": "user", "content": user}]
-            doc = (call_openai if cfg["kind"] == "openai" else call_anthropic)(cfg, messages)
-            result = parse_json_block(extract_text(doc, cfg["kind"]))
+            result = call_model(cfg, messages)
+        if result is None:
+            result = heuristic_buyer(persona, args.answer, len(transcript),
+                                     int(verdict.get("bought", 20)))
 
     result.setdefault("reply", "")
     result = normalize_result(result, verdict)

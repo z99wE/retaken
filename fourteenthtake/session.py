@@ -25,7 +25,7 @@ def _dim(text):
     return "%s%s%s" % (DIM, text, OFF)
 
 
-def _slug(text, fallback="secondtake"):
+def _slug(text, fallback="fourteenthtake"):
     """Archil sandbox names are lowercase [a-z0-9-], max 63 characters."""
     text = re.sub(r"[^a-z0-9-]+", "-", (text or "").lower()).strip("-")
     text = re.sub(r"-+", "-", text)
@@ -57,7 +57,7 @@ class Session:
         box = session_obj._new_box(base_name, parent=None, persona=personas_list[0]["slug"])
         files = {
             "offer.json": json.dumps(offer, indent=2),
-            "app/buyer.py": open(config.PROJECT / "secondtake" / "app" / "buyer.py").read(),
+            "app/buyer.py": open(config.PROJECT / "fourteenthtake" / "app" / "buyer.py").read(),
             "state/transcript.json": "[]",
             "state/verdict.json": json.dumps(
                 {"bought": 15, "stance": "cold", "turns": 0}, indent=2),
@@ -74,7 +74,7 @@ class Session:
     def load(cls):
         state = config.load_state()
         if not state.get("session"):
-            raise SystemExit("no session yet — run `secondtake init --offer offer.json`")
+            raise SystemExit("no session yet — run `fourteenthtake init --offer offer.json`")
         return cls(state)
 
     def save(self):
@@ -236,7 +236,7 @@ class Session:
         return name
 
     # ----------------------------------------------------------- focus group
-    def focus(self, answer):
+    def focus(self, answer, show=True):
         """Same answer, three buyers, each in its own branch of the same state."""
         marks = self.state["checkpoints"].get(self.active) or []
         if marks:
@@ -254,8 +254,9 @@ class Session:
             results.append(self._run_buyer(box, answer=answer))
             self._park(name)
         self._park(parent)
-        for result in results:
-            self._render(result)
+        if show:
+            for result in results:
+                self._render(result)
         return results
 
     # ---------------------------------------------------------------- report

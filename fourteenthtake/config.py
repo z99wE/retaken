@@ -1,4 +1,4 @@
-"""Config and the tiny amount of local state Second Take keeps on your machine."""
+"""Config and the tiny amount of local state 14th Take keeps on your machine."""
 from __future__ import annotations
 
 import json
@@ -6,7 +6,7 @@ import os
 import pathlib
 
 PROJECT = pathlib.Path(__file__).resolve().parent.parent
-STATE_DIR = PROJECT / ".secondtake"
+STATE_DIR = PROJECT / ".fourteenthtake"
 STATE_FILE = STATE_DIR / "state.json"
 ENV_FILE = PROJECT / ".env"
 
@@ -17,7 +17,7 @@ CONTROL_HOSTS = {
     "gcp-us-central1": "control.blue.us-central1.gcp.prod.archil.com",
 }
 
-BOX_ROOT = "/root/secondtake"
+BOX_ROOT = "/root/fourteenthtake"
 DEFAULT_IMAGE = "python:3.13"
 
 
@@ -47,7 +47,7 @@ def env(name: str, default: str = "") -> str:
 def model_provider() -> dict:
     """Which model endpoint the in-box buyer should call.
 
-    Second Take ships no model key of its own. The buyer runs inside the sandbox
+    14th Take ships no model key of its own. The buyer runs inside the sandbox
     and calls a provider over the sandbox's network, which on Archil's Free plan
     is an allowlist that already includes every major model API.
     """

@@ -1,4 +1,4 @@
-"""`secondtake` — pitch practice where the buyer's memory can be rewound."""
+"""`fourteenthtake` — pitch practice where the buyer's memory can be rewound."""
 from __future__ import annotations
 
 import argparse
@@ -11,7 +11,7 @@ import sys
 from . import config, personas, report
 from .session import Session, DIM, OFF, BOLD, GREEN, RED, YELLOW
 
-PROG = "secondtake"
+PROG = "fourteenthtake"
 
 
 def _head(title):
@@ -124,9 +124,15 @@ def cmd_export(args):
              stats["rewinds"], stats["rewind_gain"]))
 
 
+def cmd_web(args):
+    from . import web
+    kind = "local" if args.local else None
+    web.serve(port=args.port, kind=kind, open_browser=not args.no_open)
+
+
 def cmd_practice(args):
     session = Session.load()
-    print("%sSecond Take%s — %s" % (BOLD, OFF,
+    print("%s14th Take%s — %s" % (BOLD, OFF,
                                    session.state.get("session", "session")))
     print("%s/rewind  /tree  /focus <answer>  /who <persona>  /export  /quit%s"
           % (DIM, OFF))
@@ -184,7 +190,7 @@ def cmd_destroy(args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog=PROG, description=__doc__)
-    sub = parser.add_subparsers(dest="cmd", required=True)
+    sub = parser.add_subparsers(dest="cmd")
 
     p = sub.add_parser("doctor", help="show config and what is wired up")
     p.set_defaults(func=cmd_doctor)
@@ -194,6 +200,12 @@ def main(argv=None):
     p.add_argument("--local", action="store_true", help="use a local directory instead of Archil")
     p.add_argument("--name", default=None)
     p.set_defaults(func=cmd_init)
+
+    p = sub.add_parser("web", help="open the app: upload a deck, practise, export")
+    p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--local", action="store_true", help="use local directories, not Archil")
+    p.add_argument("--no-open", action="store_true")
+    p.set_defaults(func=cmd_web)
 
     p = sub.add_parser("practice", help="interactive pitch loop")
     p.set_defaults(func=cmd_practice)
@@ -228,6 +240,8 @@ def main(argv=None):
     p.set_defaults(func=cmd_destroy)
 
     args = parser.parse_args(argv)
+    if not getattr(args, "cmd", None):
+        args = parser.parse_args(["web"])
     args.func(args)
     return 0
 

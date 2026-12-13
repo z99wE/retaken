@@ -1,4 +1,4 @@
-# Second Take
+# 14th Take
 
 **Pitch practice where the buyer can be rewound.**
 
@@ -33,7 +33,7 @@ it knows you flinched, it knows the objection it raised, and it grades the retry
 against what it just heard. The retry is contaminated, so you learn nothing about
 whether the better answer actually worked.
 
-Second Take makes the state explicit and forkable:
+14th Take makes the state explicit and forkable:
 
 | Thing | Where it lives |
 |---|---|
@@ -50,9 +50,9 @@ not prompt surgery — it is `fork`.
 
 ```
 you answer            →  sandbox pauses (checkpoint) → resumes → buyer replies → notes written to disk
-you lost the buyer    →  secondtake rewind           → fork of that checkpoint
+you lost the buyer    →  fourteenthtake rewind           → fork of that checkpoint
 you answer again      →  same buyer, memory ends before your bad answer
-you compare           →  secondtake tree / export    → both branches side by side, with the delta
+you compare           →  fourteenthtake tree / export    → both branches side by side, with the delta
 ```
 
 **Focus group** is the same primitive pointed sideways: one answer, three forks,
@@ -80,7 +80,7 @@ Archil is the product's state machine, not its hosting.
    no network configuration.
 5. **The model key never touches the disk.** It is passed per run
    (`archil sandbox run --env ST_PROVIDER_KEY=…`) and never written into the
-   sandbox, the transcript or `.secondtake/`. Asserted by a test.
+   sandbox, the transcript or `.fourteenthtake/`. Asserted by a test.
 
 ```
         ┌──────── sandbox: st-…-base ────────┐
@@ -110,53 +110,44 @@ something that reads like a rewind. What you cannot get that way:
   offer, no replaying the transcript into a context window.
 - **A session that outlives your laptop.** Paused sandboxes bill nothing; the whole
   room is still there tomorrow, on any machine, from the branch tree in
-  `.secondtake/state.json`.
+  `.fourteenthtake/state.json`.
 - **Three independent buyers from one moment.** Focus-group branches cannot leak
   into one another because their filesystems are separate.
 
 ## Quickstart
 
 ```bash
-git clone <this repo> && cd secondtake
-cp .env.example .env          # ARCHIL_API_KEY + OPENAI_API_KEY
-python3 -m pip install -e .
-
-secondtake doctor             # config, region, model, session
-secondtake init --offer examples/offer.json
-secondtake practice
+git clone <this repo> && cd archil-agent
+cp .env.example .env          # ARCHIL_API_KEY + ARCHIL_REGION + OPENAI_API_KEY/BASE_URL/ST_MODEL
+python3 -m fourteenthtake.cli doctor
+python3 -m fourteenthtake.cli web
 ```
 
-Inside `practice`:
+`web` opens the app at `http://127.0.0.1:8765`.
 
-```
-you > It's $49 a month. You already charge $250 an hour.
-Dana · number
-   That's not a payback case. What do I stop paying for?
-   bought ███·······  31%  no payback case
+### The user journey
 
-you > /rewind
-rewound → branch st-…-r1 (from checkpoint chk-003)
-the buyer remembers only what happened before the answer you took back
+1. **Drop a deck** (PDF, PPTX, DOCX, TXT, MD). 14th Take reads it locally, extracts the text, and drafts the deal — product, one-line pitch, price, buyer, proof points. Edit anything.
+2. **Enter the room.** A simulated buyer built from the deal opens with the objection they actually care about. You answer the way you would in the real meeting.
+3. **Take it back.** When an answer lands badly, hit **Rewind my last answer**. The app checkpoints the sandbox before every answer and forks from that checkpoint — the buyer's transcript, notes and verdict are restored. Same buyer, no memory of the answer you took back.
+4. **Pressure-test it.** Run one answer past three buyers (finance, burned skeptic, internal champion). Each is a separate fork from the same checkpoint; they never see each other.
+5. **Keep the report.** Export writes `runs/<session>/report.html` and `scorecard.md` — both sides of the rewind, the delta, the focus-group spread, and every transcript.
 
-you > Because your founder fumbles the pricing question in front of the one
-      investor who matters, and you hear about it afterwards. You get the
-      scorecard before your paid hour.
-Dana · number
-   …
-```
+No Archil account yet? `python3 -m fourteenthtake.cli web --local` runs the same checkpoint/fork flow against local directories.
 
-Other commands:
+### CLI (same engine)
 
 | command | what it does |
 |---|---|
-| `secondtake say "…"` | one turn, scriptable |
-| `secondtake rewind [n]` | fork the checkpoint from `n` answers ago |
-| `secondtake focus "…"` | same answer, three buyers, three branches |
-| `secondtake switch skeptic` | put a different buyer in the room (forks the state) |
-| `secondtake tree` | the branch tree with each buyer's likelihood |
-| `secondtake export` | `runs/<session>/report.html` + `scorecard.md` |
-| `secondtake destroy` | delete every sandbox in the session, deepest first |
-| `--local` on `init` | run the identical logic against a local directory |
+| `fourteenthtake web` | the app (upload → room → rewind → focus group → report) |
+| `fourteenthtake practice --offer examples/offer.json` | interactive terminal session |
+| `fourteenthtake say "…"` | one turn, scriptable |
+| `fourteenthtake rewind [n]` | fork the checkpoint from `n` answers ago |
+| `fourteenthtake focus "…"` | same answer, three buyers, three branches |
+| `fourteenthtake switch skeptic` | put a different buyer in the room (forks the state) |
+| `fourteenthtake tree` | the branch tree with each buyer's likelihood |
+| `fourteenthtake export` | `runs/<session>/report.html` + `scorecard.md` |
+| `fourteenthtake destroy` | delete every sandbox in the session |
 
 `--local` exists so the pipeline can be developed and tested with no account and
 no network: `LocalBox` implements `pause` as "copy the tree" and `fork` as "copy
@@ -166,7 +157,7 @@ the snapshot", which is the same semantics with none of the guarantees.
 
 ```json
 {
-  "product": "Second Take",
+  "product": "14th Take",
   "what": "one paragraph on what it does",
   "price": "what it costs, in the buyer's units",
   "buyer": "who you are pitching",
@@ -183,7 +174,7 @@ plumbing honest.
 
 ## What you get out
 
-`secondtake export` writes:
+`fourteenthtake export` writes:
 
 - **`report.html`** — the page a coach opens: the branch lineage as live sandboxes,
   a single eggplant band carrying the rewind (the answer that lost the buyer next to
@@ -231,7 +222,7 @@ model key never reaches disk.
 The buyer is the person already paid to prepare other people for a room:
 
 - **Pitch coaches and accelerator leads.** $150–350 an hour, and they cannot be in
-  the room while the founder practises alone. Second Take hands them a scorecard
+  the room while the founder practises alone. 14th Take hands them a scorecard
   *before* the paid hour: which objection killed the founder, what they said, what
   the retry changed. $49/month per coach.
 - **Individuals prepping for a specific room** (demo day, board meeting, interview).

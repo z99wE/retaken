@@ -1,5 +1,5 @@
 .env
-.secondtake/
+.fourteenthtake/
 runs/
 __pycache__/
 *.pyc
@@ -9,3 +9,4 @@ __pycache__/
 
 # local design reference (third-party published spec, not redistributed)
 influence.design.md
+.secondtake/

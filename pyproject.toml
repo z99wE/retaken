@@ -3,26 +3,26 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "secondtake"
-version = "0.1.0"
+name = "fourteenth-take"
+version = "1.0.0"
 description = "Pitch practice where the buyer's memory can be rewound. Runs on Archil sandboxes."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
-authors = [{ name = "Second Take" }]
+authors = [{ name = "14th Take" }]
 dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]
 
 [project.scripts]
-secondtake = "secondtake.cli:main"
+fourteenthtake = "fourteenthtake.cli:main"
 
 [tool.setuptools]
-packages = ["secondtake"]
+packages = ["fourteenthtake"]
 
 [tool.setuptools.package-data]
-secondtake = ["app/*.py"]
+fourteenthtake = ["app/*.py", "ui/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

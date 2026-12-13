@@ -20,14 +20,15 @@ CSS = """
   --ink:#000000; --ink-soft:#25201e; --ink-muted:#444639; --ink-weak:#8e8681;
   --canvas:#ffffff; --cream:#f4eeec; --hairline:#c4b9b3; --surface:#e2d8d5;
   --link:#00759c; --status-red:#e9190c;
-  --display:"Space Grotesk","ES Rebond Grotesque","Inter Display",sans-serif;
+  --display:"Inter Display","ES Rebond Grotesque",Inter,sans-serif;
   --body:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
 * { box-sizing:border-box; }
 html { -webkit-text-size-adjust:100%; }
 body { margin:0; background:var(--canvas); color:var(--ink);
-  font:16px/1.5 var(--body); -webkit-font-smoothing:antialiased; }
-h1,h2,h3 { font-family:var(--display); font-weight:500; margin:0; letter-spacing:0; }
+  font:16px/1.5 var(--body); -webkit-font-smoothing:antialiased; font-optical-sizing:auto; }
+h1,h2,h3 { font-family:var(--display); font-weight:500; margin:0; letter-spacing:-0.02em;
+  font-optical-sizing:auto; }
 p { margin:0; }
 a { color:var(--link); }
 code { font-family:var(--body); font-size:13px; font-weight:500; background:var(--cream);
@@ -366,7 +367,7 @@ def render(data, out_path):
     focus = [b for b in branches if "-f" in b["name"]]
     product = offer.get("product") or "Pitch session"
     title = ("%s — practice report" % product
-             if "second take" in product.lower() else "%s — Second Take" % product)
+             if "14th take" in product.lower() else "%s — 14th Take" % product)
 
     parts = ["<!doctype html><html lang='en'><head><meta charset='utf-8'>",
              "<meta name='viewport' content='width=device-width,initial-scale=1'>",
@@ -376,12 +377,12 @@ def render(data, out_path):
              "<link rel='preconnect' href='https://fonts.googleapis.com'>",
              "<link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>",
              "<link rel='stylesheet' href='https://fonts.googleapis.com/css2?"
-             "family=Inter:wght@400;500;700&family=Space+Grotesk:wght@500;700"
+             "family=Inter:opsz,wght@14..32,400..700"
              "&display=swap'>",
              "<style>%s</style></head><body>" % CSS]
 
     parts.append("<div class='nav'><div class='wrap'><span class='wordmark'>"
-                 "Second Take</span><span class='nav-meta'>practice report · "
+                 "14th Take</span><span class='nav-meta'>practice report · "
                  "<code>%s</code></span></div></div>" % e(data["session"]))
 
     parts.append("<div class='hero'>%s<div class='wrap'>" % _arc())
