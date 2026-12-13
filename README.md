@@ -195,7 +195,8 @@ plumbing honest.
 - **Five concurrent sandboxes on the Free plan.** A session plus three focus-group
   forks fits; a fourth fork does not. Rewind targets are separate sandboxes too.
 - **30-minute session cap and 1 sandbox-hour per month** on Free. Paused sandboxes
-  are free, which is why every turn pauses rather than idling.
+  bill nothing, so finished branches are parked as soon as the fork is made and only
+  the branch you are actually talking to stays running.
 - **Simulated buyers are practice partners, not market research.** They are
   plausible objections, not evidence about your market. The product says this on
   screen and in the report.

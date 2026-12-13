@@ -37,6 +37,14 @@ def cmd_doctor(args):
     print("  backend          %s" % (state.get("kind") or "none"))
     npx = shutil.which("npx")
     print("  npx              %s" % (npx or "missing (only needed against real sandboxes)"))
+    if cfg["key"]:
+        try:
+            from .box import ArchilBox
+            data = ArchilBox(None, "doctor")._req("GET", "/api/sandboxes?limit=1", timeout=15)
+            found = len(data.get("sandboxes", []))
+            print("  live check       key accepted · %d sandbox(es) on this account" % found)
+        except Exception as exc:
+            print("  live check       failed: %s" % str(exc)[:160])
     if not provider["key"]:
         print()
         print("  Set OPENAI_API_KEY (or ANTHROPIC_API_KEY) in .env to use a real buyer.")

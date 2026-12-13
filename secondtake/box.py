@@ -33,6 +33,20 @@ def _archil_argv() -> list:
     return ["npx", "-y", "archil@latest"]
 
 
+def _cli_env() -> dict:
+    """The CLI reads ARCHIL_API_KEY/REGION from its environment.
+
+    `.env` is parsed by us, not exported by the shell, so the subprocess would
+    otherwise start unauthenticated even though the HTTP path works.
+    """
+    cfg = archil_config()
+    environ = dict(os.environ)
+    if cfg["key"]:
+        environ["ARCHIL_API_KEY"] = cfg["key"]
+    environ["ARCHIL_REGION"] = cfg["region"]
+    return environ
+
+
 def _untar_blob(blob: bytes) -> dict:
     files = {}
     with tarfile.open(fileobj=io.BytesIO(blob), mode="r:gz") as tar:
@@ -127,16 +141,36 @@ class ArchilBox(Box):
         raise RuntimeError("sandbox %s did not reach %s in %ss" % (self.name, statuses, timeout))
 
     # -- contract ------------------------------------------------------
+    def _ensure_running(self, timeout=180):
+        """A Free-plan sandbox auto-pauses at its session cap; wake it first."""
+        status = self.status()
+        if status == "running":
+            return
+        if status in ("pending", "starting", "resuming"):
+            self._wait(("running",), timeout=timeout)
+            return
+        if status == "pausing":
+            self._wait(("paused",), timeout=timeout)
+            status = "paused"
+        if status == "paused":
+            self.resume()
+            return
+        raise RuntimeError(
+            "sandbox %s is %s; a stopped sandbox cannot be resumed — recreate the session"
+            % (self.name, status))
+
     def run(self, argv, env=None, timeout=180):
+        self._ensure_running()
         cmd = _archil_argv() + [
             "--region", archil_config()["region"],
             "sandbox", "run", "-o", "json",
         ]
         for key, value in (env or {}).items():
             cmd += ["--env", "%s=%s" % (key, value)]
-        cmd += ["--timeout", str(timeout), "--", self.name]
+        cmd += ["--timeout", str(timeout), self.name, "--"]
         cmd += list(argv)
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout + 60)
+        proc = subprocess.run(cmd, capture_output=True, text=True,
+                              timeout=timeout + 60, env=_cli_env())
         payload = None
         if proc.stdout.strip():
             try:
@@ -144,10 +178,14 @@ class ArchilBox(Box):
             except ValueError:
                 payload = None
         if isinstance(payload, dict) and ("stdout" in payload or "exitCode" in payload):
+            status = payload.get("status", "completed")
+            code = payload.get("exitCode")
+            if code is None:
+                code = 0 if status == "completed" else 1
             return {
-                "exit": payload.get("exitCode", proc.returncode),
+                "exit": code,
                 "stdout": payload.get("stdout", "") or "",
-                "stderr": payload.get("stderr", "") or "",
+                "stderr": payload.get("stderr", "") or payload.get("exitReason", "") or "",
             }
         return {"exit": proc.returncode, "stdout": proc.stdout, "stderr": proc.stderr}
 
@@ -170,7 +208,14 @@ class ArchilBox(Box):
         return result
 
     def get(self, paths):
-        targets = " ".join("%s/%s" % (BOX_ROOT, p.lstrip("/")) for p in paths)
+        relative = []
+        box_root = BOX_ROOT.strip("/")
+        for path in paths:
+            rel = path.lstrip("/")
+            if rel.startswith(box_root + "/"):
+                rel = rel[len(box_root) + 1:]
+            relative.append(rel or ".")
+        targets = " ".join(relative)
         command = "cd %s && tar czf - %s 2>/dev/null | base64" % (BOX_ROOT, targets)
         result = self.run(["sh", "-c", command], timeout=120)
         raw = "".join(result["stdout"].split())

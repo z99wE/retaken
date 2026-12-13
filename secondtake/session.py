@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 
 from . import config, personas
@@ -24,6 +25,13 @@ def _dim(text):
     return "%s%s%s" % (DIM, text, OFF)
 
 
+def _slug(text, fallback="secondtake"):
+    """Archil sandbox names are lowercase [a-z0-9-], max 63 characters."""
+    text = re.sub(r"[^a-z0-9-]+", "-", (text or "").lower()).strip("-")
+    text = re.sub(r"-+", "-", text)
+    return (text[:63].strip("-") or fallback)
+
+
 class Session:
     def __init__(self, state):
         self.state = state
@@ -33,7 +41,7 @@ class Session:
     def create(cls, offer_path, kind="local", name=None):
         offer = json.loads(open(offer_path).read())
         stamp = time.strftime("%Y%m%d-%H%M%S")
-        session = name or "st-%s" % stamp
+        session = _slug(name, "st-%s" % stamp) if name else "st-%s" % stamp
         personas_list = personas.build(offer)
         base_name = "%s-base" % session
         state = {
@@ -73,6 +81,7 @@ class Session:
         config.save_state(self.state)
 
     def _new_box(self, name, parent=None, persona=None, checkpoint=None):
+        name = _slug(name)
         kind = self.state["kind"]
         if kind == "local":
             if parent:
@@ -108,6 +117,15 @@ class Session:
             return LocalBox(name)
         info = self.state["boxes"][name]
         return ArchilBox(info["id"], name)
+
+    def _park(self, name):
+        """Pause a branch we are done with: paused time is free on Archil."""
+        if self.state["kind"] != "archil" or name not in self.state["boxes"]:
+            return
+        try:
+            self.box(name).pause()
+        except Exception:
+            pass  # a branch that will not pause must not break the turn
 
     @property
     def active(self):
@@ -201,6 +219,7 @@ class Session:
         self.state["active"] = name
         self.state["boxes"][name]["checkpoint"] = checkpoint
         self.save()
+        self._park(parent)
         return name
 
     def switch(self, slug):
@@ -213,6 +232,7 @@ class Session:
         self.box(name).put({"state/persona": slug})
         self.state["active"] = name
         self.save()
+        self._park(parent)
         return name
 
     # ----------------------------------------------------------- focus group
@@ -232,6 +252,8 @@ class Session:
             box.put({"state/persona": persona["slug"]})
             self.save()
             results.append(self._run_buyer(box, answer=answer))
+            self._park(name)
+        self._park(parent)
         for result in results:
             self._render(result)
         return results
@@ -285,4 +307,5 @@ class Session:
                 elif path.startswith("personas/"):
                     entry["personas"][path[len("personas/"):-5]] = json.loads(text)
             data["boxes"][name] = entry
+            self._park(name)
         return data

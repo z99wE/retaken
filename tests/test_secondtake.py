@@ -144,3 +144,21 @@ def test_model_key_is_never_written_to_the_session(room):
     for path in root.rglob("*"):
         if path.is_file():
             assert secret not in path.read_text(errors="ignore"), path
+
+
+def test_archil_cli_gets_credentials_from_the_env_file(tmp_path, monkeypatch):
+    env_file = tmp_path / ".env"
+    env_file.write_text("ARCHIL_API_KEY=key-from-dotenv\nARCHIL_REGION=aws-us-west-2\n")
+    monkeypatch.setattr(config, "ENV_FILE", env_file)
+    monkeypatch.delenv("ARCHIL_API_KEY", raising=False)
+    monkeypatch.delenv("ARCHIL_REGION", raising=False)
+    from secondtake import box
+    environ = box._cli_env()
+    assert environ["ARCHIL_API_KEY"] == "key-from-dotenv"
+    assert environ["ARCHIL_REGION"] == "aws-us-west-2"
+
+
+def test_sandbox_names_are_valid_slug_names():
+    from secondtake.session import _slug
+    assert _slug("My Pitch/Session 01") == "my-pitch-session-01"
+    assert len(_slug("x" * 200)) == 63

@@ -21,7 +21,8 @@ BOX_ROOT = "/root/secondtake"
 DEFAULT_IMAGE = "python:3.13"
 
 
-def read_env_file(path: pathlib.Path = ENV_FILE) -> dict:
+def read_env_file(path: pathlib.Path = None) -> dict:
+    path = path or ENV_FILE
     out = {}
     try:
         text = path.read_text()
