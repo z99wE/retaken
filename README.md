@@ -6,6 +6,7 @@ Retaken is an AI practice room for interviews, pitches, and high-stakes conversa
 
 - **Live app:** https://retaken.viktosou.workers.dev
 - **GitHub:** https://github.com/z99wE/retaken
+- **Runs on Archil:** uses Archil sandboxes, sandbox disk/state, and checkpoint/fork for real rewinds.
 - **Demo video:** `runs/full-check-hd/retaken-full-hd.mp4` (local artifact)
 - **Swarm preview:**
 
@@ -140,6 +141,15 @@ cloudflare/   deployed web app
 tests/        tests
 runs/         local demo/report artifacts
 ```
+
+## How this runs on Archil
+
+This project runs on **Archil**.
+
+- **Archil sandboxes:** each practice session runs in an Archil sandbox (its own isolated computer).
+- **Archil disk/state:** the CV/notes, transcript, evaluator memory, and score files live on the sandbox disk.
+- **Archil checkpoints/forks:** before every answer Retaken creates a checkpoint, and a retake uses an Archil fork from that checkpoint so the evaluator returns to the exact earlier state.
+- **Runs inside the sandbox:** evaluator logic runs inside the Archil sandbox, so the memory and execution move together when the sandbox is forked.
 
 ## Notes
 
