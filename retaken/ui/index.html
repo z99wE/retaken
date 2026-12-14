@@ -1748,7 +1748,8 @@ button{cursor:pointer}
     <div class="byok-head">
       <div>
         <h3 id="byok-title">Connection settings</h3>
-        <p class="fine">Choose where your practice runs and, if you want more personalized feedback, add your own AI key. These settings stay in this browser session only.</p>
+        <p class="fine">Choose where your practice runs and add your own AI key for live feedback. Keys you enter here stay in this browser session only.</p>
+        <div class="sim-meta" id="byok-live-status" style="margin-top:8px">Checking configured keys…</div>
       </div>
       <button class="btn ghost xs" id="byok-close-btn" type="button">Close</button>
     </div>
@@ -1775,7 +1776,7 @@ button{cursor:pointer}
         <div id="byok-pane-archil">
           <div class="grid2">
             <div class="field">
-              <label for="byok-archil-key">Hosted space access key (optional)</label>
+              <label for="byok-archil-key">Hosted space access key (Archil, optional)</label>
               <div class="key-input-wrap">
                 <input id="byok-archil-key" type="password" autocomplete="off" placeholder="Paste key if you have one">
                 <button class="btn ghost xs toggle-vis" data-target="byok-archil-key" type="button">Show</button>
@@ -1847,7 +1848,7 @@ button{cursor:pointer}
             </select>
           </div>
           <div class="field">
-            <label for="byok-model-key">AI key</label>
+            <label for="byok-model-key">AI key (OpenAI-compatible / NaraRouter)</label>
             <div class="key-input-wrap">
               <input id="byok-model-key" type="password" autocomplete="off" placeholder="Paste your key">
               <button class="btn ghost xs toggle-vis" data-target="byok-model-key" type="button">Show</button>
@@ -3225,8 +3226,21 @@ document.querySelectorAll("#provider-grid-modal .provider-card").forEach((card) 
   });
 });
 
+async function refreshByokStatus() {
+  const el = $("byok-live-status");
+  try {
+    const s = state.status || await api("/api/status");
+    const vm = s.archil ? "Hosted VM key: configured on server." : (s.http_vm ? "Custom VM: configured." : "Hosted VM key: not set on server.");
+    const model = s.model_ready ? `AI model key: ready (${s.model || "configured"}).` : "AI model key: not set (practice mode).";
+    el.textContent = vm + " " + model + " You can also paste your own keys below for this browser session.";
+  } catch (e) {
+    el.textContent = "Could not check server key status. You can still paste keys below for this browser session.";
+  }
+}
+
 function openByok() {
   populateByokDialog();
+  refreshByokStatus();
   const dlg = $("byok-dialog");
   if (dlg.showModal) dlg.showModal();
   else dlg.setAttribute("open", "");

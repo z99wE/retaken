@@ -232,6 +232,55 @@ def test_focus_group_can_run_multiple_times_without_collision(room):
     assert len(focus_boxes) == 6
 
 
+def test_focus_group_is_resilient_to_one_agent_failure(room, monkeypatch):
+    room.say("opening")
+    real = room._run_buyer
+
+    def flaky(box, answer=None):
+        persona = (box.get(["state/persona"]).get("state/persona") or b"").decode().strip()
+        if persona == "skeptic":
+            raise RuntimeError("rate limited")
+        return real(box, answer=answer)
+
+    monkeypatch.setattr(room, "_run_buyer", flaky)
+    results = room.focus("A clear answer with 40% savings and two named customers.", show=False)
+    assert len(results) == 6
+    failed = [r for r in results if r.get("ok") is False]
+    ok = [r for r in results if r.get("ok") is True]
+    assert len(failed) == 1
+    assert failed[0]["persona"] == "skeptic"
+    assert len(ok) == 5
+
+
+def test_llm_post_retries_on_429(monkeypatch):
+    import io
+    import urllib.error
+    from retaken import llm
+
+    calls = {"n": 0}
+
+    class FakeResp:
+        def read(self):
+            return b'{"choices":[{"message":{"content":"ok"}}]}'
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            pass
+
+    def fake_urlopen(req, timeout=120):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise urllib.error.HTTPError(req.full_url, 429, "rate", {"Retry-After": "0"}, io.BytesIO(b"slow down"))
+        return FakeResp()
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    out = llm._post("https://x.test/v1/chat/completions", {"x": 1}, {"Authorization": "Bearer k"}, timeout=1)
+    assert calls["n"] == 2
+    assert out["choices"][0]["message"]["content"] == "ok"
+
+
+
 def test_web_app_full_journey_and_routes(tmp_path, monkeypatch):
     import threading
     import urllib.request
