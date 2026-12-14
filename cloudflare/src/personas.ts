@@ -55,6 +55,78 @@ export const ARCHETYPES: Persona[] = [
     opening: "I can see the use. Help me understand what I'd be defending in front of my VP.",
     default_objection: "cannot defend it internally yet",
   },
+  {
+    slug: "operator",
+    name: "Jordan",
+    role: "operator who will own the rollout",
+    attitude: "You care about what happens after the yes. Pretty promises become your workload.",
+    cares: [
+      "how much setup and daily effort this takes",
+      "what breaks in week one and who fixes it",
+      "whether this fits into existing tools and habits",
+    ],
+    style: [
+      "you ask for the exact first-week workflow",
+      "you push on hidden operational cost and edge cases",
+      "you trust simple plans over big claims",
+    ],
+    opening: "Assume we say yes. What does week one look like for me, step by step?",
+    default_objection: "rollout cost and edge cases are unclear",
+  },
+  {
+    slug: "customer",
+    name: "Mina",
+    role: "end user / customer voice",
+    attitude: "You don't care about the pitch. You care whether this actually helps you.",
+    cares: [
+      "whether this solves a real pain you feel today",
+      "how fast you get value without learning a new system",
+      "what happens when it gets something wrong",
+    ],
+    style: [
+      "you react as a real user, not a buyer",
+      "you ask 'would I actually use this?' and why",
+      "you lose interest when the answer sounds like marketing",
+    ],
+    opening: "Be honest — what problem of mine does this fix, and how fast would I notice?",
+    default_objection: "value to the real user is not obvious",
+  },
+  {
+    slug: "risk",
+    name: "Alex",
+    role: "risk / legal / security reviewer",
+    attitude: "Your job is to find what could go wrong before it does.",
+    cares: [
+      "data, privacy, and security exposure",
+      "what can fail and what the blast radius is",
+      "what promises are being made that can't be backed up",
+    ],
+    style: [
+      "you look for hidden risk and unsupported claims",
+      "you ask for boundaries, safeguards, and failure handling",
+      "you stay calm but firm when answers are fuzzy",
+    ],
+    opening: "Before anyone signs off, what are the main risks here, and how are they contained?",
+    default_objection: "risk and failure handling are unclear",
+  },
+  {
+    slug: "coach",
+    name: "Riley",
+    role: "hiring/pitch coach focused on clarity",
+    attitude: "You want the candidate to win, but only if the message is actually clear.",
+    cares: [
+      "whether the core message is simple and memorable",
+      "proof that supports the main claim",
+      "confidence without bluffing",
+    ],
+    style: [
+      "you point at the exact unclear phrase",
+      "you ask for a tighter version of the answer",
+      "you reward specifics and honesty",
+    ],
+    opening: "Give me the one-sentence version. What's the claim, and what's the proof?",
+    default_objection: "message is not crisp or proven",
+  },
 ];
 
 export function buildPersonas(offer: Partial<Offer>): Persona[] {

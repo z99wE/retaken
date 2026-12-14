@@ -294,17 +294,22 @@ class Session:
             checkpoint = self.checkpoint()
         parent = self.active
 
-        # Keep focus group strictly at 3 parallel forks (fits Archil 5-sandbox cap)
+        # Run a real swarm. Keep sandboxed providers conservative; local can run larger.
         try:
             offer_raw = self.box(parent).get(["offer.json"]).get("offer.json", b"{}")
             offer_doc = json.loads(offer_raw)
         except Exception:
             offer_doc = {}
         available = personas.build(offer_doc)
+        kind = self.state.get("kind") or "local"
+        max_agents = 6 if kind == "local" else 3
         if any(p["slug"] == "target" for p in available):
-            panel = [p for p in available if p["slug"] in ("target", "number", "skeptic")][:3]
+            preferred = ["target", "number", "skeptic", "champion", "operator", "customer", "risk", "coach"]
         else:
-            panel = [p for p in available if p["slug"] in ("number", "skeptic", "champion")][:3]
+            preferred = ["number", "skeptic", "champion", "operator", "customer", "risk", "coach"]
+        panel = [p for p in available if p["slug"] in preferred]
+        panel.sort(key=lambda p: preferred.index(p["slug"]))
+        panel = panel[:max_agents]
 
         results = []
         for persona in panel:

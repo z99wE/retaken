@@ -1244,9 +1244,14 @@ export class RetakenSessionDO implements DurableObject {
             }
             const available = buildPersonas(offerDoc);
             const hasTarget = available.some((p) => p.slug === "target");
+            const preferred = hasTarget
+              ? ["target", "number", "skeptic", "champion", "operator", "customer", "risk", "coach"]
+              : ["number", "skeptic", "champion", "operator", "customer", "risk", "coach"];
+            const maxAgents = st.kind === "local" ? 6 : 3;
             const panel = available
-              .filter((p) => (hasTarget ? ["target", "number", "skeptic"] : ["number", "skeptic", "champion"]).includes(p.slug))
-              .slice(0, 3);
+              .filter((p) => preferred.includes(p.slug))
+              .sort((a, b) => preferred.indexOf(a.slug) - preferred.indexOf(b.slug))
+              .slice(0, maxAgents);
 
             const results: Array<TurnResult & { ok?: boolean; error?: string }> = [];
             for (const p of panel) {

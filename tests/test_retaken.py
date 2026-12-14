@@ -34,7 +34,14 @@ def read(box, rel):
 def test_init_seeds_three_buyers(room):
     files = room.box().get(["personas", "offer.json", "state"])
     names = sorted(k for k in files if k.startswith("personas/"))
-    assert names == ["personas/champion.json", "personas/number.json", "personas/skeptic.json"]
+    assert "personas/champion.json" in names
+    assert "personas/number.json" in names
+    assert "personas/skeptic.json" in names
+    assert "personas/operator.json" in names
+    assert "personas/customer.json" in names
+    assert "personas/risk.json" in names
+    assert "personas/coach.json" in names
+    assert len(names) == 7
     assert json.loads(files["state/transcript.json"]) == []
     assert "Test Co" in files["offer.json"].decode()
 
@@ -107,9 +114,9 @@ def test_rewind_depth_is_bounded_by_archil(room):
 def test_focus_group_runs_one_answer_past_three_buyers(room):
     room.say("opening")
     results = room.focus("It saves your team six hours a month at two named customers.")
-    assert len(results) == 3
-    assert {r["persona"] for r in results} == {"number", "skeptic", "champion"}
-    assert len(room.state["boxes"]) == 4  # base + one fork per buyer
+    assert len(results) == 6
+    assert {r["persona"] for r in results} == {"number", "skeptic", "champion", "operator", "customer", "risk"}
+    assert len(room.state["boxes"]) == 7  # base + one fork per evaluator
 
 
 def test_offline_buyer_is_deterministic(room):
@@ -218,11 +225,11 @@ def test_ingest_accepts_proof_and_claims():
 def test_focus_group_can_run_multiple_times_without_collision(room):
     room.say("opening")
     first = room.focus("First answer with 20% savings.")
-    assert len(first) == 3
+    assert len(first) == 6
     second = room.focus("Second answer with 40% savings and cancel anytime.")
-    assert len(second) == 3
+    assert len(second) == 6
     focus_boxes = [k for k in room.state["boxes"] if "-f" in k]
-    assert len(focus_boxes) == 3
+    assert len(focus_boxes) == 6
 
 
 def test_web_app_full_journey_and_routes(tmp_path, monkeypatch):
@@ -325,9 +332,9 @@ def test_web_app_full_journey_and_routes(tmp_path, monkeypatch):
 
         # Focus group twice (ensures cleanup & rerun work)
         _, f1_raw = req("/api/focus", {"text": "Saves 6 hours a week at $99/mo."})
-        assert len(json.loads(f1_raw)["cards"]) == 3
+        assert len(json.loads(f1_raw)["cards"]) == 6
         _, f2_raw = req("/api/focus", {"text": "Measured 40% reduction across 2 customers, cancel anytime."})
-        assert len(json.loads(f2_raw)["cards"]) == 3
+        assert len(json.loads(f2_raw)["cards"]) == 6
 
         # Export & serve artifacts
         _, ex_raw = req("/api/export", {})

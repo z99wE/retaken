@@ -858,7 +858,7 @@ button{cursor:pointer}
           <article class="feat-card">
             <span class="card-idx">04 · Proof it got better</span>
             <h3>Side-by-side scorecard</h3>
-            <p>Keep the weak attempt and the recovery, test one answer against three different evaluators at once, and export a shareable report.</p>
+            <p>Keep the weak attempt and the recovery, test one answer against a swarm of different evaluators at once, and export a shareable report.</p>
           </article>
         </div>
       </div>
@@ -1482,8 +1482,8 @@ button{cursor:pointer}
   <section id="page-focus" hidden>
     <div class="wrap focus-wrap">
       <div class="sec-head">
-        <h2>One answer, three evaluators</h2>
-        <p class="sub">Each evaluator starts from the same saved moment and never sees what the other two heard. Test your last answer or try a new phrasing right here.</p>
+        <h2>One answer, full evaluator swarm</h2>
+        <p class="sub">Each evaluator starts from the same saved moment and never sees what the others heard. Test your last answer or try a new phrasing right here.</p>
       </div>
 
       <div class="sim-card" style="margin-bottom:18px">
@@ -1498,8 +1498,8 @@ button{cursor:pointer}
         </div>
       </div>
       <form class="focus-form" id="focus-form">
-        <textarea id="focus-input" placeholder="Enter an answer to test across three evaluators at the same time…"></textarea>
-        <button class="btn primary" id="focus-run-btn" type="submit">Test across 3 evaluators</button>
+        <textarea id="focus-input" placeholder="Enter an answer to test across the evaluator swarm at the same time…"></textarea>
+        <button class="btn primary" id="focus-run-btn" type="submit">Run evaluator swarm</button>
       </form>
 
       <div class="sim-grid" style="margin-bottom:18px">
@@ -2988,13 +2988,14 @@ function renderFocus(data) {
 $("focus-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const text = $("focus-input").value.trim();
-  if (!text) { toast("Enter an answer to test across three evaluators.", true); return; }
+  if (!text) { toast("Enter an answer to test across the evaluator swarm.", true); return; }
   const btn = $("focus-run-btn");
   btn.disabled = true;
   btn.textContent = "Running evaluator swarm…";
-  runSimPulse("Swarm running: investor, skeptic, finance, champion, hiring manager…");
+  runSimPulse("Swarm running: investor, skeptic, finance, champion, operator, coach…");
   const cards = $("focus-cards");
-  cards.innerHTML = ['Investor','Skeptic','Finance','Champion','Hiring Mgr','Coach'].map((n,i)=>`<div class="cell"><div class="top"><div><h3>${n}</h3><div class="role">${i<3?'Running now…':'Queued perspective'}</div></div><span class="score-box">${i<3?'…':'·'}</span></div><p class="said">${i<3?'Evaluating your answer from a different angle…':'Standing by.'}</p></div>`).join('');
+  const swarmNames = ['Investor','Skeptic','Finance','Champion','Operator','Coach','Customer','Risk'];
+  cards.innerHTML = swarmNames.map((n,i)=>`<div class="cell"><div class="top"><div><h3>${n}</h3><div class="role">${i<6?'Running now…':'Queued perspective'}</div></div><span class="score-box">${i<6?'…':'·'}</span></div><p class="said">${i<6?'Evaluating your answer from a different angle…':'Standing by.'}</p></div>`).join('');
   try {
     const data = await api("/api/focus", { text });
     state.reportDirty = true;
@@ -3009,7 +3010,7 @@ $("focus-form").addEventListener("submit", async (e) => {
     toast(err.message, true);
   } finally {
     btn.disabled = false;
-    btn.textContent = "Test across 3 evaluators";
+    btn.textContent = "Run evaluator swarm";
   }
 });
 
