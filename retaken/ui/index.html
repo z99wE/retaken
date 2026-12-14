@@ -2949,6 +2949,8 @@ $("rewind-btn").addEventListener("click", async () => {
     finishSimPulse("Rewind complete. The evaluator forgot that answer.");
     updateSimRadarFromRoom(state.room);
     toast("Rewound. Same evaluator, clean memory. Try the stronger answer.");
+    const inp = $("say-input");
+    if (inp) { inp.scrollIntoView({block:"center", behavior:"smooth"}); setTimeout(()=>{ inp.focus(); }, 350); }
   } catch (err) {
     finishSimPulse("Rewind failed.");
     toast(err.message, true);
@@ -3127,16 +3129,24 @@ $("focus-form").addEventListener("submit", async (e) => {
   cards.innerHTML = swarmNames.map((n,i)=>`<div class="cell" style="opacity:${i<6?1:.55}"><div class="top"><div><h3>${n}</h3><div class="role">${i<6?'Running now…':'Queued perspective'}</div></div><span class="score-box">${i<6?'…':'·'}</span></div><p class="said">${i<6?'Evaluating your answer from a different angle…':'Standing by.'}</p></div>`).join('');
   setSwarmChips(active, []);
   const logLines = [
-    'Forking clean save point for each evaluator…',
-    'Investor is reading your answer…',
-    'Skeptic is pressure-testing claims…',
-    'Finance is checking numbers and risk…',
-    'Champion/Operator/Coach are scoring clarity and next step…',
-    'Collecting objections and building an optimized rewrite…'
+    'Forking a clean save point for each evaluator…',
+    'Investor evaluator: reading your answer…',
+    'Skeptic evaluator: pressure-testing claims and missing proof…',
+    'Finance evaluator: checking numbers, risk, and ROI…',
+    'Champion evaluator: looking for a clear story to repeat…',
+    'Operator/Coach: scoring clarity, structure, and next step…',
+    'Comparing objections across evaluators…',
+    'Drafting an optimized rewrite from the strongest points…',
+    'Finalizing action plan…'
   ];
   let li = 0;
   swarmLog(logLines[0]);
-  const logTimer = setInterval(() => { li = Math.min(logLines.length-1, li+1); swarmLog(logLines[li]); if (li>=2) setSwarmChips(active.slice(0, Math.max(2, 6-li+2)), active.slice(0, Math.max(0, li-2))); }, 1800);
+  const logTimer = setInterval(() => {
+    li = (li + 1) % logLines.length;
+    swarmLog(logLines[li]);
+    const doneCount = Math.min(active.length, Math.floor((li+1) / 1.5));
+    setSwarmChips(active.slice(doneCount, Math.min(active.length, doneCount+3)), active.slice(0, doneCount));
+  }, 1600);
   try {
     const data = await api("/api/focus", { text });
     clearInterval(logTimer);
