@@ -224,6 +224,7 @@ button{cursor:pointer}
 
 /* 3-up / 2-up grids */
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.persona-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .grid2-even{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
 .buyer-card{
   background:var(--canvas);border:1px solid var(--hairline);border-radius:var(--r);
@@ -247,13 +248,13 @@ button{cursor:pointer}
 }
 
 /* stat strip */
-.stats-band{border-top:2px solid var(--ink);border-bottom:1px solid var(--hairline);background:var(--canvas)}
-.stats-grid{display:grid;grid-template-columns:repeat(4,1fr)}
-.stat-item{padding:24px 20px 24px 0}
+.stats-band{border-top:2px solid var(--ink);border-bottom:1px solid var(--hairline);background:#fff}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.stat-item{padding:22px 20px 20px 0;min-width:0}
 .stat-item + .stat-item{padding-left:24px;border-left:1px solid var(--hairline)}
-.stat-k{font-size:12px;font-weight:700;color:var(--ink-weak)}
-.stat-v{font:400 36px/54px var(--body);letter-spacing:0;margin-top:4px}
-.stat-n{font-size:13px;line-height:19px;color:var(--ink-muted);margin-top:2px}
+.stat-k{font-size:11px;line-height:16px;color:var(--ink-muted);font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.stat-v{margin-top:10px;font-size:30px;line-height:36px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.stat-n{margin-top:6px;font-size:13px;line-height:19px;color:var(--ink-muted)}
 
 /* Q&A accordion */
 .faq-list{border-top:1px solid var(--ink)}
@@ -972,58 +973,41 @@ button{cursor:pointer}
       <div class="wrap">
         <div class="sec-head">
           <h2>Practice with the person who matters most.</h2>
-          <p class="sub">Name a specific investor or interviewer and get a persona built for them, alongside three core lenses: numbers, skepticism, and the internal champion.</p>
+          <p class="sub">Name a specific investor or interviewer and get a persona built for them. Then pressure-test the same answer across a full evaluator swarm — not just one friendly voice.</p>
         </div>
-        <div class="grid3">
+        <div class="persona-grid">
           <article class="buyer-card cream">
-            <div>
-              <h3>Dana</h3>
-              <p class="buyer-role">Finance / scope &amp; numbers</p>
-            </div>
-            <p class="buyer-quote">"I have fifteen minutes. What does this cost me, and what do I stop paying for?"</p>
-            <ul class="buyer-list">
-              <li>Converts every claim into numbers out loud</li>
-              <li>Measures payback or scope delta directly</li>
-              <li>Gets colder when numbers are dodged</li>
-            </ul>
-            <div class="buyer-foot">
-              <span>Focus: ROI &amp; measurable delta</span>
-              <a class="inline-link" href="/buyers" data-route="/buyers">Rubrics →</a>
-            </div>
+            <div><h3>Dana</h3><p class="buyer-role">Finance / numbers</p></div>
+            <p class="buyer-quote">"What does this cost, and what do I stop paying for?"</p>
+            <ul class="buyer-list"><li>Turns claims into numbers</li><li>Pushes for payback</li></ul>
           </article>
           <article class="buyer-card cream">
-            <div>
-              <h3>Marcus</h3>
-              <p class="buyer-role">Burned skeptic / bar raiser</p>
-            </div>
-            <p class="buyer-quote">"Before you start: the last vendor in this category promised the same thing. Why are you different?"</p>
-            <ul class="buyer-list">
-              <li>Asks for specific proof, not hand-waving</li>
-              <li>Tests whether claims survive follow-ups</li>
-              <li>Probes failure modes &amp; trade-offs</li>
-            </ul>
-            <div class="buyer-foot">
-              <span>Focus: Evidence &amp; edge cases</span>
-              <a class="inline-link" href="/buyers" data-route="/buyers">Rubrics →</a>
-            </div>
+            <div><h3>Marcus</h3><p class="buyer-role">Skeptic / bar raiser</p></div>
+            <p class="buyer-quote">"The last vendor promised this too. Why are you different?"</p>
+            <ul class="buyer-list"><li>Asks for proof</li><li>Tests edge cases</li></ul>
           </article>
           <article class="buyer-card cream">
-            <div>
-              <h3>Priya</h3>
-              <p class="buyer-role">Internal champion / hiring lead</p>
-            </div>
-            <p class="buyer-quote">"I can see the use. Help me understand what I'd be defending in front of my VP."</p>
-            <ul class="buyer-list">
-              <li>Needs a crisp thesis for leadership</li>
-              <li>Probes first-30-day execution risk</li>
-              <li>Advocates only for defensible bets</li>
-            </ul>
-            <div class="buyer-foot">
-              <span>Focus: Internal defense &amp; rollout</span>
-              <a class="inline-link" href="/buyers" data-route="/buyers">Rubrics →</a>
-            </div>
+            <div><h3>Priya</h3><p class="buyer-role">Champion / hiring lead</p></div>
+            <p class="buyer-quote">"Help me defend this in front of my VP."</p>
+            <ul class="buyer-list"><li>Needs a crisp thesis</li><li>Checks execution risk</li></ul>
+          </article>
+          <article class="buyer-card cream">
+            <div><h3>Jordan</h3><p class="buyer-role">Operator</p></div>
+            <p class="buyer-quote">"Who does the work on week one, and what breaks?"</p>
+            <ul class="buyer-list"><li>Probes rollout reality</li><li>Checks ownership</li></ul>
+          </article>
+          <article class="buyer-card cream">
+            <div><h3>Mina</h3><p class="buyer-role">Customer voice</p></div>
+            <p class="buyer-quote">"Why should I care in the first 30 seconds?"</p>
+            <ul class="buyer-list"><li>Tests clarity</li><li>Flags jargon</li></ul>
+          </article>
+          <article class="buyer-card cream">
+            <div><h3>Alex</h3><p class="buyer-role">Risk / compliance</p></div>
+            <p class="buyer-quote">"What could go wrong, and what's the fallback?"</p>
+            <ul class="buyer-list"><li>Looks for downside</li><li>Tests trust</li></ul>
           </article>
         </div>
+        <p class="fine" style="margin-top:14px">Plus your named target persona (investor/interviewer) when you add one.</p>
       </div>
     </div>
 
