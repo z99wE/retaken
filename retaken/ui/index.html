@@ -332,6 +332,15 @@ button{cursor:pointer}
   background:var(--cream);display:flex;flex-direction:column;gap:10px;
 }
 .archil-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.provider-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.provider-card{border:1px solid var(--hairline);border-radius:8px;padding:12px;background:#fff;cursor:pointer;text-align:left;transition:transform .12s,border-color .12s,box-shadow .12s}
+.provider-card:hover{transform:translateY(-1px);box-shadow:0 6px 16px -10px rgba(0,0,0,.2)}
+.provider-card.active{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:#fff}
+.provider-card .pname{font:700 13px/1.2 var(--body);display:block;margin-bottom:4px}
+.provider-card .pdesc{font-size:12px;line-height:18px;color:var(--ink-muted);display:block}
+.provider-card .ptag{display:inline-block;margin-top:8px;font:700 10px/1 var(--body);padding:4px 6px;border-radius:999px;background:var(--cream);color:var(--ink-soft);border:1px solid var(--hairline)}
+.provider-card.active .ptag{background:var(--lime);color:#111;border-color:transparent}
+@media (max-width:640px){.provider-grid{grid-template-columns:1fr}}
 
 /* score block — 8px rounded metric box */
 .score-box{
@@ -545,6 +554,48 @@ button{cursor:pointer}
   font-size:13px;color:var(--ink-weak);
 }
 
+/* boot / loading */
+.boot{
+  position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;
+  background:var(--boot-bg,#111);color:#fff;transition:opacity .45s ease, visibility .45s ease;
+}
+.boot.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.boot-inner{width:min(920px,92vw);display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center}
+.boot-mark{font:700 14px/1 var(--body);letter-spacing:.08em;color:rgba(255,255,255,.7);margin-bottom:14px}
+.boot h1{font:500 56px/1.02 var(--display);color:#fff;margin:0 0 14px}
+.boot p{margin:0;color:rgba(255,255,255,.78);font-size:16px;line-height:24px;max-width:520px}
+.boot-bar{margin-top:22px;height:6px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;max-width:420px}
+.boot-bar i{display:block;height:100%;width:35%;background:var(--boot-accent,#e7ff7a);border-radius:999px;animation:bootrun 1.2s ease-in-out infinite}
+@keyframes bootrun{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}
+.boot-status{margin-top:12px;font:700 12px/1 var(--body);color:rgba(255,255,255,.72);letter-spacing:.04em}
+.boot-cube-wrap{border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(255,255,255,.04);padding:16px}
+.boot-cube{width:100%;height:320px;display:block;border-radius:8px;background:rgba(0,0,0,.18)}
+.boot-legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.boot-pill{padding:6px 10px;border-radius:999px;font:700 11px/1 var(--body);background:rgba(255,255,255,.1);color:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.12)}
+.boot-pill.on{background:var(--boot-accent,#e7ff7a);color:#111;border-color:transparent}
+
+/* sim panel */
+.sim-card{border:1px solid var(--hairline);border-radius:var(--r);padding:16px;background:var(--cream);display:flex;flex-direction:column;gap:10px}
+.sim-card h3{font-size:16px;line-height:22px;font-weight:700}
+.sim-canvas{width:100%;height:220px;display:block;border-radius:6px;background:#111}
+.sim-radar{width:100%;height:220px;display:block;border-radius:6px;background:#fff;border:1px solid var(--hairline)}
+.sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sim-meta{font-size:12px;line-height:18px;color:var(--ink-muted)}
+.agent-swarm{display:flex;flex-wrap:wrap;gap:6px}
+.agent-chip{padding:5px 8px;border-radius:999px;font:700 11px/1 var(--body);background:var(--canvas);border:1px solid var(--hairline);color:var(--ink-soft)}
+.agent-chip.live{background:var(--lime);color:#111;border-color:transparent}
+.agent-chip.done{background:#fff;color:var(--ink)}
+.sim-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.sim-tab{border:1px solid var(--hairline);background:#fff;border-radius:999px;padding:6px 10px;font:700 12px/1 var(--body);color:var(--ink-soft)}
+.sim-tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+@media (max-width:860px){
+  .boot-inner{grid-template-columns:1fr;gap:18px}
+  .boot h1{font-size:42px}
+  .boot-cube{height:240px}
+  .sim-grid{grid-template-columns:1fr}
+}
+
 /* toast */
 .toast{
   position:fixed;right:24px;bottom:24px;left:auto;
@@ -642,6 +693,27 @@ button{cursor:pointer}
 </style>
 </head>
 <body>
+
+<div class="boot" id="boot-screen">
+  <div class="boot-inner">
+    <div>
+      <div class="boot-mark">Retaken</div>
+      <h1>Loading your practice room.</h1>
+      <p>Setting up your space, evaluators, and simulation tools so you can rehearse, rewind, and see what lands.</p>
+      <div class="boot-bar"><i></i></div>
+      <div class="boot-status" id="boot-status">Warming up evaluators…</div>
+      <div class="boot-legend">
+        <span class="boot-pill on" id="boot-pill-1">Real answers</span>
+        <span class="boot-pill" id="boot-pill-2">Clean rewinds</span>
+        <span class="boot-pill" id="boot-pill-3">Live simulation</span>
+      </div>
+    </div>
+    <div class="boot-cube-wrap">
+      <canvas class="boot-cube" id="boot-cube" width="900" height="640"></canvas>
+      <div class="sim-meta" style="color:rgba(255,255,255,.68);margin-top:10px">Simulation preview: agents exploring your scenario from different angles.</div>
+    </div>
+  </div>
+</div>
 
 <header class="nav">
   <div class="inner">
@@ -1382,6 +1454,24 @@ button{cursor:pointer}
               <dt>Audience</dt><dd id="sum-buyer">—</dd>
             </dl>
           </div>
+
+          <div class="sim-card">
+            <h3>Live simulation</h3>
+            <p class="sim-meta">A swarm of evaluators pressure-tests your answer from different angles.</p>
+            <div class="agent-swarm" id="agent-swarm">
+              <span class="agent-chip live">Investor</span>
+              <span class="agent-chip">Skeptic</span>
+              <span class="agent-chip">Finance</span>
+              <span class="agent-chip">Champion</span>
+              <span class="agent-chip">Hiring Mgr</span>
+              <span class="agent-chip">Coach</span>
+              <span class="agent-chip">Peer</span>
+              <span class="agent-chip">Bar raiser</span>
+            </div>
+            <canvas class="sim-canvas" id="sim-cube" width="640" height="440"></canvas>
+            <canvas class="sim-radar" id="sim-radar" width="640" height="440" style="margin-top:10px"></canvas>
+            <div class="sim-meta" id="sim-status">Ready to simulate.</div>
+          </div>
         </aside>
       </div>
     </div>
@@ -1395,11 +1485,26 @@ button{cursor:pointer}
         <p class="sub">Each evaluator starts from the same saved moment and never sees what the other two heard. Test your last answer or try a new phrasing right here.</p>
       </div>
 
+      <div class="sim-card" style="margin-bottom:18px">
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+          <div>
+            <h3>Evaluator swarm</h3>
+            <p class="sim-meta">Multiple personas test the same answer in parallel. Different angles, same moment.</p>
+          </div>
+          <div class="agent-swarm" style="max-width:520px">
+            <span class="agent-chip live">Investor</span><span class="agent-chip">Skeptic</span><span class="agent-chip">Finance</span><span class="agent-chip">Champion</span><span class="agent-chip">Hiring Mgr</span><span class="agent-chip">Coach</span><span class="agent-chip">Bar raiser</span><span class="agent-chip">Peer</span>
+          </div>
+        </div>
+      </div>
       <form class="focus-form" id="focus-form">
         <textarea id="focus-input" placeholder="Enter an answer to test across three evaluators at the same time…"></textarea>
         <button class="btn primary" id="focus-run-btn" type="submit">Test across 3 evaluators</button>
       </form>
 
+      <div class="sim-grid" style="margin-bottom:18px">
+        <div class="sim-card"><h3>Simulation cube</h3><canvas class="sim-canvas" id="focus-cube" width="640" height="440"></canvas><div class="sim-meta" id="focus-sim-status">Swarm ready.</div></div>
+        <div class="sim-card"><h3>Readiness radar</h3><canvas class="sim-radar" id="focus-radar" width="640" height="440"></canvas><div class="sim-meta">Updates after each swarm run.</div></div>
+      </div>
       <div class="cards" id="focus-cards"></div>
       <p class="fine" id="focus-answer"></p>
 
@@ -1529,13 +1634,35 @@ button{cursor:pointer}
           <button class="btn ghost xs" id="open-byok-deal" type="button">Connection settings</button>
         </div>
         <div class="field" id="backend-wrap">
-          <label for="f-backend">Practice space</label>
-          <select id="f-backend" name="backend">
+          <label for="f-backend">Practice space / provider</label>
+          <select id="f-backend" name="backend" style="position:absolute;opacity:0;pointer-events:none;height:0;width:0">
             <option value="local">On this device (free, no account)</option>
             <option value="archil">Hosted practice space (fast &amp; saved in the cloud)</option>
             <option value="docker">On your own computer (local setup)</option>
             <option value="http">My own connection (custom address)</option>
           </select>
+          <div class="provider-grid" id="provider-grid">
+            <button type="button" class="provider-card active" data-provider="local">
+              <span class="pname">On this device</span>
+              <span class="pdesc">No account. Runs locally. Works even without a VM.</span>
+              <span class="ptag">Free · default</span>
+            </button>
+            <button type="button" class="provider-card" data-provider="archil">
+              <span class="pname">Hosted cloud space</span>
+              <span class="pdesc">Managed practice space in the cloud. Fast and saved.</span>
+              <span class="ptag">Managed provider</span>
+            </button>
+            <button type="button" class="provider-card" data-provider="docker">
+              <span class="pname">Your own computer</span>
+              <span class="pdesc">Run on your own local setup (Docker). Best when self-hosting.</span>
+              <span class="ptag">Local provider</span>
+            </button>
+            <button type="button" class="provider-card" data-provider="http">
+              <span class="pname">Custom connection</span>
+              <span class="pdesc">Bring your own VM/server by URL. Use your own provider.</span>
+              <span class="ptag">Your VM</span>
+            </button>
+          </div>
         </div>
         <div class="field" id="own-vm-wrap" hidden>
           <label for="f-own-vm-url">Your connection address</label>
@@ -1628,14 +1755,20 @@ button{cursor:pointer}
       <div class="byok-section">
         <h4>1 · Where your practice runs</h4>
         <div class="field">
-          <label for="byok-vm-provider">Practice space</label>
-          <select id="byok-vm-provider">
+          <label for="byok-vm-provider">Practice space / provider</label>
+          <select id="byok-vm-provider" style="position:absolute;opacity:0;pointer-events:none;height:0;width:0">
             <option value="">Choose automatically</option>
             <option value="local">On this device (free)</option>
             <option value="archil">Hosted practice space</option>
             <option value="docker">On your own computer</option>
             <option value="http">My own connection (custom address)</option>
           </select>
+          <div class="provider-grid" id="provider-grid-modal">
+            <button type="button" class="provider-card" data-provider="local"><span class="pname">On this device</span><span class="pdesc">No VM. Free. Works now.</span><span class="ptag">No VM needed</span></button>
+            <button type="button" class="provider-card" data-provider="archil"><span class="pname">Hosted cloud space</span><span class="pdesc">Managed cloud practice space.</span><span class="ptag">Cloud provider</span></button>
+            <button type="button" class="provider-card" data-provider="docker"><span class="pname">Your own computer</span><span class="pdesc">Local Docker setup.</span><span class="ptag">Local provider</span></button>
+            <button type="button" class="provider-card" data-provider="http"><span class="pname">Custom connection</span><span class="pdesc">Your own VM/server URL.</span><span class="ptag">Bring your own VM</span></button>
+          </div>
         </div>
 
         <div id="byok-pane-archil">
@@ -1937,6 +2070,7 @@ function navigate(target, options = {}) {
   document.querySelectorAll(".step").forEach((btn) => {
     btn.setAttribute("aria-current", btn.dataset.step === page ? "step" : "false");
   });
+  if (page === "room" || page === "focus") { ensureSimCube(); updateSimRadarFromRoom(state.room); }
 
   document.querySelectorAll(".nav-link").forEach((link) => {
     const linkPage = ROUTES[link.dataset.route];
@@ -2154,6 +2288,7 @@ function paintStatus(s) {
   } else {
     fine.textContent = "Runs on this device for free and saves each rewind point as you go." + modelMsg;
   }
+  if (typeof syncProviderCards === "function") syncProviderCards();
 }
 
 function renderBrief(room) {
@@ -2360,6 +2495,12 @@ function renderRoom(room) {
   if (room.focus && room.focus.cards && room.focus.cards.length) {
     renderFocus(room.focus);
   }
+  ensureSimCube();
+  updateSimRadarFromRoom(room);
+  if (!(room.turns||[]).length) {
+    setSimStatus('Ready to simulate. Send an answer to start the swarm.');
+    setAgentChips('idle');
+  }
 }
 
 /* ----------------------------------------------------------- file uploads */
@@ -2455,10 +2596,28 @@ document.querySelectorAll(".seg-btn").forEach((btn) => {
   btn.addEventListener("click", () => selectPersona(btn.dataset.personaPick, true));
 });
 $("f-target").addEventListener("input", updateTargetNote);
+function syncProviderCards() {
+  const v = $("f-backend").value || "local";
+  document.querySelectorAll("#provider-grid .provider-card").forEach((card) => {
+    card.classList.toggle("active", card.dataset.provider === v);
+  });
+  const ownWrap = $("own-vm-wrap");
+  if (ownWrap) ownWrap.hidden = v !== "http";
+}
+document.querySelectorAll("#provider-grid .provider-card").forEach((card) => {
+  card.addEventListener("click", () => {
+    const v = card.dataset.provider;
+    const opt = $("f-backend").querySelector(`option[value="${v}"]`);
+    if (opt && opt.disabled) { toast((opt.textContent || "That option is not available here.").trim(), true); return; }
+    $("f-backend").value = v;
+    state.backendTouched = true;
+    syncProviderCards();
+    paintStatus(state.status);
+  });
+});
 $("f-backend").addEventListener("change", () => {
   state.backendTouched = true;
-  const ownWrap = $("own-vm-wrap");
-  if (ownWrap) ownWrap.hidden = $("f-backend").value !== "http";
+  syncProviderCards();
   paintStatus(state.status);
 });
 
@@ -2654,6 +2813,7 @@ $("say-form").addEventListener("submit", async (e) => {
   wrap.appendChild(pending);
   $("log").appendChild(wrap);
   wrap.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  runSimPulse("Swarm is evaluating your answer from multiple angles…");
 
   try {
     const data = await api("/api/answer", { text });
@@ -2665,8 +2825,11 @@ $("say-form").addEventListener("submit", async (e) => {
     input.value = "";
     const lastTurnEl = $("log").lastElementChild;
     if (lastTurnEl) lastTurnEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    finishSimPulse("Simulation complete. See what landed and what to fix.");
+    updateSimRadarFromRoom(state.room);
   } catch (err) {
     wrap.remove();
+    finishSimPulse("Simulation stopped.");
     toast(err.message, true);
   } finally {
     btn.disabled = false;
@@ -2679,6 +2842,7 @@ $("rewind-btn").addEventListener("click", async () => {
   const btn = $("rewind-btn");
   btn.disabled = true;
   btn.textContent = "Rewinding…";
+  runSimPulse("Rewinding memory… restoring a clean save point.");
   try {
     const data = await api("/api/rewind", {});
     state.reportDirty = true;
@@ -2690,8 +2854,11 @@ $("rewind-btn").addEventListener("click", async () => {
     $("rewind-line").textContent = `${buyerName} is back to the moment before this answer and has no memory of it:`;
     $("rewind-banner").hidden = false;
     state.lastAnswer = "";
+    finishSimPulse("Rewind complete. The evaluator forgot that answer.");
+    updateSimRadarFromRoom(state.room);
     toast("Rewound. Same evaluator, clean memory. Try the stronger answer.");
   } catch (err) {
+    finishSimPulse("Rewind failed.");
     toast(err.message, true);
   } finally {
     btn.textContent = "Rewind my last answer";
@@ -2790,6 +2957,7 @@ function prepareFocusPage() {
 }
 
 function renderFocus(data) {
+  ensureSimCube();
   const cards = $("focus-cards");
   cards.innerHTML = "";
   for (const card of data.cards || []) {
@@ -2814,15 +2982,21 @@ $("focus-form").addEventListener("submit", async (e) => {
   if (!text) { toast("Enter an answer to test across three evaluators.", true); return; }
   const btn = $("focus-run-btn");
   btn.disabled = true;
-  btn.textContent = "Starting 3 evaluators…";
+  btn.textContent = "Running evaluator swarm…";
+  runSimPulse("Swarm running: investor, skeptic, finance, champion, hiring manager…");
+  const cards = $("focus-cards");
+  cards.innerHTML = ['Investor','Skeptic','Finance','Champion','Hiring Mgr','Coach'].map((n,i)=>`<div class="cell"><div class="top"><div><h3>${n}</h3><div class="role">${i<3?'Running now…':'Queued perspective'}</div></div><span class="score-box">${i<3?'…':'·'}</span></div><p class="said">${i<3?'Evaluating your answer from a different angle…':'Standing by.'}</p></div>`).join('');
   try {
     const data = await api("/api/focus", { text });
     state.reportDirty = true;
     paintStatus(data.status);
     if (state.room) state.room.focus = { cards: data.cards, answer: data.answer };
     renderFocus(data);
-    toast("Three separate evaluator runs finished.");
+    finishSimPulse("Swarm complete. Compare how each evaluator reacted.");
+    updateSimRadarFromRoom(state.room);
+    toast("Evaluator swarm finished.");
   } catch (err) {
+    finishSimPulse("Swarm stopped.");
     toast(err.message, true);
   } finally {
     btn.disabled = false;
@@ -2982,9 +3156,12 @@ window.addEventListener("popstate", () => {
 /* ----------------------------------------------------------- BYOK modal */
 function syncByokPanes() {
   const v = $("byok-vm-provider").value;
-  $("byok-pane-archil").hidden = !(v === "" || v === "archil");
+  $("byok-pane-archil").hidden = !(v === "" || v === "archil" || v === "local");
   $("byok-pane-docker").hidden = v !== "docker";
   $("byok-pane-http").hidden = v !== "http";
+  document.querySelectorAll("#provider-grid-modal .provider-card").forEach((card) => {
+    card.classList.toggle("active", (card.dataset.provider || "") === (v || "local"));
+  });
 }
 
 function populateByokDialog() {
@@ -3031,6 +3208,12 @@ function readByokDialog() {
 }
 
 $("byok-vm-provider").addEventListener("change", syncByokPanes);
+document.querySelectorAll("#provider-grid-modal .provider-card").forEach((card) => {
+  card.addEventListener("click", () => {
+    $("byok-vm-provider").value = card.dataset.provider || "";
+    syncByokPanes();
+  });
+});
 
 function openByok() {
   populateByokDialog();
@@ -3160,35 +3343,242 @@ $("byok-form").addEventListener("submit", async (e) => {
   }
 });
 
-/* ----------------------------------------------------------- boot */
-(async function boot() {
-  mountDealBuilder("deal-mount-home");
-  selectMode("pitch");
-  const initialRoute = window.location.pathname || "/";
-  try {
-    const status = await api("/api/status");
-    paintStatus(status);
-    if (status.started) {
-      try {
-        const roomData = await api("/api/room");
-        paintStatus(roomData.status);
-        if (roomData.room) {
-          renderRoom(roomData.room);
-        }
-      } catch (roomErr) {
-        const staleMsg = `Your saved session could not be loaded (${roomErr.message}). Click New session to start fresh.`;
-        $("resume-banner").hidden = false;
-        $("resume-text").textContent = staleMsg;
-        $("deal-resume-banner").hidden = false;
-        $("deal-resume-text").textContent = staleMsg;
-        toast("Saved session couldn't be loaded: " + roomErr.message + " — click New session to start fresh.", true);
-      }
-    }
-    navigate(initialRoute, { skipHistory: true, keepScroll: true, silent: true });
-  } catch (err) {
-    navigate(initialRoute, { skipHistory: true, keepScroll: true, silent: true });
-    toast("Could not reach the server: " + err.message, true);
+/* ----------------------------------------------------------- boot / visuals */
+const BOOT_COLORS = [
+  {bg:'#0b1020', accent:'#e7ff7a'},
+  {bg:'#1a1033', accent:'#ff8bd2'},
+  {bg:'#10261b', accent:'#7dffb2'},
+  {bg:'#2a140f', accent:'#ffd36e'},
+  {bg:'#0f2233', accent:'#7dd3ff'},
+  {bg:'#231a10', accent:'#ff9f7a'},
+];
+function pickBootColor(){
+  const c = BOOT_COLORS[Math.floor(Math.random()*BOOT_COLORS.length)];
+  const el = document.getElementById('boot-screen');
+  if (el){ el.style.setProperty('--boot-bg', c.bg); el.style.setProperty('--boot-accent', c.accent); el.style.background = `radial-gradient(1200px 700px at 20% 10%, ${c.accent}22, transparent 60%), ${c.bg}`; }
+  return c;
+}
+const _bootColor = pickBootColor();
+
+function drawCube(canvas, opts={}){
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if(!ctx) return;
+  const W = canvas.width, H = canvas.height;
+  let t = 0;
+  const agents = (opts.agents || ['Investor','Skeptic','Finance','Champion','Coach','Hiring mgr','Recruiter','Peer']).slice();
+  const dots = Array.from({length: 26}, (_,i)=>({a:Math.random()*Math.PI*2,r:70+Math.random()*90,s:0.004+Math.random()*0.008,phase:Math.random()*10}));
+  let running = true;
+  function project(x,y,z){
+    const f = 360/(360+z);
+    return [W/2 + x*f, H/2 + y*f, f];
   }
+  function rot(x,y,z,ax,ay){
+    let cx=Math.cos(ax), sx=Math.sin(ax), cy=Math.cos(ay), sy=Math.sin(ay);
+    let y1=y*cx - z*sx, z1=y*sx + z*cx;
+    let x2=x*cy + z1*sy, z2=-x*sy + z1*cy;
+    return [x2,y1,z2];
+  }
+  const verts = [
+    [-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],
+    [-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]
+  ].map(v=>v.map(n=>n*95));
+  const faces = [
+    [0,1,2,3,'#ff282d'],[4,5,6,7,'#e7ff7a'],[0,1,5,4,'#7dd3ff'],[2,3,7,6,'#ff8bd2'],[1,2,6,5,'#7dffb2'],[0,3,7,4,'#ffd36e']
+  ];
+  function frame(){
+    if(!running) return;
+    t += 0.016;
+    ctx.clearRect(0,0,W,H);
+    // background grid
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1;
+    for(let i=0;i<W;i+=40){ ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,H); ctx.stroke(); }
+    for(let j=0;j<H;j+=40){ ctx.beginPath(); ctx.moveTo(0,j); ctx.lineTo(W,j); ctx.stroke(); }
+
+    // orbiting agent dots
+    dots.forEach((d,i)=>{
+      d.a += d.s;
+      const x = Math.cos(d.a+d.phase)*d.r;
+      const z = Math.sin(d.a+d.phase)*d.r;
+      const y = Math.sin(t*0.8 + d.phase)*40;
+      const [px,py,pf] = project(x,y,z);
+      ctx.beginPath(); ctx.fillStyle = i%3===0 ? (_bootColor.accent||'#e7ff7a') : 'rgba(255,255,255,0.55)';
+      ctx.arc(px,py, 2.2*pf+0.8, 0, Math.PI*2); ctx.fill();
+      if (i < agents.length && i % 2 === 0){
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.font = '10px Inter, sans-serif';
+        ctx.fillText(agents[i], px+6, py-6);
+      }
+    });
+
+    const ax = t*0.7, ay = t*0.9;
+    const tv = verts.map(v=>rot(v[0],v[1],v[2],ax,ay));
+    const projected = tv.map(v=>project(v[0],v[1],v[2]));
+    // compute face depth
+    const fdata = faces.map(f=>{
+      const idx=f.slice(0,4);
+      const z = idx.reduce((s,i)=>s+tv[i][2],0)/4;
+      return {idx, color:f[4], z};
+    }).sort((a,b)=>b.z-a.z);
+    fdata.forEach(fd=>{
+      ctx.beginPath();
+      fd.idx.forEach((vi,k)=>{
+        const p=projected[vi];
+        if(k===0) ctx.moveTo(p[0],p[1]); else ctx.lineTo(p[0],p[1]);
+      });
+      ctx.closePath();
+      ctx.fillStyle = fd.color + '33';
+      ctx.strokeStyle = fd.color;
+      ctx.lineWidth = 1.5;
+      ctx.fill(); ctx.stroke();
+    });
+    // vertices
+    projected.forEach(p=>{ ctx.beginPath(); ctx.fillStyle='rgba(255,255,255,0.8)'; ctx.arc(p[0],p[1],2.2,0,Math.PI*2); ctx.fill(); });
+
+    // center label
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.font = '700 13px Inter, sans-serif';
+    ctx.textAlign='center';
+    ctx.fillText(opts.label || 'SIMULATING', W/2, H-18);
+    ctx.textAlign='start';
+
+    requestAnimationFrame(frame);
+  }
+  frame();
+  return { stop(){ running=false; } };
+}
+
+function drawRadar(canvas, values, labels){
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d'); if(!ctx) return;
+  const W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2, cy=H/2+8, R=Math.min(W,H)*0.34;
+  const n = labels.length;
+  const angle = (i)=> -Math.PI/2 + (i*(Math.PI*2/n));
+  // grid
+  for(let ring=1; ring<=4; ring++){
+    const rr = R*(ring/4);
+    ctx.beginPath();
+    for(let i=0;i<n;i++){ const a=angle(i); const x=cx+Math.cos(a)*rr, y=cy+Math.sin(a)*rr; i?ctx.lineTo(x,y):ctx.moveTo(x,y); }
+    ctx.closePath(); ctx.strokeStyle='#ddd5cf'; ctx.lineWidth=1; ctx.stroke();
+  }
+  // axes + labels
+  ctx.fillStyle='#6f6965'; ctx.font='11px Inter, sans-serif'; ctx.textAlign='center';
+  for(let i=0;i<n;i++){
+    const a=angle(i); const x=cx+Math.cos(a)*R, y=cy+Math.sin(a)*R;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(x,y); ctx.strokeStyle='#e6e0dc'; ctx.stroke();
+    const lx=cx+Math.cos(a)*(R+18), ly=cy+Math.sin(a)*(R+18);
+    ctx.fillText(labels[i], lx, ly+4);
+  }
+  // data
+  ctx.beginPath();
+  values.forEach((v,i)=>{ const rr=R*Math.max(0,Math.min(1,v)); const a=angle(i); const x=cx+Math.cos(a)*rr, y=cy+Math.sin(a)*rr; i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+  ctx.closePath();
+  ctx.fillStyle='rgba(255,40,45,0.18)'; ctx.strokeStyle='#ff282d'; ctx.lineWidth=2; ctx.fill(); ctx.stroke();
+  values.forEach((v,i)=>{ const rr=R*Math.max(0,Math.min(1,v)); const a=angle(i); const x=cx+Math.cos(a)*rr, y=cy+Math.sin(a)*rr; ctx.beginPath(); ctx.fillStyle='#ff282d'; ctx.arc(x,y,3,0,Math.PI*2); ctx.fill(); });
+  ctx.fillStyle='#25201e'; ctx.font='700 12px Inter, sans-serif'; ctx.textAlign='center';
+  ctx.fillText('Readiness radar', cx, 18);
+}
+
+function animateRadar(canvas, values, labels){
+  let p=0; const target=values.slice();
+  function step(){
+    p=Math.min(1,p+0.03);
+    const v=target.map(x=>x*p);
+    drawRadar(canvas,v,labels);
+    if(p<1) requestAnimationFrame(step);
+  }
+  step();
+}
+
+function setSimStatus(msg){ ['sim-status','focus-sim-status'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent=msg; }); }
+function setAgentChips(state){
+  const chips=[...document.querySelectorAll('#agent-swarm .agent-chip')];
+  const labels=['Investor','Skeptic','Finance','Champion','Hiring Mgr','Coach'];
+  chips.forEach((c,i)=>{
+    c.textContent = labels[i] || c.textContent;
+    c.classList.remove('live','done');
+    if(state==='running'){ if(i<4) c.classList.add('live'); }
+    else if(state==='done'){ c.classList.add('done'); }
+    else { if(i===0) c.classList.add('live'); }
+  });
+}
+
+let _simCube = null;
+let _focusCube = null;
+function ensureSimCube(){
+  const c = document.getElementById('sim-cube');
+  if (c && !_simCube) { _simCube = drawCube(c, {label:'LIVE SIMULATION', agents:['Investor','Skeptic','Finance','Champion','Hiring Mgr','Coach','Peer','Bar raiser']}); }
+  const fc = document.getElementById('focus-cube');
+  if (fc && !_focusCube) { _focusCube = drawCube(fc, {label:'SWARM SIMULATION', agents:['Investor','Skeptic','Finance','Champion','Hiring Mgr','Coach','Peer','Bar raiser']}); }
+  // default radar if empty
+  ['sim-radar','focus-radar'].forEach(id=>{
+    const r=document.getElementById(id);
+    if(r && !r.dataset.drawn){ r.dataset.drawn='1'; drawRadar(r,[0.2,0.25,0.2,0.2,0.15,0.2],['Conviction','Clarity','Proof','Fit','Panel','Ready']); }
+  });
+}
+
+function updateSimRadarFromRoom(room){
+  const targets = ['sim-radar','focus-radar'].map(id=>document.getElementById(id)).filter(Boolean);
+  if(!targets.length) return;
+  const last = room && room.turns && room.turns.length ? room.turns[room.turns.length-1] : null;
+  const focus = room && room.focus && room.focus.cards ? room.focus.cards : [];
+  const bought = last ? (last.bought||0)/100 : 0.15;
+  const clarity = last ? Math.max(0.1, Math.min(1, (last.rubric?.problem_clarity || 2)/5)) : 0.25;
+  const proof = last ? Math.max(0.1, Math.min(1, (last.rubric?.proof || 2)/5)) : 0.2;
+  const fit = last ? Math.max(0.1, Math.min(1, (last.rubric?.differentiation || 2)/5)) : 0.25;
+  const conf = focus.length ? (focus.reduce((s,x)=>s+(x.turn?.bought||0),0)/focus.length/100) : (bought*0.85);
+  const ready = Math.max(0.1, (bought+clarity+proof+fit+conf)/5);
+  targets.forEach(c => animateRadar(c, [bought, clarity, proof, fit, conf, ready], ['Conviction','Clarity','Proof','Fit','Panel','Ready']));
+}
+
+function runSimPulse(label){
+  ensureSimCube();
+  setAgentChips('running');
+  setSimStatus(label || 'Agents are simulating...');
+  const swarm = document.getElementById('agent-swarm');
+  if (swarm){
+    const names = ['Investor','Skeptic','Finance','Champion','Hiring Mgr','Coach','Peer','Bar raiser','Recruiter','Operator'];
+    swarm.innerHTML = names.map((n,i)=>`<span class="agent-chip ${i<5?'live':''}">${n}</span>`).join('');
+  }
+}
+
+function finishSimPulse(label){
+  setAgentChips('done');
+  setSimStatus(label || 'Simulation complete.');
+  const swarm = document.getElementById('agent-swarm');
+  if (swarm){
+    [...swarm.querySelectorAll('.agent-chip')].forEach((c,i)=>{ c.classList.remove('live'); c.classList.add('done'); });
+  }
+}
+
+/* ----------------------------------------------------------- boot */
+const _bootCubeAnim = drawCube(document.getElementById('boot-cube'), {label:'AGENTS WARMING UP', agents:['Investor','Skeptic','Finance','Champion','Hiring Mgr','Coach','Peer','Recruiter']});
+(function bootStatus(){
+  const msgs = ['Warming up evaluators…','Loading simulation space…','Preparing rewind points…','Ready.'];
+  let i=0; const el=document.getElementById('boot-status');
+  const pills=[document.getElementById('boot-pill-1'),document.getElementById('boot-pill-2'),document.getElementById('boot-pill-3')];
+  const iv = setInterval(()=>{
+    i=Math.min(msgs.length-1,i+1);
+    if(el) el.textContent=msgs[i];
+    pills.forEach((p,idx)=>{ if(p) p.classList.toggle('on', idx<=i); });
+    if(i>=msgs.length-1) clearInterval(iv);
+  }, 700);
+})();
+
+(async function boot() {
+  route();
+  selectMode("pitch");
+  selectPersona("number", false);
+  updateTargetNote();
+  const minDelay = new Promise(r=>setTimeout(r, 1800));
+  try { await Promise.all([refresh(), minDelay]); }
+  catch(e){ try{ await minDelay; }catch(_){} }
+  const bs = document.getElementById('boot-screen');
+  if (bs) bs.classList.add('hidden');
+  setTimeout(()=>{ try{ _bootCubeAnim && _bootCubeAnim.stop && _bootCubeAnim.stop(); }catch(_){} }, 700);
 })();
 </script>
 </body>
