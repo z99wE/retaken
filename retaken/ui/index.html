@@ -127,23 +127,34 @@ button{cursor:pointer}
 .sec-head h2{font-size:38px;line-height:46px;font-weight:700;letter-spacing:-.01em}
 .sec-head .sub{margin-top:10px;font-size:16px;line-height:24px;color:var(--ink);max-width:680px}
 
+
+/* particle chart */
+.particle-chart-shell{border:1px solid #ddd6d1;background:#fcfbfa;border-radius:4px;padding:18px 18px 14px}
+.particle-chart-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}
+.particle-chart-title{font-size:16px;line-height:22px;font-weight:700;color:#000}
+.particle-chart-note{font-size:12px;line-height:18px;color:#5f5956;margin-top:4px}
+.particle-chart-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;line-height:18px;color:#000}
+.particle-chart-legend span{display:inline-flex;align-items:center;gap:8px}
+.particle-chart-legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.particle-chart{display:block;width:100%;height:420px;border-radius:2px;background:#fcfbfa}
+.particle-chart-labels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:10px}
+.particle-chart-labels span{font-size:12px;line-height:16px;color:#000;text-align:center;font-weight:600}
+@media (max-width:720px){
+  .particle-chart{height:300px}
+  .particle-chart-labels span{font-size:11px}
+}
 /* hero */
 .hero{position:relative;overflow:hidden;padding:44px 0 28px;background:#f8f5f4;border-bottom:1px solid var(--hairline)}
 .hero .arc{display:none}
 .hero-grainient{display:none}
 .hero-particles{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.7fr);gap:28px;align-items:end;position:relative;z-index:2}
-.hero-copy{min-width:0;padding:18px 0 24px;max-width:680px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:end;position:relative;z-index:2}
+.hero-copy{min-width:0;padding:28px 0 28px;max-width:760px}
 .hero-accent{color:#d95f1a}
 .hero-proof{display:flex;align-items:center;gap:14px;margin-top:22px;font-size:13px;line-height:18px;color:var(--ink-muted);flex-wrap:wrap}
 .hero-proof-item strong{color:var(--ink);font-size:18px;font-weight:700;margin-right:4px}
 .hero-proof-sep{width:1px;height:16px;background:#d6d6d6;display:inline-block}
-.hero-visual{min-width:0;position:relative;min-height:280px;display:flex;align-items:flex-end;justify-content:flex-end}
-.hero-visual-inner{border:1px solid #d9d2cd;background:rgba(255,255,255,.72);backdrop-filter:blur(2px);padding:18px 20px;border-radius:4px;max-width:320px;width:100%}
-.hero-visual-label{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#d95f1a;margin-bottom:10px}
-.hero-visual-steps{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:18px;line-height:24px;color:var(--ink);font-weight:700}
-.hero-visual-arrow{color:#9a9390;font-weight:500}
-.hero-visual-retake{color:#d95f1a}
+
 .hero-grainient{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.82}
 .hero-grainient::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg, rgba(247,242,239,.88) 0%, rgba(247,242,239,.62) 42%, rgba(247,242,239,.25) 100%)}
 .hero-grainient canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
@@ -810,18 +821,7 @@ button{cursor:pointer}
             <span class="hero-proof-item">Every retake gets a clean slate</span>
           </div>
         </div>
-        <div class="hero-visual" aria-hidden="true">
-          <div class="hero-visual-inner">
-            <div class="hero-visual-label">live practice loop</div>
-            <div class="hero-visual-steps">
-              <span>answer</span>
-              <span class="hero-visual-arrow">→</span>
-              <span>feedback</span>
-              <span class="hero-visual-arrow">→</span>
-              <span class="hero-visual-retake">retake</span>
-            </div>
-          </div>
-        </div>
+
       </div>
     </div>
 
@@ -900,6 +900,30 @@ button{cursor:pointer}
           </figure>
         </div>
         <p class="img-credit">Photos: Unsplash (commercial use permitted).</p>
+      </div>
+    </div>
+
+    <div class="band-section" style="background:#fbfaf8;border-top:1px solid #e7e1dd;border-bottom:1px solid #e7e1dd">
+      <div class="wrap">
+        <div class="sec-head" style="margin-bottom:18px">
+          <p class="eyebrow" style="color:#d95f1a;margin-bottom:10px">Swarm impact</p>
+          <h2>See what a retake changes.</h2>
+          <p class="sub">Each bar shows how conviction can shift when you retake one answer in front of the evaluator swarm.</p>
+        </div>
+        <div class="particle-chart-shell">
+          <div class="particle-chart-head">
+            <div>
+              <div class="particle-chart-title">Before retake vs after retake</div>
+              <div class="particle-chart-note">Simulated swarm impact across evaluator lenses</div>
+            </div>
+            <div class="particle-chart-legend">
+              <span><i style="background:#d8d2cd"></i>First take</span>
+              <span><i style="background:#d95f1a"></i>Retake</span>
+            </div>
+          </div>
+          <canvas id="particle-chart" class="particle-chart" width="1200" height="520" aria-label="Particle chart showing swarm impact before and after retake" role="img"></canvas>
+          <div class="particle-chart-labels" id="particle-chart-labels"></div>
+        </div>
       </div>
     </div>
 
