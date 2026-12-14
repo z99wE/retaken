@@ -174,7 +174,7 @@ flowchart TD
 - The key product idea is real state rewind: practice, retake, improve.
 
 
-## GitHub About (suggested)
+## GitHub About
 
 - **Description:** Practice interviews and pitches, retake weak answers, and get honest feedback. Every evaluator runs on its own computer so rewinds are real.
 - **Website:** https://retaken.viktosou.workers.dev
