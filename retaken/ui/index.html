@@ -4058,6 +4058,176 @@ try {
     toast("Could not reach the server: " + err.message, true);
   }
 })();
+
+/* Hero particles (abstract, lightweight) */
+(function(){
+  const c = document.getElementById('hero-particles');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  let w=0,h=0,dpr=Math.min(window.devicePixelRatio||1,2),pts=[],raf=0;
+  function resize(){
+    const r=c.parentElement.getBoundingClientRect();
+    w=Math.max(300,r.width); h=Math.max(260,r.height);
+    c.width=Math.floor(w*dpr); c.height=Math.floor(h*dpr); c.style.width=w+'px'; c.style.height=h+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const n=Math.max(36, Math.min(90, Math.floor(w*h/9000)));
+    pts = Array.from({length:n}, ()=>({
+      x:Math.random()*w, y:Math.random()*h,
+      vx:(Math.random()-.5)*0.35, vy:(Math.random()-.5)*0.35,
+      r:Math.random()*1.8+0.8,
+      a:Math.random()*0.35+0.18,
+      o:Math.random()>.82
+    }));
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    for(let i=0;i<pts.length;i++){
+      const p=pts[i];
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<-10) p.x=w+10; if(p.x>w+10) p.x=-10;
+      if(p.y<-10) p.y=h+10; if(p.y>h+10) p.y=-10;
+      for(let j=i+1;j<pts.length;j++){
+        const q=pts[j], dx=p.x-q.x, dy=p.y-q.y, d=dx*dx+dy*dy;
+        if(d<14000){
+          const alpha=(1-d/14000)*0.12;
+          ctx.strokeStyle = (p.o||q.o) ? `rgba(217,95,26,${alpha})` : `rgba(40,35,32,${alpha})`;
+          ctx.lineWidth=1;
+          ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke();
+        }
+      }
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle = p.o ? `rgba(217,95,26,${p.a+0.15})` : `rgba(40,35,32,${p.a})`;
+      ctx.fill();
+    }
+    raf=requestAnimationFrame(draw);
+  }
+  resize(); draw();
+  window.addEventListener('resize', ()=>{ clearTimeout(c._rt); c._rt=setTimeout(resize,120); }, {passive:true});
+})();
+
+/* Particle chart (sand pours into tubes, flows between bars) */
+(function(){
+  const canvas = document.getElementById('particle-chart');
+  const labelsEl = document.getElementById('particle-chart-labels');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const data = [
+    { label:'Investor', before:28, after:74 },
+    { label:'Skeptic', before:22, after:68 },
+    { label:'Finance', before:18, after:71 },
+    { label:'Champion', before:35, after:82 },
+    { label:'Operator', before:31, after:76 },
+  ];
+  if (labelsEl) labelsEl.innerHTML = data.map(d=>`<span>${d.label}</span>`).join('');
+  let W=0,H=0,dpr=1,particles=[],pour=[],started=false,last=0;
+  function resize(){
+    const r = canvas.getBoundingClientRect();
+    W = Math.max(320, Math.floor(r.width)); H = Math.max(260, Math.floor(r.height));
+    dpr = Math.min(window.devicePixelRatio||1,2);
+    canvas.width = Math.floor(W*dpr); canvas.height = Math.floor(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function layout(){
+    const padX = Math.max(20, W*0.05); const top = 30; const bottom = H - 34;
+    const usableW = W - padX*2; const groupW = usableW / data.length;
+    const tubeW = Math.min(54, groupW*0.22); const gap = Math.min(18, groupW*0.08);
+    return {padX, top, bottom, groupW, tubeW, gap, height: bottom-top};
+  }
+  function makeTubeParticles(x, L, value, kind){
+    const targetH = (value/100) * L.height;
+    const count = Math.floor(targetH * (L.tubeW) / 20);
+    for(let i=0;i<count;i++){
+      const targetY = L.bottom - 3 - Math.random()*Math.max(0, targetH-6);
+      particles.push({
+        kind, x: x + 3 + Math.random()*(L.tubeW-6),
+        y: L.top - 30 - Math.random()*280 - i*3,
+        vy: Math.random()*1.2 + 0.4,
+        targetY,
+        r: 1.5 + Math.random()*1.9,
+        settled:false,
+        alpha: 0.55 + Math.random()*0.35
+      });
+    }
+  }
+  function makeFlow(x1,x2,L,before,after,delay){
+    const startY = L.bottom - (before/100)*L.height*(0.3 + Math.random()*0.5);
+    const endY = L.bottom - (after/100)*L.height*(0.25 + Math.random()*0.6);
+    return { x:x1+L.tubeW-2, y:startY, sx:x1+L.tubeW-2, sy:startY, tx:x2+2, ty:endY, t:-delay, dur:1800+Math.random()*900, r:1.2+Math.random()*1.4, a:0.5+Math.random()*0.3 };
+  }
+  function seed(){
+    particles=[]; pour=[];
+    const L=layout();
+    data.forEach((d,gi)=>{
+      const cx = L.padX + gi*L.groupW + L.groupW/2;
+      const x1 = cx - L.gap/2 - L.tubeW;
+      const x2 = cx + L.gap/2;
+      makeTubeParticles(x1,L,d.before,'before');
+      makeTubeParticles(x2,L,d.after,'after');
+      for(let i=0;i<18;i++) pour.push(makeFlow(x1,x2,L,d.before,d.after,Math.random()*4000));
+    });
+  }
+  function roundRect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+  function drawTube(x,L,value,kind){
+    const h=L.height;
+    roundRect(ctx,x,L.top,L.tubeW,h,3); ctx.fillStyle='#ffffff'; ctx.fill(); ctx.strokeStyle='#d8d2cd'; ctx.lineWidth=1; ctx.stroke();
+    const fillH=(value/100)*h;
+    ctx.save(); roundRect(ctx,x+1,L.bottom-fillH,L.tubeW-2,fillH,2); ctx.clip();
+    ctx.fillStyle = kind==='after' ? 'rgba(217,95,26,0.10)' : 'rgba(184,174,168,0.12)';
+    ctx.fillRect(x+1,L.bottom-fillH,L.tubeW-2,fillH); ctx.restore();
+    ctx.strokeStyle = kind==='after' ? 'rgba(217,95,26,0.25)' : 'rgba(160,150,145,0.25)';
+    ctx.beginPath(); ctx.moveTo(x+4,L.bottom-fillH); ctx.lineTo(x+L.tubeW-4,L.bottom-fillH); ctx.stroke();
+  }
+  function frame(ts){
+    if(!last) last=ts; const dt=Math.min(32, ts-last); last=ts;
+    ctx.clearRect(0,0,W,H);
+    const L=layout();
+    ctx.strokeStyle='#d9d2cd'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(L.padX-10,L.bottom); ctx.lineTo(W-L.padX+10,L.bottom); ctx.stroke();
+    data.forEach((d,gi)=>{
+      const cx=L.padX+gi*L.groupW+L.groupW/2; const x1=cx-L.gap/2-L.tubeW; const x2=cx+L.gap/2;
+      drawTube(x1,L,d.before,'before'); drawTube(x2,L,d.after,'after');
+      ctx.fillStyle='#000'; ctx.font='600 11px Inter, Arial, sans-serif'; ctx.textAlign='center';
+      ctx.fillText(d.before+'%', x1+L.tubeW/2, L.top-8);
+      ctx.fillStyle='#d95f1a'; ctx.fillText(d.after+'%', x2+L.tubeW/2, L.top-8);
+      ctx.fillStyle='#6a6562'; ctx.font='500 10px Inter, Arial, sans-serif';
+      ctx.fillText('before', x1+L.tubeW/2, H-10); ctx.fillText('retake', x2+L.tubeW/2, H-10);
+    });
+    for(const p of particles){
+      if(!p.settled){
+        p.vy += 0.12; p.y += p.vy;
+        if(p.y >= p.targetY){ p.y = p.targetY; p.settled=true; }
+      } else {
+        p.y += Math.sin(ts*0.002 + p.x*0.2) * 0.03;
+      }
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      if(p.kind==='after') ctx.fillStyle = (Math.random()>0.985)?'rgba(255,255,255,0.9)':`rgba(217,95,26,${p.alpha})`;
+      else ctx.fillStyle = `rgba(184,174,168,${p.alpha})`;
+      ctx.fill();
+    }
+    for(const f of pour){
+      f.t += dt; if(f.t < 0) continue;
+      const p=Math.min(1, f.t/f.dur); const ease=p<0.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+      const arc=Math.sin(ease*Math.PI)*26;
+      const x=f.sx+(f.tx-f.sx)*ease; const y=f.sy+(f.ty-f.sy)*ease-arc;
+      ctx.beginPath(); ctx.arc(x,y,f.r,0,Math.PI*2);
+      ctx.fillStyle = p>0.55 ? `rgba(217,95,26,${f.a})` : `rgba(191,181,175,${f.a})`;
+      ctx.fill();
+      if(p>0.45 && p<0.7){ ctx.beginPath(); ctx.arc(x+1.5,y-1.5,0.8,0,Math.PI*2); ctx.fillStyle='rgba(255,255,255,0.75)'; ctx.fill(); }
+      if(p>=1){
+        const L2=layout(); let gi=0,best=1e9;
+        data.forEach((d,idx)=>{ const cx=L2.padX+idx*L2.groupW+L2.groupW/2; const dist=Math.abs(cx-f.tx); if(dist<best){best=dist;gi=idx;} });
+        const cx=L2.padX+gi*L2.groupW+L2.groupW/2; const x1=cx-L2.gap/2-L2.tubeW; const x2=cx+L2.gap/2; const d=data[gi];
+        Object.assign(f, makeFlow(x1,x2,L2,d.before,d.after,400+Math.random()*1200));
+      }
+    }
+    ctx.fillStyle='#000'; ctx.font='600 12px Inter, Arial, sans-serif'; ctx.textAlign='left';
+    ctx.fillText('Evaluator conviction (%)', L.padX-6, 16);
+    requestAnimationFrame(frame);
+  }
+  function start(){ if(started) return; started=true; resize(); seed(); requestAnimationFrame(frame); }
+  const io = new IntersectionObserver((entries)=>{ if(entries.some(e=>e.isIntersecting)){ start(); io.disconnect(); } }, {threshold:0.2});
+  io.observe(canvas);
+  window.addEventListener('resize', ()=>{ if(!started) return; clearTimeout(canvas._rt); canvas._rt=setTimeout(()=>{ resize(); seed(); }, 150); });
+})();
 </script>
 </body>
 </html>
