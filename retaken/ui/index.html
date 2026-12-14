@@ -99,17 +99,19 @@ button{cursor:pointer}
 /* buttons — 8px single radius step, no pills */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  height:44px;padding:0 24px;border-radius:var(--r);border:1px solid var(--ink);
+  height:44px;padding:0 24px;border-radius:var(--r);border:1px solid #cfc8c4;
   background:var(--canvas);color:var(--ink);font:700 14px/21px var(--body);
   text-decoration:none;white-space:nowrap;transition:transform .12s, background-color .12s;
 }
 .btn.sm{height:36px;padding:0 16px}
 .btn.xs{height:30px;padding:0 12px;font-size:13px}
-.btn.primary{height:36px;padding:0 14px;background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.btn.primary{height:36px;padding:0 14px;background:#d95f1a;color:#fff;border-color:#d95f1a}
+.btn.secondary{border-color:#d95f1a;color:#d95f1a;background:#fff;font-weight:700}
+.btn.secondary:hover:not(:disabled){background:#fff7f2}
 .btn.ghost{border-color:var(--hairline);font-weight:500;color:var(--ink-soft)}
 .btn:hover:not(:disabled){transform:translateY(-1px)}
-.btn.primary:hover:not(:disabled){background:var(--ink-soft)}
-.btn.ghost:hover:not(:disabled){border-color:var(--ink)}
+ .btn.primary:hover:not(:disabled){background:#bf4f10;border-color:#bf4f10;color:#fff}
+.btn.ghost:hover:not(:disabled){border-color:#d95f1a;color:#d95f1a}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .btn.wide{width:100%}
 .cta-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:28px}
@@ -128,19 +130,20 @@ button{cursor:pointer}
 /* hero */
 .hero{position:relative;overflow:hidden;padding:44px 0 28px;background:#f8f5f4;border-bottom:1px solid var(--hairline)}
 .hero .arc{display:none}
-.hero-grainient{opacity:.45}
-.hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.78fr);gap:28px;align-items:end;position:relative;z-index:2}
-.hero-copy{min-width:0;padding:8px 0 24px;max-width:640px}
-.hero-eyebrow{color:#c81626 !important}
-.hero-accent{color:#e01a2b}
+.hero-grainient{display:none}
+.hero-particles{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.7fr);gap:28px;align-items:end;position:relative;z-index:2}
+.hero-copy{min-width:0;padding:18px 0 24px;max-width:680px}
+.hero-accent{color:#d95f1a}
 .hero-proof{display:flex;align-items:center;gap:14px;margin-top:22px;font-size:13px;line-height:18px;color:var(--ink-muted);flex-wrap:wrap}
 .hero-proof-item strong{color:var(--ink);font-size:18px;font-weight:700;margin-right:4px}
 .hero-proof-sep{width:1px;height:16px;background:#d6d6d6;display:inline-block}
-.hero-media{margin:0;position:relative;min-width:0}
-.hero-photo{display:block;width:100%;height:560px;object-fit:cover;object-position:center 24%;border-radius:4px;border:1px solid #d6d6d6;background:#e8e1de;filter:saturate(.68) contrast(1.02) brightness(.98)}
-.hero-media-note{position:absolute;left:18px;bottom:18px;background:rgba(255,255,255,.95);border:1px solid #d6d6d6;padding:12px 14px;max-width:260px;border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.06)}
-.hero-media-tag{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#e01a2b;margin-bottom:4px}
-.hero-media-note p{margin:0;font-size:13px;line-height:19px;color:var(--ink)}
+.hero-visual{min-width:0;position:relative;min-height:280px;display:flex;align-items:flex-end;justify-content:flex-end}
+.hero-visual-inner{border:1px solid #d9d2cd;background:rgba(255,255,255,.72);backdrop-filter:blur(2px);padding:18px 20px;border-radius:4px;max-width:320px;width:100%}
+.hero-visual-label{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#d95f1a;margin-bottom:10px}
+.hero-visual-steps{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:18px;line-height:24px;color:var(--ink);font-weight:700}
+.hero-visual-arrow{color:#9a9390;font-weight:500}
+.hero-visual-retake{color:#d95f1a}
 .hero-grainient{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.82}
 .hero-grainient::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg, rgba(247,242,239,.88) 0%, rgba(247,242,239,.62) 42%, rgba(247,242,239,.25) 100%)}
 .hero-grainient canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
@@ -453,7 +456,7 @@ button{cursor:pointer}
   padding:6px 12px;font:500 13px/18px var(--body);color:var(--ink-soft);
 }
 .switch-btn:hover:not(:disabled){border-color:var(--ink);color:var(--ink)}
-.switch-btn.active{background:var(--ink);border-color:var(--ink);color:var(--cream);font-weight:700}
+.switch-btn.active{background:#d95f1a;border-color:#d95f1a;color:#fff;font-weight:700}
 .branch-select{
   border:1px solid var(--hairline);border-radius:var(--r);background:var(--canvas);
   padding:6px 10px;font:500 13px/18px var(--body);color:var(--ink);
@@ -791,41 +794,10 @@ button{cursor:pointer}
   <!-- ========================================================= LANDING: OVERVIEW -->
   <section id="page-home">
     <div class="hero">
+      <canvas id="hero-particles" class="hero-particles" aria-hidden="true"></canvas>
       <div class="hero-grainient" id="hero-grainient"></div>
-      <svg class="arc" viewBox="0 0 600 300" aria-hidden="true">
-        <g fill="none" stroke="#ff282d" stroke-width="1.5" stroke-linecap="round">
-          <path d="M50 290 A 250 250 0 0 1 550 290"/>
-          <path d="M100 290 A 200 200 0 0 1 500 290" opacity=".35"/>
-          <line x1='50.0' y1='290.0' x2='78.0' y2='290.0'/>
-          <line x1='52.1' y1='257.4' x2='66.0' y2='259.2'/>
-          <line x1='58.5' y1='225.3' x2='72.0' y2='228.9'/>
-          <line x1='69.0' y1='194.3' x2='82.0' y2='199.7'/>
-          <line x1='83.5' y1='165.0' x2='95.6' y2='172.0'/>
-          <line x1='101.7' y1='137.8' x2='112.8' y2='146.3'/>
-          <line x1='123.2' y1='113.2' x2='143.0' y2='133.0'/>
-          <line x1='147.8' y1='91.7' x2='156.3' y2='102.8'/>
-          <line x1='175.0' y1='73.5' x2='182.0' y2='85.6'/>
-          <line x1='204.3' y1='59.0' x2='209.7' y2='72.0'/>
-          <line x1='235.3' y1='48.5' x2='238.9' y2='62.0'/>
-          <line x1='267.4' y1='42.1' x2='269.2' y2='56.0'/>
-          <line x1='300.0' y1='40.0' x2='300.0' y2='68.0'/>
-          <line x1='332.6' y1='42.1' x2='330.8' y2='56.0'/>
-          <line x1='364.7' y1='48.5' x2='361.1' y2='62.0'/>
-          <line x1='395.7' y1='59.0' x2='390.3' y2='72.0'/>
-          <line x1='425.0' y1='73.5' x2='418.0' y2='85.6'/>
-          <line x1='452.2' y1='91.7' x2='443.7' y2='102.8'/>
-          <line x1='476.8' y1='113.2' x2='457.0' y2='133.0'/>
-          <line x1='498.3' y1='137.8' x2='487.2' y2='146.3'/>
-          <line x1='516.5' y1='165.0' x2='504.4' y2='172.0'/>
-          <line x1='531.0' y1='194.3' x2='518.0' y2='199.7'/>
-          <line x1='541.5' y1='225.3' x2='528.0' y2='228.9'/>
-          <line x1='547.9' y1='257.4' x2='534.0' y2='259.2'/>
-          <line x1='550.0' y1='290.0' x2='522.0' y2='290.0'/>
-        </g>
-      </svg>
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow hero-eyebrow">Practice · Rewind · Retake</p>
           <h1>Take the bad answer back. <span class="hero-accent">Retake it.</span></h1>
           <p class="lead">Practice the hard conversation before it counts. Get the tough questions, give your answer, then retake the moment that went wrong — the evaluator forgets the answer you took back.</p>
           <div class="cta-row">
@@ -844,15 +816,18 @@ button{cursor:pointer}
             <span class="hero-proof-item">Every retake gets a clean slate</span>
           </div>
         </div>
-        <figure class="hero-media">
-          <img class="hero-photo" loading="eager" fetchpriority="high" decoding="async"
-            src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=960&h=1200&q=72&crop=entropy&cs=tinysrgb"
-            alt="Woman practicing her voice at a microphone" width="960" height="1200">
-          <figcaption class="hero-media-note">
-            <span class="hero-media-tag">A retake, not a redo</span>
-            <p>Missed it? Take it back and say it better.</p>
-          </figcaption>
-        </figure>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-visual-inner">
+            <div class="hero-visual-label">live practice loop</div>
+            <div class="hero-visual-steps">
+              <span>answer</span>
+              <span class="hero-visual-arrow">→</span>
+              <span>feedback</span>
+              <span class="hero-visual-arrow">→</span>
+              <span class="hero-visual-retake">retake</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
