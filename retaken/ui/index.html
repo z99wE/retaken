@@ -225,6 +225,13 @@ button{cursor:pointer}
 /* 3-up / 2-up grids */
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .persona-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.img-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.img-card{margin:0;border:1px solid var(--hairline);border-radius:var(--r);overflow:hidden;background:#fff}
+.img-card img{display:block;width:100%;height:220px;object-fit:cover;background:#eee}
+.img-card figcaption{padding:14px 16px;border-top:1px solid var(--hairline)}
+.img-card figcaption strong{display:block;font-size:13px;line-height:18px;color:var(--ink);font-weight:700}
+.img-card figcaption span{display:block;margin-top:4px;font-size:13px;line-height:19px;color:var(--ink-muted)}
+.img-credit{margin-top:10px;font-size:11px;line-height:16px;color:var(--ink-muted)}
 .grid2-even{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
 .buyer-card{
   background:var(--canvas);border:1px solid var(--hairline);border-radius:var(--r);
@@ -891,6 +898,22 @@ button{cursor:pointer}
             <p>Keep the weak attempt and the recovery, test one answer against a swarm of different evaluators at once, and export a shareable report.</p>
           </article>
         </div>
+
+        <div class="img-strip" aria-label="Practice flow visuals">
+          <figure class="img-card">
+            <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&h=520&q=60" alt="Person planning notes and strategy before a meeting" width="800" height="520">
+            <figcaption><strong>Prepare</strong><span>Know the likely questions before the room.</span></figcaption>
+          </figure>
+          <figure class="img-card">
+            <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=800&h=520&q=60" alt="Team in a professional meeting conversation" width="800" height="520">
+            <figcaption><strong>Practice</strong><span>Test your answer in a realistic conversation.</span></figcaption>
+          </figure>
+          <figure class="img-card">
+            <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&h=520&q=60" alt="Person reviewing work on a laptop and improving" width="800" height="520">
+            <figcaption><strong>Improve</strong><span>Rewind, refine, and walk in ready.</span></figcaption>
+          </figure>
+        </div>
+        <p class="img-credit">Photos: Unsplash (commercial use permitted).</p>
       </div>
     </div>
 
