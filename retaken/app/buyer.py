@@ -19,7 +19,7 @@ import sys
 import urllib.error
 import urllib.request
 
-DEFAULT_ROOT = "/root/fourteenthtake"
+DEFAULT_ROOT = "/root/retaken"
 
 SYSTEM = """You are {name}, {role}.
 
@@ -88,8 +88,15 @@ def call_openai(cfg, messages, temperature=0.7):
         "temperature": temperature,
         "response_format": {"type": "json_object"},
     }
-    return _post(cfg["base"] + "/chat/completions", payload,
-                 {"Authorization": "Bearer %s" % cfg["key"]})
+    try:
+        return _post(cfg["base"] + "/chat/completions", payload,
+                     {"Authorization": "Bearer %s" % cfg["key"]})
+    except SystemExit as exc:
+        if "400" in str(exc):
+            payload.pop("response_format", None)
+            return _post(cfg["base"] + "/chat/completions", payload,
+                         {"Authorization": "Bearer %s" % cfg["key"]})
+        raise
 
 
 def call_anthropic(cfg, messages, temperature=0.7):
@@ -112,7 +119,7 @@ def _post(url, payload, headers, timeout=90):
     data = json.dumps(payload).encode()
     request = urllib.request.Request(url, data=data, method="POST")
     request.add_header("Content-Type", "application/json")
-    request.add_header("User-Agent", "fourteenthtake/1.0")
+    request.add_header("User-Agent", "retaken/1.0")
     for key, value in headers.items():
         request.add_header(key, value)
     try:
@@ -206,28 +213,98 @@ SIGNALS = {
 
 def heuristic_buyer(persona, answer, turn, bought_before):
     text = answer.lower()
+    slug = persona.get("slug", "number")
     hits = [name for name, pattern in SIGNALS.items() if re.search(pattern, text)]
-    score = bought_before + len(hits) * 9 - 4
+
+    weights = {
+        "number": {"number": 11, "risk_reversal": 10, "evidence": 8, "specificity": 7, "concession": 6},
+        "skeptic": {"evidence": 11, "specificity": 9, "number": 7, "risk_reversal": 7, "concession": 5},
+        "champion": {"specificity": 10, "risk_reversal": 10, "concession": 9, "evidence": 8, "number": 8},
+    }.get(slug, {k: 9 for k in SIGNALS})
+    bias = {"number": -4, "skeptic": -7, "champion": -1}.get(slug, -4)
+
+    score = bought_before + sum(weights[h] for h in hits) + bias
     if len(text.split()) < 12:
         score -= 12
     if text.strip().endswith("?"):
         score -= 6
     score = max(0, min(100, score))
+
     if score >= 75:
-        stance, line = "committed", "Fine. Send the agreement and I'll sign it this week."
+        stance = "committed"
     elif score >= 55:
-        stance, line = "warm", "That addresses most of it. What do you need from me to start?"
+        stance = "warm"
     elif score >= 35:
-        stance, line = "cool", "I believe the intent. I don't believe the number yet."
+        stance = "cool"
     else:
-        stance, line = "cold", "That's the same answer every vendor gives me. What is actually different?"
-    objection = {
-        "number": "the number is still unproven",
-        "evidence": "no evidence behind the claim",
-        "risk_reversal": "what happens when it does not work",
-        "specificity": "too vague to act on",
-        "concession": "still not convinced it applies to me",
-    }.get(hits[0] if hits else "", "I do not see why this matters to me")
+        stance = "cold"
+
+    lines = {
+        "target": {
+            "committed": "That directly answers my core concern. Let's schedule the follow-up and move this forward.",
+            "warm": "That is concrete and credible. Walk me through the exact next milestone and downside risk.",
+            "cool": "I see the direction, though I need tighter proof on the main risk we flagged.",
+            "cold": "That sounds generic — tie it directly to our actual priorities and show me concrete evidence.",
+        },
+        "number": {
+            "committed": "The payback math checks out. Send the agreement and I will sign this week.",
+            "warm": "The unit economics mostly pencil out. What work lands on my team in week one?",
+            "cool": "I see the rough math, but I do not buy the payback period against what we spend today.",
+            "cold": "That has no numbers I can put in a budget line. What does it cost and when does it pay back?",
+        },
+        "skeptic": {
+            "committed": "That actually holds up under scrutiny. Send over the pilot reference and the paperwork.",
+            "warm": "Fair enough on the pilot data. What happens on the day the system misses?",
+            "cool": "I believe the intent, not the proof yet. Give me a specific customer that looks like us.",
+            "cold": "That is the exact promise the last vendor made before it fell apart. Prove it.",
+        },
+        "champion": {
+            "committed": "I can defend that line to my VP tomorrow morning. Let's get the pilot moving.",
+            "warm": "That gives me something concrete to bring upstairs. How fast can my team roll it out?",
+            "cool": "I want this to work, but my VP will poke holes in that phrasing in ten seconds.",
+            "cold": "I cannot walk this into a VP review without a clearer reason why it is worth the risk.",
+        },
+    }
+    line = lines.get(slug, lines["number"])[stance]
+
+    objections_by_persona = {
+        "target": {
+            "number": "unit metrics need clearer context",
+            "evidence": "proof point needs sharper specificity",
+            "risk_reversal": "execution risk still needs mitigation",
+            "specificity": "answer stays too broad for this room",
+            "concession": "core thesis still needs stronger defense",
+            "": "missing concrete evidence for this room",
+        },
+        "number": {
+            "number": "payback period still unverified",
+            "evidence": "roi claim needs tighter unit math",
+            "risk_reversal": "onboarding workload on my team unclear",
+            "specificity": "cost vs status quo still vague",
+            "concession": "no clear budget trade-off yet",
+            "": "no price or payback case yet",
+        },
+        "skeptic": {
+            "number": "numbers lack named customer proof",
+            "evidence": "need a reference customer like us",
+            "risk_reversal": "failure mode still unexplained",
+            "specificity": "claim needs proof under follow-up",
+            "concession": "not convinced this survives rollout",
+            "": "no evidence this works in practice",
+        },
+        "champion": {
+            "number": "still hard to frame in one sentence for my VP",
+            "evidence": "need a safer month-one rollout story",
+            "risk_reversal": "my credibility is exposed if adoption stalls",
+            "specificity": "VP will ask why this cannot wait a quarter",
+            "concession": "internal defense still feels shaky",
+            "": "cannot defend this internally yet",
+        },
+    }
+    first_hit = hits[0] if hits else ""
+    objection = objections_by_persona.get(slug, objections_by_persona["number"]).get(
+        first_hit, persona.get("default_objection", "still unconvinced"))
+
     return {
         "reply": line,
         "bought": score,
@@ -252,6 +329,9 @@ def main(argv=None):
     persona = read_json(root / "personas" / ("%s.json" % persona_slug), {})
     transcript = read_json(root / "state" / "transcript.json", [])
     verdict = read_json(root / "state" / "verdict.json", {"bought": 20, "stance": "cold"})
+    cv_text = (root / "docs" / "cv.txt").read_text(errors="replace").strip()[:4000] if (root / "docs" / "cv.txt").exists() else ""
+    pitch_text = (root / "docs" / "pitch.txt").read_text(errors="replace").strip()[:5000] if (root / "docs" / "pitch.txt").exists() else ""
+    pending_q = read_json(root / "state" / "pending_question.json", {})
 
     cfg = {
         "kind": os.environ.get("ST_PROVIDER", "offline"),
@@ -263,11 +343,16 @@ def main(argv=None):
     if args.intro:
         result = None
         if cfg["kind"] != "offline":
+            context_note = ""
+            if offer.get("company") or offer.get("target_person"):
+                context_note = " Context: %s / %s." % (
+                    offer.get("company") or offer.get("product") or "",
+                    offer.get("target_person") or "")
             messages = [
                 {"role": "system", "content": system_prompt(persona)},
                 {"role": "user", "content":
-                    "The candidate is about to open. Say your opening line as this buyer, "
-                    "then return the JSON."},
+                    "The candidate is about to open.%s Say your opening line as this evaluator/buyer, "
+                    "then return the JSON." % context_note},
             ]
             result = call_model(cfg, messages)
         if result is None:
@@ -283,15 +368,34 @@ def main(argv=None):
         result = None
         if cfg["kind"] != "offline":
             system = system_prompt(persona)
+            claims = offer.get("claims") or offer.get("proof") or []
+            claims_block = "\n".join("- " + str(c) for c in claims) if claims else "(none stated)"
+            asked_q = pending_q.get("question", "")
             user = (
-                "WHAT IS BEING SOLD\n%s\n\n"
-                "PRICE\n%s\n\n"
+                "MODE: %s\n"
+                "COMPANY / PRODUCT: %s — %s\n\n"
+                "TARGET INVESTOR / INTERVIEWER: %s\n\n"
+                "PRICE / ASK: %s\n\n"
+                "WHO PAYS / AUDIENCE: %s\n\n"
+                "CLAIMED PROOF POINTS\n%s\n\n"
+                "CANDIDATE CV / BACKGROUND\n%s\n\n"
+                "PITCH DOCUMENTS / NOTES\n%s\n\n"
+                "QUESTION YOU JUST ASKED (if any)\n%s\n\n"
                 "WHAT YOU HAVE ALREADY WRITTEN IN YOUR NOTEBOOK\n%s\n\n"
                 "THE CONVERSATION SO FAR\n%s\n\n"
                 "THE CANDIDATE JUST SAID\n%s\n\n"
-                "Reply as the buyer and return the JSON."
+                "Reply in character and return the JSON."
             ) % (
-                offer.get("what", ""), offer.get("price", ""),
+                offer.get("mode", "pitch"),
+                offer.get("company") or offer.get("product") or "",
+                offer.get("what", ""),
+                offer.get("target_person", ""),
+                offer.get("price", "") or offer.get("ask", ""),
+                offer.get("buyer", ""),
+                claims_block,
+                cv_text or "(none)",
+                pitch_text or "(none)",
+                asked_q or "(general conversation)",
                 (root / "state" / "memory.md").read_text() if (root / "state" / "memory.md").exists() else "(empty)",
                 transcript_text(transcript), args.answer,
             )
@@ -308,7 +412,7 @@ def main(argv=None):
     result["buyer_name"] = persona.get("name", "Buyer")
 
     if not args.intro:
-        transcript.append({
+        transcript_entry = {
             "turn": len(transcript) + 1,
             "you": args.answer,
             "buyer": result.get("reply", ""),
@@ -317,8 +421,14 @@ def main(argv=None):
             "stance": result.get("stance"),
             "bought": result.get("bought"),
             "objection": result.get("objection"),
-        })
+        }
+        if pending_q.get("question"):
+            transcript_entry["prompted_by"] = pending_q["question"]
+        transcript.append(transcript_entry)
         write_json(root / "state" / "transcript.json", transcript)
+        pending_path = root / "state" / "pending_question.json"
+        if pending_path.exists():
+            pending_path.unlink()
 
     notes = []
     if result.get("note"):

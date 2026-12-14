@@ -3,26 +3,26 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "fourteenth-take"
+name = "retaken"
 version = "1.0.0"
-description = "Pitch practice where the buyer's memory can be rewound. Runs on Archil sandboxes."
+description = "Retaken — VM-backed pitch and interview rehearsal where evaluator memory can be rewound."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
-authors = [{ name = "14th Take" }]
+authors = [{ name = "Retaken" }]
 dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]
 
 [project.scripts]
-fourteenthtake = "fourteenthtake.cli:main"
+retaken = "retaken.cli:main"
 
 [tool.setuptools]
-packages = ["fourteenthtake"]
+packages = ["retaken"]
 
 [tool.setuptools.package-data]
-fourteenthtake = ["app/*.py", "ui/*.html"]
+retaken = ["app/*.py", "ui/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

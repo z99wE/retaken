@@ -19,7 +19,7 @@ def _post(url, payload, headers, timeout=120):
     data = json.dumps(payload).encode()
     request = urllib.request.Request(url, data=data, method="POST")
     request.add_header("Content-Type", "application/json")
-    request.add_header("User-Agent", "fourteenthtake/1.0")
+    request.add_header("User-Agent", "retaken/1.0")
     for key, value in headers.items():
         request.add_header(key, value)
     with urllib.request.urlopen(request, timeout=timeout) as response:
@@ -30,6 +30,19 @@ def available(provider):
     return bool(provider and provider.get("key"))
 
 
+def ping(provider, timeout=20):
+    """Verify model credentials with a tiny completion request."""
+    if not available(provider):
+        raise ValueError("no model key configured")
+    return complete(
+        [{"role": "user", "content": "Reply with OK"}],
+        provider,
+        timeout=timeout,
+        json_mode=False,
+        temperature=0.0,
+    )
+
+
 def complete(messages, provider, timeout=120, json_mode=True, temperature=0.2):
     """Return the model's text. Raises on transport or provider errors."""
     kind = provider.get("kind")
@@ -38,8 +51,16 @@ def complete(messages, provider, timeout=120, json_mode=True, temperature=0.2):
                    "temperature": temperature}
         if json_mode:
             payload["response_format"] = {"type": "json_object"}
-        body = _post(provider["base"] + "/chat/completions", payload,
-                     {"Authorization": "Bearer %s" % provider["key"]}, timeout)
+        try:
+            body = _post(provider["base"] + "/chat/completions", payload,
+                         {"Authorization": "Bearer %s" % provider["key"]}, timeout)
+        except urllib.error.HTTPError as exc:
+            if exc.code == 400 and "response_format" in payload:
+                payload.pop("response_format", None)
+                body = _post(provider["base"] + "/chat/completions", payload,
+                             {"Authorization": "Bearer %s" % provider["key"]}, timeout)
+            else:
+                raise
         return body["choices"][0]["message"]["content"]
     if kind == "anthropic":
         system = "\n".join(m["content"] for m in messages if m["role"] == "system")

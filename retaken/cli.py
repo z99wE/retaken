@@ -1,4 +1,4 @@
-"""`fourteenthtake` — pitch practice where the buyer's memory can be rewound."""
+"""`retaken` — pitch & interview rehearsal where the evaluator's memory can be rewound."""
 from __future__ import annotations
 
 import argparse
@@ -11,7 +11,7 @@ import sys
 from . import config, personas, report
 from .session import Session, DIM, OFF, BOLD, GREEN, RED, YELLOW
 
-PROG = "fourteenthtake"
+PROG = "retaken"
 
 
 def _head(title):
@@ -53,7 +53,7 @@ def cmd_doctor(args):
 
 
 def cmd_init(args):
-    kind = "local" if args.local else "archil"
+    kind = "local" if args.local else config.vm_provider()["kind"]
     if kind == "archil" and not config.archil_config()["key"]:
         raise SystemExit("ARCHIL_API_KEY is not set. Add it to .env, or pass --local.")
     offer_path = pathlib.Path(args.offer)
@@ -132,7 +132,7 @@ def cmd_web(args):
 
 def cmd_practice(args):
     session = Session.load()
-    print("%s14th Take%s — %s" % (BOLD, OFF,
+    print("%sRetaken%s — %s" % (BOLD, OFF,
                                    session.state.get("session", "session")))
     print("%s/rewind  /tree  /focus <answer>  /who <persona>  /export  /quit%s"
           % (DIM, OFF))

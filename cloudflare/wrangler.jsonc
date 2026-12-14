@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "retaken",
+  "main": "src/worker.ts",
+  "compatibility_date": "2025-12-01",
+  "workers_dev": true,
+  "rules": [
+    {
+      "type": "Text",
+      "globs": ["**/*.html", "**/*.py"],
+      "fallthrough": true
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "RETAKEN_SESSIONS",
+        "class_name": "RetakenSessionDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["RetakenSessionDO"]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "retaken-cloudflare",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync-assets": "mkdir -p src/generated && cp ../retaken/ui/index.html src/generated/index.html && cp ../retaken/app/buyer.py src/generated/buyer.py && cp ../retaken/app/prep.py src/generated/prep.py",
+    "dev": "npm run sync-assets && wrangler dev",
+    "typecheck": "npm run sync-assets && tsc --noEmit",
+    "deploy": "npm run sync-assets && wrangler deploy"
+  },
+  "dependencies": {
+    "disk": "^1.20.0",
+    "fflate": "^0.8.2"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260405.1",
+    "typescript": "^5.8.2"
+  }
+}

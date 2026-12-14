@@ -49,7 +49,7 @@ def _pdf_strings(data):
 
 def pdf_text(blob):
     chunks = []
-    for match in re.finditer(rb"stream\r?\n(.*?)endstream", blob, re.S):
+    for match in re.finditer(rb"stream(?:\r\n|\n|\r)(.*?)endstream", blob, re.S):
         raw = match.group(1)
         try:
             data = zlib.decompress(raw)
@@ -206,14 +206,31 @@ def offer_from_json(payload):
             payload = json.loads(payload)
         except ValueError:
             payload = {"product": payload}
-    claims = payload.get("claims") or []
+    claims = payload.get("claims")
+    if claims is None:
+        claims = payload.get("proof")
+    claims = claims or []
     if isinstance(claims, str):
         claims = [c.strip() for c in claims.splitlines() if c.strip()]
-    return {
-        "product": _clean(payload.get("product"), "Untitled pitch"),
+    mode = _clean(payload.get("mode"), "pitch").lower()
+    if mode not in ("pitch", "interview"):
+        mode = "pitch"
+    company = _clean(payload.get("company"), "")
+    product = _clean(payload.get("product"), "") or company or "Untitled pitch"
+    if not company:
+        company = product
+    out = {
+        "mode": mode,
+        "company": company,
+        "target_person": _clean(payload.get("target_person"), ""),
+        "product": product,
         "what": _clean(payload.get("what"), ""),
         "price": _clean(payload.get("price"), ""),
-        "buyer": _clean(payload.get("buyer"), "the person who signs off"),
+        "buyer": _clean(payload.get("buyer"),
+                        "hiring panel" if mode == "interview" else "the person who signs off"),
         "claims": [_clean(c) for c in claims if _clean(c)][:5],
         "notes": (payload.get("notes") or "")[:MAX_CHARS],
     }
+    if payload.get("ask"):
+        out["ask"] = _clean(payload.get("ask"), "")
+    return out

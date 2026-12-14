@@ -1,4 +1,5 @@
 .env
+.retaken/
 .fourteenthtake/
 runs/
 __pycache__/
@@ -10,3 +11,9 @@ __pycache__/
 # local design reference (third-party published spec, not redistributed)
 influence.design.md
 .secondtake/
+.wrangler/
+.dev.vars
+cloudflare/node_modules/
+cloudflare/.wrangler/
+cloudflare/.dev.vars
+cloudflare/src/generated/

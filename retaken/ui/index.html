@@ -1,0 +1,3195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practice rehearsal that lets you take back a bad answer</title>
+<meta name="description" content="Practice your pitch or interview, get tough questions, and redo a weak answer as if it never happened. Your evaluator only remembers what they had heard up to that moment.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --red:#ff282d;
+  --lime:#e7ff7a;
+  --lime-bright:#d0ff00;
+  --orange:#ffa66b;
+  --purple:#4d1935;
+  --green:#355000;
+  --blue:#004099;
+  --ink:#000000;
+  --ink-soft:#25201e;
+  --ink-muted:#444639;
+  --ink-weak:#8e8681;
+  --canvas:#ffffff;
+  --cream:#f4eeec;
+  --hairline:#c4b9b3;
+  --surface:#e2d8d5;
+  --grey-mid:#a8a09b;
+  --link:#00759c;
+  --status-red:#e9190c;
+  --display:"ES Rebond Grotesque","Space Grotesk","Inter Display",sans-serif;
+  --body:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --r:8px;
+  --shadow:0 8px 18px -6px rgba(68,70,57,0.12);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--canvas);color:var(--ink);
+  font:16px/1.5 var(--body);-webkit-font-smoothing:antialiased;font-optical-sizing:auto;
+}
+h1,h2,h3,h4{
+  font-family:var(--display);font-weight:500;margin:0;letter-spacing:0;
+  font-optical-sizing:auto;color:var(--ink);
+}
+p{margin:0}
+a{color:var(--link)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none !important}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.inner{max-width:1280px;margin:0 auto;padding:0 24px}
+
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+
+/* top nav — wordmark and hero arc are the only painted red in the page */
+.nav{
+  background:var(--canvas);border-bottom:1px solid var(--hairline);
+  position:sticky;top:0;z-index:30;
+}
+.nav .inner{
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+  min-height:64px;padding-top:12px;padding-bottom:12px;
+}
+.nav-left{display:flex;align-items:center;gap:32px;min-width:0}
+.wordmark{
+  font-family:var(--display);font-weight:700;font-size:20px;line-height:28px;
+  color:var(--red);text-decoration:none;letter-spacing:-0.01em;white-space:nowrap;
+}
+.nav-links{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.nav-link{
+  color:var(--ink);text-decoration:none;font:400 16px/20px var(--body);
+  padding:4px 0;border-bottom:2px solid transparent;white-space:nowrap;
+}
+.nav-link[aria-current="page"]{border-bottom-color:var(--ink);font-weight:500}
+.nav-right{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.nav-toggle{
+  display:none;background:var(--canvas);border:1px solid var(--hairline);
+  border-radius:var(--r);padding:6px 12px;font:700 13px/1 var(--body);
+}
+
+/* workspace step rail */
+.rail{border-bottom:1px solid var(--hairline);background:var(--canvas)}
+.rail .wrap{
+  display:flex;align-items:stretch;justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
+.rail-steps{display:flex;gap:4px;overflow-x:auto;align-items:stretch}
+.step{
+  appearance:none;border:0;background:none;padding:13px 14px;display:inline-flex;align-items:center;
+  font:500 14px/1 var(--body);color:var(--ink-weak);
+  border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;
+}
+.step:hover:not(:disabled){color:var(--ink)}
+.step[aria-current="step"]{color:var(--ink);border-bottom-color:var(--ink)}
+.step:disabled{opacity:.45;cursor:not-allowed}
+.rail-meta{font-size:13px;color:var(--ink-weak);display:flex;align-items:center;padding:8px 0;white-space:nowrap}
+
+/* buttons — 8px single radius step, no pills */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:44px;padding:0 24px;border-radius:var(--r);border:1px solid var(--ink);
+  background:var(--canvas);color:var(--ink);font:700 14px/21px var(--body);
+  text-decoration:none;white-space:nowrap;transition:transform .12s, background-color .12s;
+}
+.btn.sm{height:36px;padding:0 16px}
+.btn.xs{height:30px;padding:0 12px;font-size:13px}
+.btn.primary{height:36px;padding:0 14px;background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.btn.ghost{border-color:var(--hairline);font-weight:500;color:var(--ink-soft)}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn.primary:hover:not(:disabled){background:var(--ink-soft)}
+.btn.ghost:hover:not(:disabled){border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.wide{width:100%}
+.cta-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:28px}
+.inline-link{
+  font:500 14px/21px var(--body);color:var(--link);text-decoration:none;
+  border-bottom:1px solid transparent;
+}
+.inline-link:hover{border-bottom-color:var(--link)}
+
+/* editorial sections */
+.band-section{padding:40px 0}
+.sec-head{margin-bottom:24px}
+.sec-head h2{font-size:40px;line-height:50px}
+.sec-head .sub{margin-top:10px;font-size:16px;line-height:24px;color:var(--ink);max-width:680px}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding:64px 0;background:var(--canvas)}
+.hero-inner{position:relative;z-index:1;max-width:780px}
+.hero h1{font-size:48px;line-height:60px;color:var(--ink)}
+.hero .lead{margin-top:16px;max-width:640px;font-size:16px;line-height:24px;color:var(--ink)}
+.resume-note{
+  margin-top:20px;padding:12px 16px;border:1px solid var(--hairline);border-radius:var(--r);
+  background:var(--cream);display:inline-flex;align-items:center;gap:14px;flex-wrap:wrap;
+  font-size:14px;color:var(--ink-soft);
+}
+.arc{
+  position:absolute;top:-48px;right:-40px;width:620px;height:310px;pointer-events:none;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,transparent 18%,#000 58%);
+  mask-image:linear-gradient(to right,transparent 0,transparent 18%,#000 58%);
+}
+
+/* monochrome strip — zero icons, pure typography on 1px hairlines */
+.mono-strip{
+  border-top:1px solid var(--ink);border-bottom:1px solid var(--hairline);
+  background:var(--canvas);
+}
+.mono-grid{display:grid;grid-template-columns:repeat(6,1fr)}
+.mono-cell{
+  padding:20px 18px;border-right:1px solid var(--hairline);
+  display:flex;flex-direction:column;gap:5px;min-height:88px;justify-content:center;
+}
+.mono-cell:last-child{border-right:0}
+.mono-title{font-family:var(--display);font-weight:700;font-size:15px;line-height:20px;color:var(--ink)}
+.mono-sub{font-size:12px;line-height:17px;color:var(--ink-weak)}
+
+/* 4-up feature grid — crisp numbered typography, zero icon boxes */
+.feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.feat-card{
+  background:var(--cream);border:1px solid var(--hairline);border-radius:var(--r);
+  padding:24px;display:flex;flex-direction:column;gap:10px;
+  box-shadow:var(--shadow);
+}
+.card-idx{
+  font:700 12px/18px var(--body);color:var(--ink-weak);letter-spacing:0;
+  padding-bottom:8px;border-bottom:1px solid var(--hairline);
+}
+.feat-card h3{font-size:20px;line-height:30px}
+.feat-card p{font-size:14px;line-height:21px;color:var(--ink)}
+
+/* VM vs SaaS comparison table — flat white canvas + warm cream headers */
+.vs-wrap{
+  border:1px solid var(--hairline);border-radius:var(--r);overflow:hidden;background:var(--canvas);
+}
+.vs-table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;line-height:21px}
+.vs-table th{
+  padding:14px 18px;background:var(--cream);border-bottom:1px solid var(--ink);
+  font:700 12px/18px var(--body);color:var(--ink);letter-spacing:0;
+}
+.vs-table td{padding:16px 18px;border-bottom:1px solid var(--hairline);vertical-align:top;color:var(--ink)}
+.vs-table tr:last-child td{border-bottom:0}
+.vs-table td.vs-dim{font-weight:700;color:var(--ink);width:20%}
+.vs-table td.vs-saas{color:var(--ink-muted);width:36%}
+.vs-table td.vs-vm{color:var(--ink);background:var(--cream);width:44%}
+.vs-win{
+  display:inline-block;margin-bottom:6px;padding:4px 8px;border-radius:var(--r);
+  background:var(--lime);color:var(--ink);font:700 12px/1 var(--body);
+}
+
+/* single eggplant emphasis band */
+.eggplant-band{background:var(--purple);color:var(--cream);padding:40px 0}
+.eggplant-band h2{font-size:40px;line-height:50px;color:var(--cream)}
+.eggplant-band .sub{
+  margin-top:8px;font-size:16px;line-height:24px;
+  color:var(--cream);max-width:640px;
+}
+.eggplant-head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
+.lime-block{
+  display:inline-flex;align-items:center;height:28px;padding:0 10px;
+  border-radius:var(--r);background:var(--lime);color:var(--ink);
+  font:700 12px/1 var(--body);white-space:nowrap;
+}
+.pair{display:grid;grid-template-columns:1fr 76px 1fr;align-items:stretch;margin-top:28px}
+.pair-panel{
+  border-radius:var(--r);padding:24px;
+  border:1px solid rgba(244,238,236,.2);background:rgba(244,238,236,.06);
+  display:flex;flex-direction:column;gap:10px;
+}
+.pair-label{font-size:12px;font-weight:700;color:rgba(244,238,236,.72)}
+.pair-said{font-size:16px;line-height:24px;color:var(--cream)}
+.pair-back{font-size:14px;line-height:21px;color:rgba(244,238,236,.82)}
+.pair-foot{margin-top:auto;padding-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pair-lost-score{
+  font:400 24px/29px var(--body);color:var(--status-red);
+}
+.seam{display:flex;align-items:center;justify-content:center}
+.delta-val{font:500 24px/29px var(--body);color:var(--lime)}
+
+/* 3-up / 2-up grids */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid2-even{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.buyer-card{
+  background:var(--canvas);border:1px solid var(--hairline);border-radius:var(--r);
+  padding:24px;display:flex;flex-direction:column;gap:12px;
+}
+.buyer-card.cream{background:var(--cream);box-shadow:var(--shadow)}
+.buyer-card h3{font-size:24px;line-height:32px}
+.buyer-role{font-size:13px;font-weight:700;color:var(--ink-weak)}
+.buyer-quote{
+  font-size:14px;line-height:21px;color:var(--ink-soft);
+  padding:12px 14px;background:var(--cream);border-left:2px solid var(--ink);
+  border-radius:0 var(--r) var(--r) 0;
+}
+.buyer-card.cream .buyer-quote{background:var(--canvas)}
+.buyer-list{margin:0;padding-left:18px;font-size:14px;line-height:22px;color:var(--ink)}
+.buyer-list li + li{margin-top:4px}
+.buyer-foot{
+  margin-top:auto;padding-top:12px;border-top:1px solid var(--hairline);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  font-size:13px;color:var(--ink-weak);
+}
+
+/* stat strip */
+.stats-band{border-top:2px solid var(--ink);border-bottom:1px solid var(--hairline);background:var(--canvas)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr)}
+.stat-item{padding:24px 20px 24px 0}
+.stat-item + .stat-item{padding-left:24px;border-left:1px solid var(--hairline)}
+.stat-k{font-size:12px;font-weight:700;color:var(--ink-weak)}
+.stat-v{font:400 36px/54px var(--body);letter-spacing:0;margin-top:4px}
+.stat-n{font-size:13px;line-height:19px;color:var(--ink-muted);margin-top:2px}
+
+/* Q&A accordion */
+.faq-list{border-top:1px solid var(--ink)}
+.faq-item{border-bottom:1px solid var(--hairline)}
+.faq-item summary{
+  list-style:none;padding:20px 0;font-family:var(--display);font-weight:500;
+  font-size:20px;line-height:30px;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:"+";font-family:var(--body);font-size:22px;color:var(--ink-weak)}
+.faq-item[open] summary::after{content:"−";color:var(--ink)}
+.faq-body{padding:0 0 20px;font-size:15px;line-height:24px;color:var(--ink);max-width:780px}
+
+/* deal / setup builder */
+.cols{display:grid;grid-template-columns:1.25fr 0.9fr;gap:24px;align-items:start}
+.panel{
+  border:1px solid var(--hairline);border-radius:var(--r);padding:24px;
+  display:flex;flex-direction:column;gap:16px;background:var(--canvas);
+}
+.mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mode-btn{
+  border:1px solid var(--hairline);border-radius:var(--r);background:var(--canvas);
+  padding:12px 14px;text-align:left;transition:border-color .12s, background-color .12s;
+}
+.mode-btn:hover{border-color:var(--ink)}
+.mode-btn[aria-pressed="true"]{background:var(--cream);border-color:var(--ink)}
+.mode-btn strong{display:block;font-size:14px;line-height:19px;color:var(--ink)}
+.mode-btn span{display:block;font-size:12px;line-height:17px;color:var(--ink-weak);margin-top:2px}
+
+.field{display:flex;flex-direction:column;gap:5px}
+.field-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.field label{font:700 12px/18px var(--body);color:var(--ink-muted)}
+.field input,.field textarea,.field select{
+  font:15px/1.45 var(--body);padding:10px 12px;border-radius:var(--r);
+  border:1px solid var(--hairline);background:var(--canvas);color:var(--ink);width:100%;
+  resize:vertical;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg-btn{
+  border:1px solid var(--hairline);border-radius:var(--r);background:var(--canvas);
+  padding:10px 12px;text-align:left;transition:border-color .12s, background-color .12s;
+}
+.seg-btn:hover{border-color:var(--ink)}
+.seg-btn[aria-pressed="true"]{background:var(--cream);border-color:var(--ink)}
+.seg-btn strong{display:block;font-size:14px;line-height:18px;color:var(--ink)}
+.seg-btn span{display:block;font-size:12px;line-height:16px;color:var(--ink-weak);margin-top:2px}
+.fine{font-size:13px;line-height:19px;color:var(--ink-weak)}
+
+.drop-col{display:flex;flex-direction:column;gap:14px}
+.drop{
+  border:1px dashed var(--hairline);border-radius:var(--r);background:var(--cream);
+  padding:28px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;
+  gap:10px;justify-content:center;min-height:210px;transition:.15s;cursor:pointer;
+}
+.drop.over{border-color:var(--ink);background:#efe9e6}
+.drop h3{font-size:20px;line-height:28px}
+.drop .hint{font-size:14px;line-height:20px;color:var(--ink-muted);max-width:300px}
+.drop .got{font:700 13px/1.4 var(--body);color:var(--ink)}
+.format-note{
+  border:1px solid var(--hairline);border-radius:var(--r);padding:18px 20px;
+  background:var(--canvas);font-size:13px;line-height:20px;color:var(--ink-muted);
+  display:flex;flex-direction:column;gap:10px;
+}
+.example-row{display:flex;gap:8px;flex-wrap:wrap}
+.adv-box{
+  border-top:1px solid var(--hairline);padding-top:12px;
+}
+.adv-box summary{
+  font:700 13px/20px var(--body);color:var(--ink-soft);cursor:pointer;
+  list-style:none;display:flex;align-items:center;justify-content:space-between;
+}
+.adv-box summary::-webkit-details-marker{display:none}
+.adv-box summary::after{content:"Show";color:var(--link);font-weight:500}
+.adv-box[open] summary::after{content:"Hide"}
+.adv-inner{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+
+.archil-box{
+  border:1px solid var(--hairline);border-radius:var(--r);padding:14px 16px;
+  background:var(--cream);display:flex;flex-direction:column;gap:10px;
+}
+.archil-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* score block — 8px rounded metric box */
+.score-box{
+  display:inline-flex;align-items:center;height:26px;padding:0 9px;
+  border-radius:var(--r);font:700 12px/1 var(--body);background:var(--canvas);
+  border:1px solid var(--hairline);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.score-box.lime{background:var(--lime);border-color:var(--lime)}
+.score-box.line{background:var(--canvas);border:1px solid var(--hairline);color:var(--ink-muted);font-weight:500}
+
+/* prep brief page */
+.brief-wrap{padding:36px 0 64px}
+.brief-banner{
+  border:1px solid var(--hairline);border-radius:var(--r);background:var(--cream);
+  padding:22px 24px;display:flex;justify-content:space-between;align-items:flex-start;
+  gap:20px;flex-wrap:wrap;margin-bottom:28px;
+}
+.brief-banner p{font-size:15px;line-height:23px;color:var(--ink-soft);max-width:740px}
+.strength-list{
+  margin:10px 0 0;padding-left:18px;font-size:14px;line-height:21px;color:var(--ink-muted);
+}
+.gap-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:36px}
+.gap-card{
+  border:1px solid var(--hairline);border-radius:var(--r);background:var(--cream);
+  padding:20px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow);
+}
+.gap-card h3{font-size:20px;line-height:28px}
+.gap-ev{font-size:14px;line-height:21px;color:var(--ink-muted)}
+.gap-act{
+  font-size:13px;line-height:20px;color:var(--ink);background:var(--canvas);
+  border:1px solid var(--hairline);border-radius:var(--r);padding:10px 12px;margin-top:auto;
+}
+.q-list{display:flex;flex-direction:column;gap:14px;margin-bottom:32px}
+.q-card{
+  border:1px solid var(--hairline);border-radius:var(--r);background:var(--canvas);
+  padding:20px 22px;display:flex;justify-content:space-between;gap:20px;align-items:flex-start;
+  flex-wrap:wrap;
+}
+.q-main{flex:1;min-width:280px;display:flex;flex-direction:column;gap:8px}
+.q-meta{font-size:12px;font-weight:700;color:var(--ink-weak)}
+.q-text{font-family:var(--display);font-weight:500;font-size:20px;line-height:28px;color:var(--ink)}
+.q-why{font-size:14px;line-height:21px;color:var(--ink-muted)}
+.q-idea{
+  font-size:13px;line-height:20px;color:var(--ink-soft);background:var(--cream);
+  border-radius:var(--r);padding:10px 12px;
+}
+.q-actions{display:flex;flex-direction:column;gap:8px;align-items:flex-end;justify-content:center}
+
+/* room workspace */
+.room-wrap{padding:32px 0 64px}
+.room-head{
+  display:flex;justify-content:space-between;gap:24px;align-items:flex-start;
+  border-bottom:1px solid var(--hairline);padding-bottom:18px;flex-wrap:wrap;
+}
+.room-head h2{font-size:32px;line-height:40px}
+.room-head .role{font-size:14px;color:var(--ink-muted);margin-top:2px}
+.room-meta{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;
+  font-size:13px;color:var(--ink-weak);
+}
+.vm-power-bar{
+  display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin-top:12px;padding:6px 8px;border:1px solid var(--hairline);border-radius:var(--r);
+  background:var(--cream);
+}
+.vm-badge{
+  display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:var(--r);
+  font:700 12px/1 var(--body);font-variant-numeric:tabular-nums;white-space:nowrap;
+  background:var(--canvas);border:1px solid var(--hairline);color:var(--ink);
+}
+.vm-badge.running{background:var(--lime);border-color:var(--ink);color:var(--ink)}
+.vm-badge.paused{background:var(--cream);border-color:var(--ink);color:var(--ink-soft)}
+.vm-badge.stopped{background:var(--surface);border-color:var(--status-red);color:var(--status-red)}
+.vm-badge.local{background:var(--canvas);border-color:var(--hairline);color:var(--ink-soft)}
+.room-controls{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:14px 0;border-bottom:1px solid var(--hairline);flex-wrap:wrap;
+}
+.switcher{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.switcher-label{font-size:12px;font-weight:700;color:var(--ink-weak);margin-right:4px}
+.switch-btn{
+  border:1px solid var(--hairline);border-radius:var(--r);background:var(--canvas);
+  padding:6px 12px;font:500 13px/18px var(--body);color:var(--ink-soft);
+}
+.switch-btn:hover:not(:disabled){border-color:var(--ink);color:var(--ink)}
+.switch-btn.active{background:var(--ink);border-color:var(--ink);color:var(--cream);font-weight:700}
+.branch-select{
+  border:1px solid var(--hairline);border-radius:var(--r);background:var(--canvas);
+  padding:6px 10px;font:500 13px/18px var(--body);color:var(--ink);
+}
+
+.score{min-width:210px;text-align:right}
+.score .n{font:400 36px/1 var(--body);letter-spacing:0}
+.meter{height:6px;border-radius:4px;background:var(--surface);overflow:hidden;margin:8px 0 6px}
+.meter i{display:block;height:100%;background:var(--lime-bright);transition:width .35s}
+.score .obj{font-size:13px;line-height:18px;color:var(--ink-muted);max-width:280px;margin-left:auto}
+
+.room-layout{
+  display:grid;grid-template-columns:1fr 330px;gap:28px;align-items:start;margin-top:20px;
+}
+.log{display:flex;flex-direction:column;gap:14px;padding-bottom:20px}
+.turn{display:flex;flex-direction:column;gap:10px}
+.bubble{border-radius:var(--r);padding:16px 20px;max-width:740px}
+.bubble .who{font:700 12px/16px var(--body);margin-bottom:6px;color:var(--ink-weak)}
+.bubble.you{background:var(--cream);align-self:flex-end}
+.bubble.buyer{border:1px solid var(--hairline);background:var(--canvas);align-self:flex-start}
+.bubble.prompted{border-color:var(--ink);background:var(--cream)}
+.bubble .obj{margin-top:10px;font-size:13px;line-height:19px;color:var(--ink-muted)}
+.bubble.pending{color:var(--ink-weak);font-style:italic}
+
+.banner{
+  background:var(--cream);color:var(--ink);border:1px solid var(--hairline);border-left:3px solid var(--ink);
+  border-radius:var(--r);padding:18px 20px;display:flex;flex-direction:column;gap:8px;margin:16px 0 4px;
+}
+.banner .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.banner p{font-size:14px;line-height:21px;color:var(--ink-soft)}
+.banner .struck{
+  font-size:15px;line-height:22px;color:var(--ink);
+  text-decoration:line-through;text-decoration-color:var(--ink-weak);
+}
+
+.composer{
+  display:flex;gap:12px;align-items:flex-end;border-top:1px solid var(--hairline);
+  padding-top:20px;
+}
+.composer-col{flex:1;display:flex;flex-direction:column;gap:6px}
+.composer textarea{
+  width:100%;min-height:82px;font:16px/1.5 var(--body);padding:12px 14px;
+  border-radius:var(--r);border:1px solid var(--hairline);resize:vertical;background:var(--canvas);
+}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+
+.room-aside{display:flex;flex-direction:column;gap:16px;position:sticky;top:88px}
+.aside-card{
+  border:1px solid var(--hairline);border-radius:var(--r);padding:18px;
+  background:var(--cream);display:flex;flex-direction:column;gap:8px;
+}
+.aside-card.notebook{background:var(--surface)}
+.aside-card h3{font-size:16px;line-height:22px;font-weight:700}
+.aside-card .note-body{
+  font-size:13px;line-height:20px;color:var(--ink-soft);white-space:pre-wrap;
+}
+.aside-card dl{margin:0;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:19px}
+.aside-card dt{font-weight:700;color:var(--ink-muted)}
+.aside-card dd{margin:0;color:var(--ink-soft)}
+.aside-q-list{display:flex;flex-direction:column;gap:8px}
+.aside-q-btn{
+  border:1px solid var(--hairline);border-radius:var(--r);background:var(--canvas);
+  padding:9px 11px;text-align:left;font-size:13px;line-height:18px;color:var(--ink-soft);
+}
+.aside-q-btn:hover{border-color:var(--ink);color:var(--ink)}
+
+/* focus view */
+.focus-wrap{padding:36px 0 64px}
+.focus-form{
+  margin-top:20px;padding:20px;border:1px solid var(--hairline);border-radius:var(--r);
+  background:var(--cream);display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;
+}
+.focus-form textarea{
+  flex:1;min-width:260px;min-height:68px;padding:10px 12px;border-radius:var(--r);
+  border:1px solid var(--hairline);background:var(--canvas);font:15px/1.45 var(--body);
+}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}
+.cell{
+  border:1px solid var(--hairline);border-radius:var(--r);background:var(--cream);
+  padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);
+}
+.cell .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.cell h3{font-size:20px;line-height:28px}
+.cell .role{font-size:12px;line-height:17px;color:var(--ink-weak)}
+.cell .said{font-size:14px;line-height:21px;color:var(--ink-soft)}
+.cell .note-line{
+  font-size:12px;line-height:18px;color:var(--ink-muted);
+  background:var(--canvas);border-radius:var(--r);padding:8px 10px;border:1px solid var(--hairline);
+}
+.cell .obj{
+  font-size:13px;line-height:19px;color:var(--ink-muted);
+  border-top:1px solid var(--hairline);padding-top:10px;margin-top:auto;
+}
+
+/* report view */
+.report-wrap{padding:36px 0 64px}
+.report-wrap iframe{
+  width:100%;height:72vh;min-height:520px;border:1px solid var(--hairline);
+  border-radius:var(--r);background:var(--canvas);
+}
+.stats-row{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:2px solid var(--ink);border-bottom:1px solid var(--hairline);
+  margin:20px 0 24px;
+}
+.stats-row .stat{padding:16px 20px}
+.stats-row .stat + .stat{border-left:1px solid var(--hairline)}
+.stats-row .k{font:700 12px/1 var(--body);color:var(--ink-weak)}
+.stats-row .v{font:400 36px/54px var(--body);margin-top:4px}
+
+/* footer */
+.site-footer{
+  border-top:1px solid var(--hairline);background:var(--canvas);
+  padding:40px 0;color:var(--ink-weak);font-size:14px;line-height:21px;
+}
+.footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:32px}
+.footer-brand{font-family:var(--display);font-weight:700;font-size:18px;color:var(--red);margin-bottom:8px}
+.footer-col h4{font:700 12px/18px var(--body);color:var(--ink);margin-bottom:10px}
+.footer-col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.footer-col a{color:var(--ink-weak);text-decoration:none}
+.footer-col a:hover{color:var(--ink);text-decoration:underline}
+.footer-bottom{
+  margin-top:32px;padding-top:20px;border-top:1px solid var(--hairline);
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  font-size:13px;color:var(--ink-weak);
+}
+
+/* toast */
+.toast{
+  position:fixed;right:24px;bottom:24px;left:auto;
+  background:var(--ink);color:var(--cream);padding:12px 18px;border-radius:var(--r);
+  font-size:14px;max-width:420px;box-shadow:0 8px 24px -4px rgba(68,70,57,0.24);z-index:50;
+}
+.toast.bad{background:var(--status-red);color:#fff}
+
+/* BYOK modal */
+.byok-dialog{
+  border:1px solid var(--ink);border-radius:var(--r);padding:0;
+  max-width:680px;width:calc(100% - 32px);background:var(--canvas);color:var(--ink);
+  box-shadow:0 20px 56px -12px rgba(68,70,57,0.28);
+}
+.byok-dialog::backdrop{background:rgba(37,32,30,.45)}
+.byok-head{
+  padding:20px 24px;border-bottom:1px solid var(--hairline);
+  display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+}
+.byok-head h3{font-size:24px;line-height:32px}
+.byok-body{padding:20px 24px;display:flex;flex-direction:column;gap:18px;max-height:74vh;overflow-y:auto}
+.byok-section{
+  border:1px solid var(--hairline);border-radius:var(--r);padding:16px;
+  background:var(--cream);display:flex;flex-direction:column;gap:12px;
+}
+.byok-section h4{font-size:16px;line-height:22px;font-weight:700}
+.preset-row{display:flex;gap:6px;flex-wrap:wrap}
+.preset-btn{
+  border:1px solid var(--hairline);border-radius:var(--r);background:var(--canvas);
+  padding:5px 10px;font:500 12px/16px var(--body);color:var(--ink-soft);
+}
+.preset-btn:hover{border-color:var(--ink);color:var(--ink)}
+.key-input-wrap{display:flex;gap:8px;align-items:center}
+.key-input-wrap input{flex:1}
+.byok-result{
+  border:1px solid var(--hairline);border-radius:var(--r);padding:12px 14px;
+  background:var(--canvas);font-size:13px;line-height:20px;color:var(--ink-soft);
+}
+.byok-foot{
+  padding:16px 24px;border-top:1px solid var(--hairline);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  background:var(--canvas);
+}
+.engine-card{
+  border:1px solid var(--hairline);border-radius:var(--r);padding:14px 16px;
+  background:var(--cream);display:flex;flex-direction:column;gap:10px;
+}
+
+@media (max-width:1024px){
+  .mono-grid{grid-template-columns:repeat(3,1fr)}
+  .mono-cell:nth-child(3n){border-right:0}
+  .mono-cell:nth-child(-n+3){border-bottom:1px solid var(--hairline)}
+  .feat-grid{grid-template-columns:repeat(2,1fr)}
+  .grid3,.cards,.gap-grid{grid-template-columns:1fr}
+  .room-layout{grid-template-columns:1fr}
+  .room-aside{position:static}
+  .footer-grid{grid-template-columns:1fr 1fr}
+}
+
+@media (max-width:860px){
+  .arc{display:none}
+  .hero h1,.sec-head h2,.eggplant-band h2{font-size:36px;line-height:44px}
+  .cols,.grid2,.grid2-even,.seg,.mode-tabs{grid-template-columns:1fr}
+  .vs-table,.vs-table thead,.vs-table tbody,.vs-table th,.vs-table td,.vs-table tr{display:block;width:100%}
+  .vs-table thead{display:none}
+  .vs-table td.vs-dim,.vs-table td.vs-saas,.vs-table td.vs-vm{width:100%;padding:10px 14px}
+  .vs-table tr{border-bottom:1px solid var(--ink)}
+  .pair{grid-template-columns:1fr;gap:12px}
+  .seam{justify-content:flex-start}
+  .stats-grid,.stats-row{grid-template-columns:1fr 1fr}
+  .stat-item:nth-child(3),.stats-row .stat:nth-child(3){border-left:0}
+  .stat-item{padding:16px}
+  .score{text-align:left}
+  .score .obj{margin-left:0}
+  .bubble{max-width:100%}
+}
+
+@media (max-width:720px){
+  .nav-toggle{display:inline-flex}
+  .nav-links{
+    display:none;width:100%;flex-direction:column;align-items:flex-start;
+    padding-top:12px;border-top:1px solid var(--hairline);margin-top:8px;
+  }
+  .nav-links.open{display:flex}
+  .nav .inner{flex-wrap:wrap}
+  .nav-left{flex-wrap:wrap;width:100%;justify-content:space-between}
+  .nav-right{display:none}
+  .mono-grid{grid-template-columns:1fr 1fr}
+  .mono-cell{border-right:0;border-bottom:1px solid var(--hairline)}
+  .mono-cell:nth-child(odd){border-right:1px solid var(--hairline)}
+  .feat-grid,.footer-grid{grid-template-columns:1fr}
+  .toast{left:16px;right:16px;bottom:16px;max-width:none}
+  .mobile-only{display:inline-flex !important}
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="inner">
+    <div class="nav-left">
+      <a class="wordmark" href="/" data-route="/">Retaken</a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <nav class="nav-links" id="nav-links" aria-label="Primary">
+        <a class="nav-link" href="/" data-route="/">Overview</a>
+        <a class="nav-link" href="/how-it-works" data-route="/how-it-works">How it works</a>
+        <a class="nav-link" href="/buyers" data-route="/buyers">Evaluators</a>
+        <a class="nav-link" href="/deal" data-route="/deal">Workspace</a>
+        <button class="nav-link mobile-only" id="open-byok-mobile" type="button" style="display:none;background:none;border-top:0;border-left:0;border-right:0">Connection settings</button>
+      </nav>
+    </div>
+    <div class="nav-right">
+      <button class="btn ghost sm" id="open-byok-nav" type="button">Connection settings</button>
+      <a class="btn primary sm" href="/deal" id="nav-cta" data-route="/deal">Start practicing</a>
+    </div>
+  </div>
+</header>
+
+<nav class="rail" id="workspace-rail" aria-label="Workspace steps" hidden>
+  <div class="wrap">
+    <div class="rail-steps">
+      <button class="step" data-step="deal" type="button">1 · Setup</button>
+      <button class="step" data-step="brief" type="button" disabled>2 · Prep brief</button>
+      <button class="step" data-step="room" type="button" disabled>3 · The room</button>
+      <button class="step" data-step="focus" type="button" disabled>4 · Focus group</button>
+      <button class="step" data-step="report" type="button" disabled>5 · Report</button>
+    </div>
+    <div class="rail-meta" id="rail-meta">Local directory mode</div>
+  </div>
+</nav>
+
+<main>
+  <!-- ========================================================= LANDING: OVERVIEW -->
+  <section id="page-home">
+    <div class="hero">
+      <svg class="arc" viewBox="0 0 600 300" aria-hidden="true">
+        <g fill="none" stroke="#ff282d" stroke-width="1.5" stroke-linecap="round">
+          <path d="M50 290 A 250 250 0 0 1 550 290"/>
+          <path d="M100 290 A 200 200 0 0 1 500 290" opacity=".35"/>
+          <line x1='50.0' y1='290.0' x2='78.0' y2='290.0'/>
+          <line x1='52.1' y1='257.4' x2='66.0' y2='259.2'/>
+          <line x1='58.5' y1='225.3' x2='72.0' y2='228.9'/>
+          <line x1='69.0' y1='194.3' x2='82.0' y2='199.7'/>
+          <line x1='83.5' y1='165.0' x2='95.6' y2='172.0'/>
+          <line x1='101.7' y1='137.8' x2='112.8' y2='146.3'/>
+          <line x1='123.2' y1='113.2' x2='143.0' y2='133.0'/>
+          <line x1='147.8' y1='91.7' x2='156.3' y2='102.8'/>
+          <line x1='175.0' y1='73.5' x2='182.0' y2='85.6'/>
+          <line x1='204.3' y1='59.0' x2='209.7' y2='72.0'/>
+          <line x1='235.3' y1='48.5' x2='238.9' y2='62.0'/>
+          <line x1='267.4' y1='42.1' x2='269.2' y2='56.0'/>
+          <line x1='300.0' y1='40.0' x2='300.0' y2='68.0'/>
+          <line x1='332.6' y1='42.1' x2='330.8' y2='56.0'/>
+          <line x1='364.7' y1='48.5' x2='361.1' y2='62.0'/>
+          <line x1='395.7' y1='59.0' x2='390.3' y2='72.0'/>
+          <line x1='425.0' y1='73.5' x2='418.0' y2='85.6'/>
+          <line x1='452.2' y1='91.7' x2='443.7' y2='102.8'/>
+          <line x1='476.8' y1='113.2' x2='457.0' y2='133.0'/>
+          <line x1='498.3' y1='137.8' x2='487.2' y2='146.3'/>
+          <line x1='516.5' y1='165.0' x2='504.4' y2='172.0'/>
+          <line x1='531.0' y1='194.3' x2='518.0' y2='199.7'/>
+          <line x1='541.5' y1='225.3' x2='528.0' y2='228.9'/>
+          <line x1='547.9' y1='257.4' x2='534.0' y2='259.2'/>
+          <line x1='550.0' y1='290.0' x2='522.0' y2='290.0'/>
+        </g>
+      </svg>
+      <div class="wrap">
+        <div class="hero-inner">
+          <h1>Practice the hard conversation. Take back the answer that lost them.</h1>
+          <p class="lead">Paste your CV or pitch notes, get the tough questions before the real meeting, and practice with a realistic evaluator. When an answer lands badly, rewind and try again — the evaluator truly forgets the answer you took back.</p>
+          <div class="cta-row">
+            <button class="btn primary" id="hero-cta" type="button">Prepare my brief</button>
+            <button class="btn" id="hero-example-cta" type="button">Try a sample pitch</button>
+            <a class="inline-link" href="/how-it-works" data-route="/how-it-works">See how it works →</a>
+          </div>
+          <div class="resume-note" id="resume-banner" hidden>
+            <span id="resume-text">Active room ready.</span>
+            <a class="btn primary sm" href="/brief" data-route="/brief">Open prep brief</a>
+            <a class="btn sm" href="/room" data-route="/room">Resume room</a>
+            <button class="btn ghost sm" id="resume-reset-btn" data-reset-session type="button">New session</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mono-strip">
+      <div class="inner">
+        <div class="mono-grid">
+          <div class="mono-cell">
+            <span class="mono-title">Company &amp; CV</span>
+            <span class="mono-sub">Paste text or drop PDF, PPTX, DOCX</span>
+          </div>
+          <div class="mono-cell">
+            <span class="mono-title">Personal prep brief</span>
+            <span class="mono-sub">Predicted questions &amp; missing proof</span>
+          </div>
+          <div class="mono-cell">
+            <span class="mono-title">Saved before every answer</span>
+            <span class="mono-sub">Your place is held before you speak</span>
+          </div>
+          <div class="mono-cell">
+            <span class="mono-title">A clean do-over</span>
+            <span class="mono-sub">No leftover bias from a bad try</span>
+          </div>
+          <div class="mono-cell">
+            <span class="mono-title">Pause and come back</span>
+            <span class="mono-sub">Step away without losing your place</span>
+          </div>
+          <div class="mono-cell">
+            <span class="mono-title">Run it your way</span>
+            <span class="mono-sub">On this device or your own setup</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="band-section">
+      <div class="inner">
+        <div class="sec-head">
+          <h2>Every objection remembered. Until you take it back.</h2>
+          <p class="sub">A normal chat remembers your worst answer, so your retry never gets a fair shot. Here, your materials and the evaluator's memory stay in a private practice space you can pause, rewind, and pick back up anytime.</p>
+        </div>
+        <div class="feat-grid">
+          <article class="feat-card">
+            <span class="card-idx">01 · Setup without friction</span>
+            <h3>Company, CV, or pitch docs</h3>
+            <p>Enter a company name and paste your CV, or attach pitch docs with an investor or interviewer name. No mandatory upload wall blocks the room.</p>
+          </article>
+          <article class="feat-card">
+            <span class="card-idx">02 · Pre-room brief</span>
+            <h3>Questions &amp; gaps before you walk in</h3>
+            <p>See the tough questions you're likely to face and the missing proof or numbers to fix before the real meeting.</p>
+          </article>
+          <article class="feat-card">
+            <span class="card-idx">03 · True do-over</span>
+            <h3>Rewind without the baggage</h3>
+            <p>A save point is captured before every answer. Rewinding restores that moment, so the answer you scrapped can't color the next try.</p>
+          </article>
+          <article class="feat-card">
+            <span class="card-idx">04 · Proof it got better</span>
+            <h3>Side-by-side scorecard</h3>
+            <p>Keep the weak attempt and the recovery, test one answer against three different evaluators at once, and export a shareable report.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="band-section" style="padding-top:8px">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>Why this feels fairer than a normal chat</h2>
+          <p class="sub">Most practice tools just edit the chat history. That means your "retry" is judged by someone who already heard your fumble. This gives you a real do-over and proof of what changed.</p>
+        </div>
+        <div class="vs-wrap">
+          <table class="vs-table">
+            <thead>
+              <tr>
+                <th>What matters</th>
+                <th>Typical chat practice</th>
+                <th>This practice room</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="vs-dim">A real do-over</td>
+                <td class="vs-saas">"Pretend you didn't hear that" — but the earlier answer still shapes the response.</td>
+                <td class="vs-vm"><span class="vs-win">Clean rewind</span> The evaluator goes back to the moment before your weak answer, so the retry is judged on its own.</td>
+              </tr>
+              <tr>
+                <td class="vs-dim">Compare attempts</td>
+                <td class="vs-saas">Your old answer gets overwritten, so you can't see what actually improved.</td>
+                <td class="vs-vm"><span class="vs-win">Side by side</span> Keep the weak attempt and the better one, and see the exact difference in how it landed.</td>
+              </tr>
+              <tr>
+                <td class="vs-dim">Cost &amp; control</td>
+                <td class="vs-saas">Fixed monthly fees and no control over where your practice runs.</td>
+                <td class="vs-vm"><span class="vs-win">Your choice</span> Run on this device for free, or connect your own setup and your own AI key. No lock-in.</td>
+              </tr>
+              <tr>
+                <td class="vs-dim">Step away safely</td>
+                <td class="vs-saas">Sessions feel disposable and hard to pick back up cleanly.</td>
+                <td class="vs-vm"><span class="vs-win">Pause anytime</span> Pause your practice space from the room header and continue later right where you left off.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="eggplant-band">
+      <div class="inner">
+        <div class="eggplant-head">
+          <div>
+            <h2>What the rewind changed</h2>
+            <p class="sub">Two versions, one save point, the same evaluator on both sides. The only thing that changed was the answer you replaced.</p>
+          </div>
+          <span class="lime-block">rewind gain +25</span>
+        </div>
+        <div class="pair">
+          <div class="pair-panel">
+            <span class="pair-label">the answer that lost the buyer</span>
+            <p class="pair-said">"We are a great tool with a lot of value for teams."</p>
+            <p class="pair-back">Dana (finance lead): "Great tool isn't a number. What does it cost versus what we spend today, and how many months to pay back? Also what work lands on my team to run it?"</p>
+            <div class="pair-foot">
+              <span class="pair-lost-score">5%</span>
+              <span class="pair-label">No price, payback, or team workload given yet</span>
+            </div>
+          </div>
+          <div class="seam"><span class="delta-val">+25</span></div>
+          <div class="pair-panel">
+            <span class="pair-label">after the rewind</span>
+            <p class="pair-said">"$49 a month per coach. You bill $250 an hour, so one recovered hour covers five months. Across 12 pilot teams the founder saved 6.2 hours per person per month, month to month."</p>
+            <p class="pair-back">Dana (finance lead): "$49 against $0 today, and 6.2 hours at $250 is $1,550 — payback under a month on paper. What do my coaches do to set up and review sessions?"</p>
+            <div class="pair-foot">
+              <span class="lime-block">30%</span>
+              <span class="pair-label">same evaluator, clean memory</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="band-section">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>Practice with the person who matters most.</h2>
+          <p class="sub">Name a specific investor or interviewer and get a persona built for them, alongside three core lenses: numbers, skepticism, and the internal champion.</p>
+        </div>
+        <div class="grid3">
+          <article class="buyer-card cream">
+            <div>
+              <h3>Dana</h3>
+              <p class="buyer-role">Finance / scope &amp; numbers</p>
+            </div>
+            <p class="buyer-quote">"I have fifteen minutes. What does this cost me, and what do I stop paying for?"</p>
+            <ul class="buyer-list">
+              <li>Converts every claim into numbers out loud</li>
+              <li>Measures payback or scope delta directly</li>
+              <li>Gets colder when numbers are dodged</li>
+            </ul>
+            <div class="buyer-foot">
+              <span>Focus: ROI &amp; measurable delta</span>
+              <a class="inline-link" href="/buyers" data-route="/buyers">Rubrics →</a>
+            </div>
+          </article>
+          <article class="buyer-card cream">
+            <div>
+              <h3>Marcus</h3>
+              <p class="buyer-role">Burned skeptic / bar raiser</p>
+            </div>
+            <p class="buyer-quote">"Before you start: the last vendor in this category promised the same thing. Why are you different?"</p>
+            <ul class="buyer-list">
+              <li>Asks for specific proof, not hand-waving</li>
+              <li>Tests whether claims survive follow-ups</li>
+              <li>Probes failure modes &amp; trade-offs</li>
+            </ul>
+            <div class="buyer-foot">
+              <span>Focus: Evidence &amp; edge cases</span>
+              <a class="inline-link" href="/buyers" data-route="/buyers">Rubrics →</a>
+            </div>
+          </article>
+          <article class="buyer-card cream">
+            <div>
+              <h3>Priya</h3>
+              <p class="buyer-role">Internal champion / hiring lead</p>
+            </div>
+            <p class="buyer-quote">"I can see the use. Help me understand what I'd be defending in front of my VP."</p>
+            <ul class="buyer-list">
+              <li>Needs a crisp thesis for leadership</li>
+              <li>Probes first-30-day execution risk</li>
+              <li>Advocates only for defensible bets</li>
+            </ul>
+            <div class="buyer-foot">
+              <span>Focus: Internal defense &amp; rollout</span>
+              <a class="inline-link" href="/buyers" data-route="/buyers">Rubrics →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-band">
+      <div class="wrap">
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-k">measured rewind jump</div>
+            <div class="stat-v">5% → 30%</div>
+            <div class="stat-n">same buyer, before vs after rewind</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-k">focus group spread</div>
+            <div class="stat-v">25 / 28 / 38%</div>
+            <div class="stat-n">three parallel versions, one answer</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-k">rewind window</div>
+            <div class="stat-v">2 turns</div>
+            <div class="stat-n">your last two answers can be taken back</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-k">prompt contamination</div>
+            <div class="stat-v">0 bytes</div>
+            <div class="stat-n">scrapped answers never leak into retries</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="band-section" id="deal-builder">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>Set up your brief and practice room</h2>
+          <p class="sub">Enter a company name and paste your CV, or add pitch notes and an investor or interviewer name. We'll generate your likely questions, missing points, and a room you can rewind.</p>
+        </div>
+        <div id="deal-mount-home"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= LANDING: HOW IT WORKS -->
+  <section id="page-how-it-works" hidden>
+    <div class="hero">
+      <svg class="arc" viewBox="0 0 600 300" aria-hidden="true">
+        <g fill="none" stroke="#ff282d" stroke-width="1.5" stroke-linecap="round">
+          <path d="M50 290 A 250 250 0 0 1 550 290"/>
+          <path d="M100 290 A 200 200 0 0 1 500 290" opacity=".35"/>
+          <line x1='50.0' y1='290.0' x2='78.0' y2='290.0'/>
+          <line x1='123.2' y1='113.2' x2='143.0' y2='133.0'/>
+          <line x1='300.0' y1='40.0' x2='300.0' y2='68.0'/>
+          <line x1='476.8' y1='113.2' x2='457.0' y2='133.0'/>
+          <line x1='550.0' y1='290.0' x2='522.0' y2='290.0'/>
+        </g>
+      </svg>
+      <div class="wrap">
+        <div class="hero-inner">
+          <h1>A real do-over, not "pretend you didn't hear that."</h1>
+          <p class="lead">Your CV, notes, predicted questions, transcript, and the evaluator's private notes all live in your own practice space. That lets you rewind to a real earlier moment instead of faking it in chat.</p>
+          <div class="cta-row">
+            <a class="btn primary" href="/deal" data-route="/deal">Set up my practice room</a>
+            <a class="btn" href="/buyers" data-route="/buyers">See evaluator personas</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="band-section">
+      <div class="inner">
+        <div class="sec-head">
+          <h2>What gets saved in your practice space</h2>
+          <p class="sub">Everything for a session stays together, so a rewind can restore the exact moment before an answer.</p>
+        </div>
+        <div class="feat-grid">
+          <article class="feat-card">
+            <h3>Your materials</h3>
+            <p>Your CV, target company, investor or interviewer name, and any notes or documents you add.</p>
+          </article>
+          <article class="feat-card">
+            <h3>Your prep brief</h3>
+            <p>Likely questions, good answer angles, and the gaps to fix before you step into the room.</p>
+          </article>
+          <article class="feat-card">
+            <h3>The full conversation</h3>
+            <p>The transcript and the evaluator's private notes, updated every turn and saved before you answer.</p>
+          </article>
+          <article class="feat-card">
+            <h3>Your private connection</h3>
+            <p>Your AI key is used for the session only and isn't written into your saved practice files.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="eggplant-band">
+      <div class="inner">
+        <div class="eggplant-head">
+          <div>
+            <h2>Why "just retry in chat" fails</h2>
+            <p class="sub">Editing a single chat thread leaves no honest record of what failed and gives you no clean comparison.</p>
+          </div>
+        </div>
+        <div class="pair">
+          <div class="pair-panel">
+            <span class="pair-label">ordinary chat roleplay</span>
+            <p class="pair-said">"Forget what I just said and let me answer again."</p>
+            <p class="pair-back">Even if you slice messages in a UI, the failed branch is overwritten, side-by-side comparison vanishes, and multi-buyer tests cross-contaminate.</p>
+            <div class="pair-foot"><span class="pair-label">one mutable thread</span></div>
+          </div>
+          <div class="seam"><span class="delta-val">→</span></div>
+          <div class="pair-panel">
+            <span class="pair-label">save point + fresh copy</span>
+            <p class="pair-said">save the moment → make a fresh copy → try again</p>
+            <p class="pair-back">The weak answer stays preserved in the original version; the retry runs in a clean copy made before you flinched.</p>
+            <div class="pair-foot"><span class="pair-label">two live versions preserved</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="band-section">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>Questions and honest limits</h2>
+          <p class="sub">A few straight answers about how the practice room behaves.</p>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Do I have to upload a PDF or deck?</summary>
+            <div class="faq-body">No. You can type a company name and paste your CV or pitch notes directly, optionally add an investor or interviewer name, or upload a file if you have one.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Can I run this my own way?</summary>
+            <div class="faq-body">Yes. You can run it on this device for free, use a hosted practice space, or connect your own setup with a custom connection address. You can also bring your own AI key.</div>
+          </details>
+          <details class="faq-item">
+            <summary>What does pausing do?</summary>
+            <div class="faq-body">Pausing saves your place and stops the active practice space from running. When you continue, you pick up right where you left off. Switching versions also parks the ones you're not using.</div>
+          </details>
+          <details class="faq-item">
+            <summary>How far back can I rewind?</summary>
+            <div class="faq-body">You can take back your last two answers in the current version. Before every answer you send, the room saves a moment so you can undo the last answer or the one before it.</div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= LANDING: EVALUATORS & PRICING -->
+  <section id="page-buyers" hidden>
+    <div class="hero">
+      <svg class="arc" viewBox="0 0 600 300" aria-hidden="true">
+        <g fill="none" stroke="#ff282d" stroke-width="1.5" stroke-linecap="round">
+          <path d="M50 290 A 250 250 0 0 1 550 290"/>
+          <path d="M100 290 A 200 200 0 0 1 500 290" opacity=".35"/>
+          <line x1='50.0' y1='290.0' x2='78.0' y2='290.0'/>
+          <line x1='175.0' y1='73.5' x2='182.0' y2='85.6'/>
+          <line x1='300.0' y1='40.0' x2='300.0' y2='68.0'/>
+          <line x1='425.0' y1='73.5' x2='418.0' y2='85.6'/>
+          <line x1='550.0' y1='290.0' x2='522.0' y2='290.0'/>
+        </g>
+      </svg>
+      <div class="wrap">
+        <div class="hero-inner">
+          <h1>Three evaluators with different jobs. Plus the real person you named.</h1>
+          <p class="lead">Name a specific investor or target company interviewer and get a persona built for them, alongside Dana (numbers), Marcus (skeptic), and Priya (internal champion).</p>
+          <div class="cta-row">
+            <a class="btn primary" href="/deal" data-route="/deal">Choose an evaluator and start</a>
+            <a class="btn" href="/how-it-works" data-route="/how-it-works">See how it works</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="band-section">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>Evaluator profiles</h2>
+          <p class="sub">Each evaluator gives crisp 2–4 sentence responses, reads your CV and notes, and keeps private notes after every turn.</p>
+        </div>
+        <div class="grid3">
+          <article class="buyer-card cream">
+            <div>
+              <h3>Dana</h3>
+              <p class="buyer-role">Finance lead / scope &amp; ROI</p>
+            </div>
+            <p class="buyer-quote">"I have fifteen minutes. What does this cost me, and what do I stop paying for?"</p>
+            <ul class="buyer-list">
+              <li><strong>Cares about:</strong> cost vs status quo, payback period, measurable team delta</li>
+              <li><strong>Style:</strong> converts claims into numbers out loud; gets colder if price or impact is dodged</li>
+              <li><strong>What moves her:</strong> unit economics, concrete hours/dollars saved, clear metrics</li>
+            </ul>
+            <div class="buyer-foot">
+              <button class="btn primary sm wide pick-buyer-btn" data-persona="number" type="button">Start with Dana</button>
+            </div>
+          </article>
+          <article class="buyer-card cream">
+            <div>
+              <h3>Marcus</h3>
+              <p class="buyer-role">Burned skeptic / bar raiser</p>
+            </div>
+            <p class="buyer-quote">"Before you start: the last vendor in this category promised the same thing. Why are you different?"</p>
+            <ul class="buyer-list">
+              <li><strong>Cares about:</strong> named evidence, why now, failure recovery &amp; trade-offs</li>
+              <li><strong>Style:</strong> dismisses hype, tests one follow-up deeper, waits on concrete proof</li>
+              <li><strong>What moves him:</strong> specific pilot outcomes, honest trade-offs, risk bounds</li>
+            </ul>
+            <div class="buyer-foot">
+              <button class="btn primary sm wide pick-buyer-btn" data-persona="skeptic" type="button">Start with Marcus</button>
+            </div>
+          </article>
+          <article class="buyer-card cream">
+            <div>
+              <h3>Priya</h3>
+              <p class="buyer-role">Internal champion / hiring lead</p>
+            </div>
+            <p class="buyer-quote">"I can see the use. Help me understand what I'd be defending in front of my VP."</p>
+            <ul class="buyer-list">
+              <li><strong>Cares about:</strong> one-sentence leadership pitch, month-one execution, credibility</li>
+              <li><strong>Style:</strong> thinks aloud about internal objections and rollout clarity</li>
+              <li><strong>What moves her:</strong> crisp framing, low onboarding lift, defensible wedge</li>
+            </ul>
+            <div class="buyer-foot">
+              <button class="btn primary sm wide pick-buyer-btn" data-persona="champion" type="button">Start with Priya</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="eggplant-band">
+      <div class="inner">
+        <div class="eggplant-head">
+          <div>
+            <h2>Built for the hour before the real room</h2>
+            <p class="sub">A coach can't sit beside you for every solo rep. This surfaces what's missing, drills the hard questions, and gives you a clean scorecard you can share.</p>
+          </div>
+        </div>
+        <div class="pair">
+          <div class="pair-panel">
+            <span class="pair-label">before the real meeting</span>
+            <p class="pair-said">Add a company name, your CV or notes, and who you're meeting; fix the gaps and redo weak answers.</p>
+            <p class="pair-back">Every dead end and recovery is saved in a shareable report with the full version history.</p>
+          </div>
+          <div class="seam"><span class="delta-val">→</span></div>
+          <div class="pair-panel">
+            <span class="pair-label">walking into the room</span>
+            <p class="pair-said">You already know the 5 toughest questions waiting for you, the metrics missing from your story, and the phrasing that landed.</p>
+            <p class="pair-back">Zero time wasted improvising answers to predictable investor or hiring-panel pushback.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="band-section">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>Who it's for</h2>
+          <p class="sub">One practice flow — prep brief, rewind, focus group, scorecard — built for founders, candidates, and coaches.</p>
+        </div>
+        <div class="grid3">
+          <article class="buyer-card">
+            <div>
+              <h3>Individual Founder &amp; Candidate</h3>
+              <p class="buyer-role">$19 / month · solo room prep</p>
+            </div>
+            <p class="fine" style="color:var(--ink-soft)">For investor pitches, demo days, and technical or executive interviews where one weak answer costs the room.</p>
+            <ul class="buyer-list">
+              <li>CV + pitch gap analysis</li>
+              <li>Rewind &amp; 3-way focus group</li>
+              <li>HTML &amp; Markdown exports</li>
+            </ul>
+          </article>
+          <article class="buyer-card cream">
+            <div>
+              <h3>Pitch Coach &amp; Accelerator</h3>
+              <p class="buyer-role">$49 / month per coach</p>
+            </div>
+            <p class="fine" style="color:var(--ink-soft)">Run founder cohorts through structured rehearsal and walk into every paid session with a full branch scorecard.</p>
+            <ul class="buyer-list">
+              <li>Unlimited founder sessions</li>
+              <li>Side-by-side rewind delta reports</li>
+              <li>Shareable HTML &amp; scorecard.md</li>
+            </ul>
+          </article>
+          <article class="buyer-card">
+            <div>
+              <h3>Self-Hosted / Local</h3>
+              <p class="buyer-role">MIT License · bring your own key</p>
+            </div>
+            <p class="fine" style="color:var(--ink-soft)">Run it on this device or connect your own setup and AI key. No lock-in.</p>
+            <ul class="buyer-list">
+              <li>Full Python CLI + web UI</li>
+              <li>Offline heuristic fallback included</li>
+              <li>Zero vendor lock-in</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= WORKSPACE: SETUP -->
+  <section id="page-deal" hidden>
+    <div class="wrap" style="padding:40px 0 64px">
+      <div class="sec-head">
+        <h2>Set up your brief</h2>
+        <p class="sub">Enter a company name and your CV, or pitch notes and who you're meeting. Uploading documents is optional.</p>
+      </div>
+      <div class="resume-note" id="deal-resume-banner" style="margin:0 0 20px" hidden>
+        <span id="deal-resume-text">Active session ready.</span>
+        <a class="btn primary sm" href="/brief" data-route="/brief">Open prep brief</a>
+        <a class="btn sm" href="/room" data-route="/room">Resume room</a>
+        <button class="btn ghost sm" id="deal-reset-btn" data-reset-session type="button">New session</button>
+      </div>
+      <div id="deal-mount-page"></div>
+    </div>
+  </section>
+
+  <!-- ========================================================= WORKSPACE: PREP BRIEF -->
+  <section id="page-brief" hidden>
+    <div class="wrap brief-wrap">
+      <div class="sec-head">
+        <h2>Your prep brief</h2>
+        <p class="sub" id="brief-sub">Built from the company, your target evaluator, and the materials you added.</p>
+      </div>
+
+      <div class="brief-banner">
+        <div>
+          <p id="brief-summary">Loading prep brief…</p>
+          <ul class="strength-list" id="brief-strengths"></ul>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn primary" id="brief-enter-room" type="button">Enter the room</button>
+          <button class="btn ghost" id="brief-export-btn" type="button">Export report</button>
+        </div>
+      </div>
+
+      <div class="sec-head" style="margin-bottom:16px">
+        <h3 style="font-size:28px;line-height:36px">Missing items that need your attention</h3>
+        <p class="sub">Gaps, thin evidence, or unaddressed questions detected in your documents before you walk into the room.</p>
+      </div>
+      <div class="gap-grid" id="brief-gaps"></div>
+
+      <div class="sec-head" style="margin-bottom:16px">
+        <h3 style="font-size:28px;line-height:36px">Questions you will be asked</h3>
+        <p class="sub">Click any question to practice it in the room. You can rewind if the answer doesn't land.</p>
+      </div>
+      <div class="q-list" id="brief-questions"></div>
+
+      <details class="panel" id="brief-edit-details">
+        <summary style="cursor:pointer;font-weight:700;font-size:15px">Update your CV or notes &amp; refresh the brief</summary>
+        <form id="brief-rerun-form" style="display:flex;flex-direction:column;gap:12px;margin-top:14px">
+          <div class="grid2">
+            <div class="field">
+              <label for="brief-cv">CV / background text</label>
+              <textarea id="brief-cv" rows="5" placeholder="Paste updated CV or background notes…"></textarea>
+            </div>
+            <div class="field">
+              <label for="brief-pitch">Pitch documents / role notes</label>
+              <textarea id="brief-pitch" rows="5" placeholder="Paste updated pitch notes, numbers, or job description…"></textarea>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <button class="btn primary" id="brief-rerun-btn" type="submit">Refresh my brief</button>
+            <span class="fine">Updates your materials and regenerates the questions and missing items.</span>
+          </div>
+        </form>
+      </details>
+    </div>
+  </section>
+
+  <!-- ========================================================= WORKSPACE: ROOM -->
+  <section id="page-room" hidden>
+    <div class="wrap room-wrap">
+      <div class="room-head">
+        <div>
+          <h2 id="buyer-name">Dana</h2>
+          <p class="role" id="buyer-role"></p>
+          <div class="room-meta">
+            <span id="branch-name">branch —</span>
+            <span>·</span>
+            <span id="checkpoint-status">0 save points ready</span>
+            <span>·</span>
+            <span id="slot-status">0 local branches</span>
+          </div>
+          <div class="vm-power-bar" id="vm-power-bar">
+            <span class="vm-badge running" id="vm-status-badge">VM: Running</span>
+            <button class="btn ghost xs" id="vm-power-btn" data-power-action="pause" type="button">Pause VM</button>
+          </div>
+        </div>
+        <div class="score">
+          <div class="n" id="score">—</div>
+          <div class="meter"><i id="score-bar" style="width:0"></i></div>
+          <p class="obj" id="objection">No objection recorded yet.</p>
+        </div>
+      </div>
+
+      <div class="room-controls">
+        <div class="switcher" id="buyer-switcher" role="group" aria-label="Switch evaluator"></div>
+        <div class="switcher">
+          <label class="switcher-label" for="branch-select">Active branch:</label>
+          <select class="branch-select" id="branch-select"></select>
+        </div>
+      </div>
+
+      <div class="banner" id="rewind-banner" hidden>
+        <div class="row">
+          <span class="lime-block">rewound</span>
+          <span class="fine" style="color:var(--ink-soft)">
+            new version · transcript &amp; private notes restored to that moment</span>
+        </div>
+        <p id="rewind-line">The evaluator has no memory of the answer you took back:</p>
+        <p class="struck" id="rewind-text"></p>
+      </div>
+
+      <div class="room-layout">
+        <div>
+          <div class="log" id="log"></div>
+
+          <form class="composer" id="say-form">
+            <div class="composer-col">
+              <textarea id="say-input" placeholder="Answer the way you would in the real meeting… (Cmd/Ctrl + Enter to send)"></textarea>
+            </div>
+            <button class="btn primary" id="say-btn" type="submit">Send</button>
+          </form>
+
+          <div class="tools">
+            <button class="btn" id="rewind-btn" type="button" disabled>Rewind my last answer</button>
+            <button class="btn ghost" id="focus-btn" type="button">Run in focus group</button>
+            <button class="btn ghost" id="room-brief-btn" type="button">Prep brief</button>
+            <button class="btn ghost" id="export-btn" type="button">Export report</button>
+            <button class="btn ghost" id="reset-btn" data-reset-session type="button">New session</button>
+          </div>
+          <p class="fine" id="room-hint" style="margin-top:10px"></p>
+        </div>
+
+        <aside class="room-aside" aria-label="Evaluator state and brief">
+          <div class="aside-card notebook">
+            <h3>Evaluator's private notebook</h3>
+            <p class="fine">Private notes from this evaluator. Rewinding rolls them back too.</p>
+            <div class="note-body" id="buyer-memory">No notes recorded yet.</div>
+          </div>
+
+          <div class="aside-card" id="aside-questions-card" hidden>
+            <h3>Predicted questions</h3>
+            <p class="fine">Click any question to drill it next.</p>
+            <div class="aside-q-list" id="aside-q-list"></div>
+          </div>
+
+          <div class="aside-card">
+            <h3>Active setup</h3>
+            <dl id="offer-summary">
+              <dt>Company / Startup</dt><dd id="sum-product">—</dd>
+              <dt>Investor / Interviewer</dt><dd id="sum-target">—</dd>
+              <dt>Price / Ask</dt><dd id="sum-price">—</dd>
+              <dt>Audience</dt><dd id="sum-buyer">—</dd>
+            </dl>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= WORKSPACE: FOCUS -->
+  <section id="page-focus" hidden>
+    <div class="wrap focus-wrap">
+      <div class="sec-head">
+        <h2>One answer, three evaluators</h2>
+        <p class="sub">Each evaluator starts from the same saved moment and never sees what the other two heard. Test your last answer or try a new phrasing right here.</p>
+      </div>
+
+      <form class="focus-form" id="focus-form">
+        <textarea id="focus-input" placeholder="Enter an answer to test across three evaluators at the same time…"></textarea>
+        <button class="btn primary" id="focus-run-btn" type="submit">Test across 3 evaluators</button>
+      </form>
+
+      <div class="cards" id="focus-cards"></div>
+      <p class="fine" id="focus-answer"></p>
+
+      <div class="tools">
+        <button class="btn" id="back-room" type="button">Back to the room</button>
+        <button class="btn ghost" id="focus-export-btn" type="button">Export report</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= WORKSPACE: REPORT -->
+  <section id="page-report" hidden>
+    <div class="wrap report-wrap">
+      <div class="sec-head">
+        <h2>The report</h2>
+        <p class="sub">Predicted questions, missing items, both sides of every rewind, the parallel focus group, and full branch transcripts.</p>
+      </div>
+      <div class="stats-row" id="report-stats"></div>
+      <div class="tools" style="margin:0 0 20px">
+        <a class="btn primary" href="/report" target="_blank" rel="noopener">Open in a new tab</a>
+        <a class="btn ghost" href="/scorecard" target="_blank" rel="noopener">Scorecard (Markdown)</a>
+        <a class="btn ghost" href="/session.json" target="_blank" rel="noopener">Raw session (JSON)</a>
+        <button class="btn ghost" id="refresh-report-btn" type="button">Refresh export</button>
+        <button class="btn ghost" id="room-again" type="button">Back to the room</button>
+        <button class="btn ghost" id="report-reset-btn" data-reset-session type="button">New session</button>
+      </div>
+      <iframe id="report-frame" title="Practice report"></iframe>
+    </div>
+  </section>
+</main>
+
+<!-- Single reusable setup builder moved cleanly between / and /deal -->
+<div hidden>
+  <div class="cols" id="deal-builder-core">
+    <form class="panel" id="deal-form">
+      <div class="field">
+        <label>What are you preparing for?</label>
+        <div class="mode-tabs" role="group" aria-label="Prep mode">
+          <button class="mode-btn" data-mode-pick="pitch" type="button" aria-pressed="true">
+            <strong>Pitch an investor / buyer</strong>
+            <span>Startup, investor name, optional pitch docs &amp; founder CV</span>
+          </button>
+          <button class="mode-btn" data-mode-pick="interview" type="button" aria-pressed="false">
+            <strong>Interview at a company</strong>
+            <span>Company name, interviewer/role, and your CV — no upload needed</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="f-company" id="lbl-company">Company or startup name *</label>
+          <input id="f-company" name="company" placeholder="e.g. Northstar Labs" required>
+        </div>
+        <div class="field">
+          <label for="f-target" id="lbl-target">Investor or buyer name (optional)</label>
+          <input id="f-target" name="target_person" placeholder="e.g. Sarah Guo — Conviction">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="f-cv" id="lbl-cv">Your CV / founder background (paste text or upload)</label>
+          <button class="btn ghost xs" id="cv-upload-btn" type="button">Upload CV file</button>
+          <input type="file" id="cv-file" accept=".pdf,.pptx,.ppsx,.docx,.txt,.md,.markdown" hidden>
+        </div>
+        <textarea id="f-cv" name="cv_text" rows="4" placeholder="Paste your CV, resume highlights, or founder bio directly here — no file upload required."></textarea>
+        <span class="fine" id="cv-status"></span>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="f-pitch" id="lbl-pitch">Pitch notes / documents or role context (optional)</label>
+        </div>
+        <textarea id="f-pitch" name="pitch_text" rows="4" placeholder="Paste key pitch notes, traction, or job description — or drop pitch documents on the right."></textarea>
+      </div>
+
+      <details class="adv-box" id="deal-details">
+        <summary>Structured offer details (auto-filled or optional)</summary>
+        <div class="adv-inner">
+          <div class="field">
+            <label for="f-what" id="lbl-what">One-sentence summary / role focus</label>
+            <textarea id="f-what" name="what" rows="2" placeholder="What you do and the outcome you help deliver."></textarea>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="f-price" id="lbl-price">Price or fundraising ask</label>
+              <input id="f-price" name="price" placeholder="$49 per coach / mo or $1.5M seed">
+            </div>
+            <div class="field">
+              <label for="f-buyer" id="lbl-buyer">Target customer / team</label>
+              <input id="f-buyer" name="buyer" placeholder="pitch coaches &amp; accelerators">
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-claims">Proof points or key wins (one per line, max 5)</label>
+            <textarea id="f-claims" name="claims" rows="2" placeholder="14 founders ran 3 rewinds each&#10;Median verdict moved from 22% to 41%"></textarea>
+          </div>
+        </div>
+      </details>
+
+      <div class="field">
+        <label>Starting evaluator in the room</label>
+        <div class="seg" role="group" aria-label="Starting evaluator">
+          <button class="seg-btn" data-persona-pick="number" type="button" aria-pressed="true">
+            <strong>Dana</strong>
+            <span>Numbers &amp; scope</span>
+          </button>
+          <button class="seg-btn" data-persona-pick="skeptic" type="button" aria-pressed="false">
+            <strong>Marcus</strong>
+            <span>Skeptic / bar raiser</span>
+          </button>
+          <button class="seg-btn" data-persona-pick="champion" type="button" aria-pressed="false">
+            <strong>Priya</strong>
+            <span>Champion / lead</span>
+          </button>
+        </div>
+        <span class="fine" id="target-note" hidden>Because you named an investor/interviewer, a custom persona for them will open the room first unless you pick another above.</span>
+      </div>
+
+      <div class="engine-card">
+        <div class="archil-row">
+          <div>
+            <strong style="font-size:13px;display:block">Where to run your practice</strong>
+            <span class="fine" id="byok-summary">Checking setup…</span>
+          </div>
+          <button class="btn ghost xs" id="open-byok-deal" type="button">Connection settings</button>
+        </div>
+        <div class="field" id="backend-wrap">
+          <label for="f-backend">Practice space</label>
+          <select id="f-backend" name="backend">
+            <option value="local">On this device (free, no account)</option>
+            <option value="archil">Hosted practice space (fast &amp; saved in the cloud)</option>
+            <option value="docker">On your own computer (local setup)</option>
+            <option value="http">My own connection (custom address)</option>
+          </select>
+        </div>
+        <div class="field" id="own-vm-wrap" hidden>
+          <label for="f-own-vm-url">Your connection address</label>
+          <input id="f-own-vm-url" placeholder="https://your-practice-space.example.com">
+          <span class="fine">Have your own practice space? Paste its address here. You can add a key in Connection settings if needed.</span>
+        </div>
+        <div class="archil-row" id="archil-prune-row" hidden>
+          <span class="fine" id="archil-slot-info">Clear unused practice spaces to free up room.</span>
+          <button class="btn ghost xs" id="prune-archil-btn" type="button">Clear old spaces</button>
+        </div>
+      </div>
+
+      <button class="btn primary wide" id="start-btn" type="submit">Analyze &amp; prepare my brief</button>
+      <p class="fine" id="deal-fine">Reviews your CV and notes, then opens your predicted questions and gaps.</p>
+    </form>
+
+    <div class="drop-col">
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload pitch documents or deck">
+        <input type="file" id="file" accept=".pdf,.pptx,.ppsx,.docx,.txt,.md,.markdown" multiple hidden>
+        <h3 id="drop-title">Drop pitch docs or deck (optional)</h3>
+        <p class="hint" id="drop-hint">PDF, PPTX, DOCX, TXT, or MD. We'll pull out the text and add it to your brief.</p>
+        <p class="got" id="drop-got"></p>
+      </div>
+
+      <div class="format-note">
+        <strong>Try an instant scenario (no files needed)</strong>
+        <p>Load a realistic startup pitch or company interview straight into the fields, then generate a prep brief.</p>
+        <div class="example-row">
+          <button class="btn ghost sm" id="example-btn" type="button">Investor pitch example</button>
+          <button class="btn ghost sm" id="example-interview-btn" type="button">Company interview example</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">Retaken</div>
+        <p>Practice pitches and interviews with a room that can rewind. Take back a weak answer and get a fair second try, with no leftover bias.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="/" data-route="/">Overview</a></li>
+          <li><a href="/how-it-works" data-route="/how-it-works">How it works</a></li>
+          <li><a href="/buyers" data-route="/buyers">Evaluators &amp; pricing</a></li>
+          <li><a href="/deal" data-route="/deal">Start a session</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Practice workspace</h4>
+        <ul>
+          <li><a href="/brief" data-route="/brief">Prep brief</a></li>
+          <li><a href="/room" data-route="/room">The room</a></li>
+          <li><a href="/focus" data-route="/focus">Focus group</a></li>
+          <li><a href="/report-view" data-route="/report-view">Exported report</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Engine status</h4>
+        <ul>
+          <li id="foot-backend">Backend: checking…</li>
+          <li id="foot-model">Model: checking…</li>
+          <li><a href="#byok" id="open-byok-footer">Connection settings</a></li>
+          <li>Checkpoint depth: 2 turns</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>Simulated evaluators are practice partners, not market research.</span>
+      <span id="foot-session">No active session</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Connection Settings Dialog -->
+<dialog class="byok-dialog" id="byok-dialog" aria-labelledby="byok-title">
+  <form method="dialog" id="byok-form">
+    <div class="byok-head">
+      <div>
+        <h3 id="byok-title">Connection settings</h3>
+        <p class="fine">Choose where your practice runs and, if you want more personalized feedback, add your own AI key. These settings stay in this browser session only.</p>
+      </div>
+      <button class="btn ghost xs" id="byok-close-btn" type="button">Close</button>
+    </div>
+    <div class="byok-body">
+      <div class="byok-section">
+        <h4>1 · Where your practice runs</h4>
+        <div class="field">
+          <label for="byok-vm-provider">Practice space</label>
+          <select id="byok-vm-provider">
+            <option value="">Choose automatically</option>
+            <option value="local">On this device (free)</option>
+            <option value="archil">Hosted practice space</option>
+            <option value="docker">On your own computer</option>
+            <option value="http">My own connection (custom address)</option>
+          </select>
+        </div>
+
+        <div id="byok-pane-archil">
+          <div class="grid2">
+            <div class="field">
+              <label for="byok-archil-key">Hosted space access key (optional)</label>
+              <div class="key-input-wrap">
+                <input id="byok-archil-key" type="password" autocomplete="off" placeholder="Paste key if you have one">
+                <button class="btn ghost xs toggle-vis" data-target="byok-archil-key" type="button">Show</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="byok-archil-region">Region</label>
+              <select id="byok-archil-region">
+                <option value="">Default</option>
+                <option value="aws-us-east-1">US East</option>
+                <option value="aws-us-west-2">US West</option>
+                <option value="aws-eu-west-1">Europe</option>
+                <option value="gcp-us-central1">US Central</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="byok-pane-docker" hidden>
+          <div class="grid2">
+            <div class="field">
+              <label for="byok-docker-host">Local setup address (leave blank for automatic)</label>
+              <input id="byok-docker-host" placeholder="Leave blank to use your computer automatically">
+            </div>
+            <div class="field">
+              <label for="byok-docker-image">Setup preset (optional)</label>
+              <input id="byok-docker-image" placeholder="Default">
+            </div>
+          </div>
+          <p class="fine" style="margin-top:6px">Uses a local setup on your computer. Best when running this app locally.</p>
+        </div>
+
+        <div id="byok-pane-http" hidden>
+          <div class="grid2">
+            <div class="field">
+              <label for="byok-vm-url">Your connection address</label>
+              <input id="byok-vm-url" placeholder="https://your-practice-space.example.com">
+            </div>
+            <div class="field">
+              <label for="byok-vm-token">Access key (if required)</label>
+              <div class="key-input-wrap">
+                <input id="byok-vm-token" type="password" autocomplete="off" placeholder="Optional">
+                <button class="btn ghost xs toggle-vis" data-target="byok-vm-token" type="button">Show</button>
+              </div>
+            </div>
+          </div>
+          <p class="fine" style="margin-top:6px">Use this if you have your own practice space or a compatible private setup. Paste its address and we'll connect to it.</p>
+        </div>
+      </div>
+
+      <div class="byok-section">
+        <h4>2 · Personalized feedback (optional)</h4>
+        <p class="fine">Add your own AI key for more realistic, personalized evaluator responses. Without it, you can still practice using built-in practice mode.</p>
+        <div class="preset-row" aria-label="Provider presets">
+          <button class="preset-btn" data-preset="openai" type="button">OpenAI</button>
+          <button class="preset-btn" data-preset="anthropic" type="button">Anthropic</button>
+          <button class="preset-btn" data-preset="openrouter" type="button">OpenRouter</button>
+          <button class="preset-btn" data-preset="ollama" type="button">On my computer</button>
+          <button class="preset-btn" data-preset="offline" type="button">Practice mode</button>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="byok-model-provider">Feedback style</label>
+            <select id="byok-model-provider">
+              <option value="">Use default</option>
+              <option value="openai">OpenAI-compatible</option>
+              <option value="anthropic">Anthropic</option>
+              <option value="offline">Practice mode (no key)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="byok-model-key">AI key</label>
+            <div class="key-input-wrap">
+              <input id="byok-model-key" type="password" autocomplete="off" placeholder="Paste your key">
+              <button class="btn ghost xs toggle-vis" data-target="byok-model-key" type="button">Show</button>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="byok-model-base">Connection address (optional)</label>
+            <input id="byok-model-base" placeholder="Leave blank for default">
+          </div>
+          <div class="field">
+            <label for="byok-model-name">Model name (optional)</label>
+            <input id="byok-model-name" placeholder="Leave blank for default">
+          </div>
+        </div>
+      </div>
+
+      <div class="byok-result" id="byok-check-result" hidden></div>
+    </div>
+    <div class="byok-foot">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ghost sm" id="byok-test-btn" type="button">Test connection</button>
+        <button class="btn ghost sm" id="byok-clear-btn" type="button">Clear saved settings</button>
+      </div>
+      <button class="btn primary sm" id="byok-save-btn" type="submit">Save for this session</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+const BYOK_STORAGE_KEY = "retaken_byok_v1";
+
+function loadByok() {
+  try {
+    return JSON.parse(sessionStorage.getItem(BYOK_STORAGE_KEY) || "{}") || {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function saveByok(obj) {
+  const clean = {};
+  for (const [k, v] of Object.entries(obj || {})) {
+    const s = String(v || "").trim();
+    if (s) clean[k] = s;
+  }
+  if (Object.keys(clean).length) {
+    sessionStorage.setItem(BYOK_STORAGE_KEY, JSON.stringify(clean));
+  } else {
+    sessionStorage.removeItem(BYOK_STORAGE_KEY);
+  }
+}
+
+function byokHeaders() {
+  const b = loadByok();
+  const h = {};
+  if (b.vm_provider) h["X-VM-Provider"] = b.vm_provider;
+  if (b.archil_key) h["X-Archil-Key"] = b.archil_key;
+  if (b.archil_region) h["X-Archil-Region"] = b.archil_region;
+  if (b.archil_base) h["X-Archil-Base"] = b.archil_base;
+  if (b.archil_image) h["X-Archil-Image"] = b.archil_image;
+  if (b.docker_host) h["X-Docker-Host"] = b.docker_host;
+  if (b.docker_image) h["X-Docker-Image"] = b.docker_image;
+  if (b.vm_url) h["X-VM-Url"] = b.vm_url;
+  if (b.vm_token) h["X-VM-Token"] = b.vm_token;
+  if (b.vm_image) h["X-VM-Image"] = b.vm_image;
+  if (b.vm_header) h["X-VM-Header"] = b.vm_header;
+  if (b.model_provider) h["X-Model-Provider"] = b.model_provider;
+  if (b.model_key) h["X-Model-Key"] = b.model_key;
+  if (b.model_base) h["X-Model-Base"] = b.model_base;
+  if (b.model_name) h["X-Model-Name"] = b.model_name;
+  return h;
+}
+
+const ROUTES = {
+  "/": "home",
+  "/index.html": "home",
+  "/how-it-works": "how-it-works",
+  "/buyers": "buyers",
+  "/deal": "deal",
+  "/brief": "brief",
+  "/room": "room",
+  "/focus": "focus",
+  "/report-view": "report",
+};
+
+let state = {
+  page: "home",
+  mode: "pitch",
+  status: null,
+  room: null,
+  lastAnswer: "",
+  selectedPersona: "number",
+  personaTouched: false,
+  backendTouched: false,
+  lastVmSig: null,
+  reportDirty: true,
+  lastExportStats: null,
+};
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+let toastTimer = null;
+function toast(message, bad) {
+  let el = $("toast");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "toast";
+    document.body.appendChild(el);
+  }
+  el.className = "toast" + (bad ? " bad" : "");
+  el.textContent = message;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, bad ? 8000 : 4000);
+}
+
+async function api(path, body) {
+  const headers = { ...byokHeaders() };
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const res = await fetch(path, {
+    method: body === undefined ? "GET" : "POST",
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ("request failed (" + res.status + ")"));
+  return data;
+}
+
+function getClaimsFromField() {
+  return ($("f-claims").value || "")
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(0, 5);
+}
+
+function setClaimsField(claims) {
+  $("f-claims").value = (claims || []).join("\n");
+}
+
+function selectMode(mode) {
+  state.mode = mode === "interview" ? "interview" : "pitch";
+  document.querySelectorAll(".mode-btn").forEach((btn) => {
+    btn.setAttribute("aria-pressed", btn.dataset.modePick === state.mode ? "true" : "false");
+  });
+  const isInt = state.mode === "interview";
+  $("lbl-company").textContent = isInt ? "Target company name *" : "Company or startup name *";
+  $("f-company").placeholder = isInt ? "e.g. Stripe" : "e.g. Northstar Labs";
+  $("lbl-target").textContent = isInt ? "Interviewer / role (optional)" : "Investor or buyer name (optional)";
+  $("f-target").placeholder = isInt ? "e.g. Sarah Chen — VP Engineering" : "e.g. Sarah Guo — Conviction";
+  $("lbl-cv").textContent = isInt ? "Your CV / resume (paste text or upload) *" : "Founder / team CV or background (optional)";
+  $("lbl-pitch").textContent = isInt ? "Job description or company notes (optional)" : "Pitch notes / documents (optional)";
+  $("f-pitch").placeholder = isInt
+    ? "Paste the job description or role expectations — or drop a JD file on the right."
+    : "Paste key pitch notes, traction, or investor memo — or drop pitch docs on the right.";
+  $("lbl-what").textContent = isInt ? "Role you are interviewing for" : "One-sentence summary";
+  $("lbl-price").textContent = isInt ? "Target level / comp (optional)" : "Price or fundraising ask";
+  $("lbl-buyer").textContent = isInt ? "Team / department" : "Target customer / audience";
+  updateTargetNote();
+}
+
+function updateTargetNote() {
+  const hasTarget = !!($("f-target").value.trim() || state.mode === "interview");
+  $("target-note").hidden = !hasTarget;
+}
+
+function selectPersona(slug, userPicked = false) {
+  state.selectedPersona = slug || "number";
+  if (userPicked) state.personaTouched = true;
+  document.querySelectorAll(".seg-btn").forEach((btn) => {
+    btn.setAttribute("aria-pressed", btn.dataset.personaPick === state.selectedPersona ? "true" : "false");
+  });
+}
+
+function mountDealBuilder(targetId) {
+  const host = $(targetId);
+  const core = $("deal-builder-core");
+  if (host && core && core.parentElement !== host) {
+    host.appendChild(core);
+  }
+}
+
+function routeForPage(page) {
+  for (const [route, name] of Object.entries(ROUTES)) {
+    if (name === page && route !== "/index.html") return route;
+  }
+  return "/";
+}
+
+function navigate(target, options = {}) {
+  let page = ROUTES[target] || target;
+  if (!["home", "how-it-works", "buyers", "deal", "brief", "room", "focus", "report"].includes(page)) {
+    page = "home";
+  }
+
+  const started = !!(state.status && state.status.started);
+  if (["brief", "room", "focus", "report"].includes(page) && !started) {
+    page = "deal";
+    if (!options.silent) toast("Set up a company, CV, or pitch first to start a practice room.");
+  }
+
+  state.page = page;
+  if (page === "home") mountDealBuilder("deal-mount-home");
+  if (page === "deal") mountDealBuilder("deal-mount-page");
+
+  for (const p of ["home", "how-it-works", "buyers", "deal", "brief", "room", "focus", "report"]) {
+    $("page-" + p).hidden = p !== page;
+  }
+
+  const isWorkspace = ["deal", "brief", "room", "focus", "report"].includes(page);
+  $("workspace-rail").hidden = !isWorkspace;
+
+  document.querySelectorAll(".step").forEach((btn) => {
+    btn.setAttribute("aria-current", btn.dataset.step === page ? "step" : "false");
+  });
+
+  document.querySelectorAll(".nav-link").forEach((link) => {
+    const linkPage = ROUTES[link.dataset.route];
+    const match = linkPage === page || (linkPage === "deal" && isWorkspace);
+    link.setAttribute("aria-current", match ? "page" : "false");
+  });
+
+  $("nav-links").classList.remove("open");
+  $("nav-toggle").setAttribute("aria-expanded", "false");
+
+  const pageTitles = {
+    home: "Retaken — take back a bad answer",
+    "how-it-works": "Retaken — How it works",
+    buyers: "Retaken — Evaluators",
+    deal: "Retaken — Set up your brief",
+    brief: "Retaken — Prep brief",
+    room: "Retaken — Practice room",
+    focus: "Retaken — Focus group",
+    report: "Retaken — Report",
+  };
+  document.title = pageTitles[page] || "Retaken";
+
+  const nextUrl = routeForPage(page);
+  if (!options.skipHistory && window.location.pathname !== nextUrl) {
+    window.history.pushState({ page }, "", nextUrl);
+  }
+
+  if (page === "focus") {
+    prepareFocusPage();
+  } else if (page === "report") {
+    prepareReportPage();
+  }
+
+  if (!options.keepScroll) window.scrollTo(0, 0);
+}
+
+const VM_LABELS = {
+  archil: "Hosted space",
+  docker: "This computer",
+  http: "Your connection",
+  local: "This device",
+};
+
+function renderVmPower(backend, vmStatus) {
+  const b = backend || "local";
+  const st = (vmStatus || "running").toLowerCase();
+  const badge = $("vm-status-badge");
+  const btn = $("vm-power-btn");
+  if (!badge || !btn) return;
+  const label = VM_LABELS[b] || b;
+
+  badge.className = "vm-badge " + (st === "paused" ? "paused" : st === "stopped" ? "stopped" : (b === "local" ? "local" : "running"));
+  if (b === "local") {
+    badge.textContent = st === "paused" ? "Paused" : "Ready on this device";
+  } else if (st === "paused") {
+    badge.textContent = `Paused · ${label}`;
+  } else if (st === "stopped") {
+    badge.textContent = `Stopped · ${label}`;
+  } else {
+    badge.textContent = `Running · ${label}`;
+  }
+
+  if (st === "paused") {
+    btn.textContent = "Continue";
+    btn.dataset.powerAction = "resume";
+    btn.disabled = false;
+  } else if (st === "stopped") {
+    if (b === "archil") {
+      btn.textContent = "Stopped (start new)";
+      btn.dataset.powerAction = "";
+      btn.disabled = true;
+    } else {
+      btn.textContent = "Continue";
+      btn.dataset.powerAction = "resume";
+      btn.disabled = false;
+    }
+  } else {
+    btn.textContent = "Pause";
+    btn.dataset.powerAction = "pause";
+    btn.disabled = false;
+  }
+}
+
+function paintStatus(s) {
+  if (!s) return;
+  state.status = s;
+  const started = !!s.started;
+
+  document.querySelector('.step[data-step="brief"]').disabled = !started;
+  document.querySelector('.step[data-step="room"]').disabled = !started;
+  document.querySelector('.step[data-step="focus"]').disabled = !started;
+  document.querySelector('.step[data-step="report"]').disabled = !started;
+
+  const navCta = $("nav-cta");
+  if (started) {
+    navCta.textContent = "Enter room";
+    navCta.href = "/room";
+    navCta.dataset.route = "/room";
+  } else {
+    navCta.textContent = "Start practicing";
+    navCta.href = "/deal";
+    navCta.dataset.route = "/deal";
+  }
+
+  const resumeBanner = $("resume-banner");
+  const dealResume = $("deal-resume-banner");
+  if (started) {
+    const resumeMsg = `You have an active session with ${s.buyer || "your evaluator"} (version ${s.active}).`;
+    resumeBanner.hidden = false;
+    $("resume-text").textContent = resumeMsg;
+    dealResume.hidden = false;
+    $("deal-resume-text").textContent = resumeMsg;
+  } else {
+    resumeBanner.hidden = true;
+    dealResume.hidden = true;
+  }
+
+  const activeEngine = s.backend === "archil" ? "Hosted practice space"
+    : s.backend === "docker" ? "On your own computer"
+    : s.backend === "http" ? "Your own connection"
+    : "On this device";
+  const branchInfo = started
+    ? (s.backend === "archil" ? ` · ${s.branches}/${s.budget} slots` : ` · ${s.branches} branches`)
+    : "";
+  $("rail-meta").textContent = activeEngine +
+    " · " + (s.model_ready ? "Personalized feedback on" : "Practice mode") + branchInfo;
+
+  $("slot-status").textContent = s.backend === "archil"
+    ? `${s.branches || 0} / ${s.budget || 5} spaces in use`
+    : `${s.branches || 0} saved versions`;
+
+  $("foot-backend").textContent = "Running: " + activeEngine;
+  $("foot-model").textContent = "Feedback: " + (s.model_ready ? "Personalized" : "Practice mode");
+  $("foot-session").textContent = started ? `Session ${s.session} · active ${s.active}` : "No active session";
+
+  const vmTag = s.vm_provider === "archil" && s.archil
+    ? "Hosted practice space connected"
+    : s.vm_provider === "docker"
+      ? "Your own computer ready"
+      : s.vm_provider === "http" && s.http_vm
+        ? "Your own connection ready"
+        : s.archil
+          ? "Hosted practice space available"
+          : "Runs on this device (free)";
+  const modelTag = s.model_ready ? "Personalized feedback on" : "Practice mode (no AI key needed)";
+  $("byok-summary").textContent = `${vmTag} · ${modelTag}`;
+
+  const archilOpt = $("f-backend").querySelector('option[value="archil"]');
+  if (archilOpt) {
+    archilOpt.disabled = !s.archil;
+    archilOpt.textContent = s.archil
+      ? "Hosted practice space (fast & saved in the cloud)"
+      : "Hosted practice space (add connection in settings)";
+  }
+  const httpOpt = $("f-backend").querySelector('option[value="http"]');
+  if (httpOpt) {
+    httpOpt.disabled = false;
+    httpOpt.textContent = s.http_vm
+      ? "My own connection (connected)"
+      : "My own connection (custom address)";
+  }
+
+  const vmSig = `${!!s.archil}:${!!s.http_vm}:${s.default_backend}`;
+  const sigChanged = state.lastVmSig !== null && state.lastVmSig !== vmSig;
+  state.lastVmSig = vmSig;
+
+  const sel = $("f-backend");
+  const curOpt = sel.querySelector(`option[value="${sel.value}"]`);
+  if (!state.backendTouched || sigChanged || (curOpt && curOpt.disabled)) {
+    const preferred = started ? s.backend : "local";
+    const prefOpt = sel.querySelector(`option[value="${preferred}"]`);
+    sel.value = (prefOpt && !prefOpt.disabled) ? preferred : "local";
+  }
+
+  const chosenBackend = sel.value || "local";
+  $("archil-prune-row").hidden = chosenBackend === "local";
+  $("archil-slot-info").textContent = chosenBackend === "archil"
+    ? "You can have up to 5 active practice spaces at a time."
+    : `Clear unused ${VM_LABELS[chosenBackend] || chosenBackend} spaces.`;
+
+  // Show custom connection field
+  const ownWrap = $("own-vm-wrap");
+  if (ownWrap) {
+    ownWrap.hidden = chosenBackend !== "http";
+    const ownInput = $("f-own-vm-url");
+    if (ownInput && chosenBackend === "http" && !ownInput.value) {
+      const b = loadByok();
+      if (b.vm_url) ownInput.value = b.vm_url;
+    }
+  }
+
+  if (started) {
+    renderVmPower(s.backend, s.vm_status);
+  }
+
+  if (s.offer && !$("f-company").value) {
+    selectMode(s.offer.mode || "pitch");
+    $("f-company").value = s.offer.company || s.offer.product || "";
+    $("f-target").value = s.offer.target_person || "";
+    $("f-what").value = s.offer.what || "";
+    $("f-price").value = s.offer.price || "";
+    $("f-buyer").value = s.offer.buyer || "";
+    setClaimsField(s.offer.claims || s.offer.proof || []);
+    updateTargetNote();
+  }
+
+  const fine = $("deal-fine");
+  const modelMsg = s.model_ready ? "" : " No AI key added yet — you'll still get a solid practice run.";
+  if (chosenBackend === "archil") {
+    fine.textContent = "Uses a hosted practice space to save your progress and let you rewind cleanly." + modelMsg;
+  } else if (chosenBackend === "docker") {
+    fine.textContent = "Runs on your own computer so your practice stays local." + modelMsg;
+  } else if (chosenBackend === "http") {
+    fine.textContent = "Connects to your own practice space using the address you provide." + modelMsg;
+  } else {
+    fine.textContent = "Runs on this device for free and saves each rewind point as you go." + modelMsg;
+  }
+}
+
+function renderBrief(room) {
+  const brief = room && room.brief;
+  const offer = (state.status && state.status.offer) || {};
+  const company = offer.company || offer.product || "your target";
+  const target = offer.target_person ? ` (${offer.target_person})` : "";
+  $("brief-sub").textContent = `Prepared for ${company}${target}. Current version: ${room ? room.branch : "—"}.`;
+
+  if (room && room.docs) {
+    if (!$("brief-cv").value && room.docs.cv_text) $("brief-cv").value = room.docs.cv_text;
+    if (!$("brief-pitch").value && room.docs.pitch_text) $("brief-pitch").value = room.docs.pitch_text;
+  }
+
+  const strengthsEl = $("brief-strengths");
+  const gapsEl = $("brief-gaps");
+  const qsEl = $("brief-questions");
+  strengthsEl.innerHTML = "";
+  gapsEl.innerHTML = "";
+  qsEl.innerHTML = "";
+
+  if (!brief) {
+    $("brief-summary").textContent = "No prep brief yet. Expand 'Update your CV or notes & refresh the brief' below to generate one.";
+    return;
+  }
+
+  $("brief-summary").textContent = brief.summary || "";
+  for (const s of brief.strengths || []) {
+    const li = document.createElement("li");
+    li.textContent = s;
+    strengthsEl.appendChild(li);
+  }
+
+  for (const g of brief.gaps || []) {
+    const card = document.createElement("article");
+    card.className = "gap-card";
+    card.innerHTML = `<h3>${esc(g.title)}</h3>
+      <p class="gap-ev">${esc(g.evidence)}</p>
+      <div class="gap-act"><strong>Attention needed:</strong> ${esc(g.action)}</div>`;
+    gapsEl.appendChild(card);
+  }
+
+  for (const q of brief.questions || []) {
+    const card = document.createElement("article");
+    card.className = "q-card";
+    card.innerHTML = `<div class="q-main">
+        <div class="q-meta">Asked by ${esc(q.asked_by || "Evaluator")} · ${esc(q.priority || "high")} priority</div>
+        <h3 class="q-text">${esc(q.question)}</h3>
+        ${q.why ? `<p class="q-why">${esc(q.why)}</p>` : ""}
+        ${q.idea ? `<div class="q-idea"><strong>How to approach it:</strong> ${esc(q.idea)}</div>` : ""}
+      </div>
+      <div class="q-actions">
+        <button class="btn primary sm drill-btn" type="button">Practice in the room</button>
+      </div>`;
+    card.querySelector(".drill-btn").addEventListener("click", () => drillQuestion(q.question, q.asked_by));
+    qsEl.appendChild(card);
+  }
+}
+
+async function drillQuestion(question, askedBy) {
+  try {
+    const data = await api("/api/challenge", { question, asked_by: askedBy || "" });
+    paintStatus(data.status);
+    renderRoom(data.room);
+    navigate("room");
+    $("say-input").focus();
+    toast("Question loaded in the room. Answer it — you can rewind if needed.");
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+function bubble(kind, who, text, objection, bought, extraClass = "") {
+  const el = document.createElement("div");
+  el.className = "bubble " + kind + (extraClass ? " " + extraClass : "");
+  el.innerHTML = `<div class="who">${esc(who)}</div>${esc(text).replace(/\n/g, "<br>")}` +
+    (objection ? `<div class="obj">still unconvinced: ${esc(objection)}</div>` : "") +
+    (kind === "buyer" && bought != null ? `<div style="margin-top:10px">
+      <span class="score-box ${bought >= 55 ? "lime" : bought >= 35 ? "" : "line"}">${bought}%</span>
+      </div>` : "");
+  return el;
+}
+
+function renderRoom(room) {
+  state.room = room;
+  renderBrief(room);
+  const log = $("log");
+  log.innerHTML = "";
+  if (!room) return;
+
+  const persona = room.persona || {};
+  $("buyer-name").textContent = persona.name || "Evaluator";
+  $("buyer-role").textContent = persona.role || "";
+  $("branch-name").textContent = "version " + room.branch;
+  const ck = Number(room.checkpoints || 0);
+  $("checkpoint-status").textContent = ck === 0 ? "No save points yet (send an answer to create one)" :
+    ck === 1 ? "1 save point ready" : ck + " save points ready";
+  renderVmPower(
+    room.vm_provider || (state.status && state.status.backend) || "local",
+    room.vm_status || (state.status && state.status.vm_status) || "running"
+  );
+
+  // Dynamic evaluator switcher
+  const switcher = $("buyer-switcher");
+  switcher.innerHTML = '<span class="switcher-label">In the room:</span>';
+  for (const p of room.personas || [
+    { slug: "number", name: "Dana (Finance)" },
+    { slug: "skeptic", name: "Marcus (Skeptic)" },
+    { slug: "champion", name: "Priya (Champion)" },
+  ]) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "switch-btn" + (p.slug === persona.slug ? " active" : "");
+    b.textContent = p.name;
+    b.dataset.switch = p.slug;
+    b.addEventListener("click", () => switchEvaluator(p.slug));
+    switcher.appendChild(b);
+  }
+
+  // Branch selector
+  const branchSel = $("branch-select");
+  branchSel.innerHTML = "";
+  for (const b of room.branches || []) {
+    const opt = document.createElement("option");
+    opt.value = b.name;
+    opt.textContent = `${b.name} (${b.persona})${b.active ? " — current" : ""}`;
+    if (b.active) opt.selected = true;
+    branchSel.appendChild(opt);
+  }
+  branchSel.disabled = (room.branches || []).length <= 1;
+
+  // Opening challenge
+  if (room.opening && room.opening.reply) {
+    const openWrap = document.createElement("div");
+    openWrap.className = "turn";
+    openWrap.appendChild(bubble("buyer", (room.opening.buyer || persona.name || "Evaluator") + " · opening",
+      room.opening.reply, room.opening.objection, room.opening.bought));
+    log.appendChild(openWrap);
+  }
+
+  for (const turn of room.turns || []) {
+    const wrap = document.createElement("div");
+    wrap.className = "turn";
+    const promptNote = turn.prompted_by ? `Answering: "${turn.prompted_by}"\n\n` : "";
+    wrap.appendChild(bubble("you", "you · turn " + turn.turn, promptNote + (turn.you || "")));
+    wrap.appendChild(bubble("buyer", (turn.buyer_name || persona.name) + " · " + (turn.stance || ""),
+      turn.buyer || "", turn.objection, turn.bought));
+    log.appendChild(wrap);
+  }
+
+  if (room.pending_question && room.pending_question.question) {
+    const pWrap = document.createElement("div");
+    pWrap.className = "turn";
+    const asker = room.pending_question.asked_by || persona.name || "Evaluator";
+    pWrap.appendChild(bubble("buyer", `${asker} · pinned question`, room.pending_question.question, "", null, "prompted"));
+    log.appendChild(pWrap);
+  }
+
+  const verdict = room.verdict || {};
+  const bought = verdict.bought;
+  $("score").textContent = bought == null ? "—" : bought + "%";
+  $("score-bar").style.width = Math.max(2, bought || 0) + "%";
+  $("objection").textContent = verdict.objection || "No objection recorded yet.";
+
+  const mem = (room.memory || "").trim();
+  $("buyer-memory").textContent = mem || "No notes scribbled yet — send an answer to see what the evaluator writes down.";
+
+  // Sidebar predicted questions
+  const qCard = $("aside-questions-card");
+  const qList = $("aside-q-list");
+  qList.innerHTML = "";
+  const qs = (room.brief && room.brief.questions) || [];
+  if (qs.length) {
+    qCard.hidden = false;
+    for (const q of qs.slice(0, 5)) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "aside-q-btn";
+      btn.textContent = q.question;
+      btn.addEventListener("click", () => drillQuestion(q.question, q.asked_by));
+      qList.appendChild(btn);
+    }
+  } else {
+    qCard.hidden = true;
+  }
+
+  const offer = (state.status && state.status.offer) || {};
+  $("sum-product").textContent = offer.company || offer.product || "—";
+  $("sum-target").textContent = offer.target_person || "Standard panel";
+  $("sum-price").textContent = offer.price || "Not stated";
+  $("sum-buyer").textContent = offer.buyer || "—";
+
+  const canRewind = !!room.can_rewind;
+  $("rewind-btn").disabled = !canRewind;
+  $("room-hint").textContent = canRewind
+    ? "Save point ready — if your last answer landed badly, click Rewind my last answer to go back to before you said it."
+    : "Send an answer first to create a save point before the evaluator responds.";
+
+  const turns = room.turns || [];
+  if (turns.length > 0) {
+    state.lastAnswer = turns[turns.length - 1].you || state.lastAnswer;
+  }
+
+  if (room.focus && room.focus.cards && room.focus.cards.length) {
+    renderFocus(room.focus);
+  }
+}
+
+/* ----------------------------------------------------------- file uploads */
+async function uploadFile(file) {
+  const res = await fetch("/api/upload", {
+    method: "POST",
+    headers: { ...byokHeaders(), "X-Filename": encodeURIComponent(file.name) },
+    body: file,
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Could not read " + file.name);
+  return data;
+}
+
+async function handlePitchDrop(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  $("drop-got").textContent = "Reading " + files.map((f) => f.name).join(", ") + "…";
+  try {
+    const chunks = [];
+    let totalChars = 0;
+    for (const file of files) {
+      const data = await uploadFile(file);
+      totalChars += data.chars || 0;
+      chunks.push(`--- ${data.name} ---\n${data.text}`);
+    }
+    const existing = $("f-pitch").value.trim();
+    const combined = (existing ? existing + "\n\n" : "") + chunks.join("\n\n");
+    $("f-pitch").value = combined.slice(0, 24000);
+    const names = files.map((f) => f.name).join(", ");
+    $("drop-title").textContent = files.length === 1 ? "Document loaded" : `${files.length} documents loaded`;
+    $("drop-got").textContent = `Extracted ${totalChars.toLocaleString()} characters from ${names} into Pitch notes`;
+
+    let draft = null;
+    try {
+      draft = await api("/api/parse", { text: combined });
+    } catch (_) {}
+    if (draft) {
+      if (draft.product && !$("f-company").value.trim()) $("f-company").value = draft.product;
+      if (draft.what && !$("f-what").value.trim()) $("f-what").value = draft.what;
+      if (draft.price && !$("f-price").value.trim()) $("f-price").value = draft.price;
+      if (draft.buyer && !$("f-buyer").value.trim()) $("f-buyer").value = draft.buyer;
+      if ((draft.claims || []).length && !$("f-claims").value.trim()) setClaimsField(draft.claims);
+    }
+    toast(draft && draft.source === "model"
+      ? "Document extracted & deal fields drafted. Add your CV or investor name if helpful."
+      : "Document text extracted into Pitch notes. Review and start.");
+  } catch (err) {
+    $("drop-got").textContent = "";
+    toast(err.message, true);
+  } finally {
+    $("file").value = "";
+  }
+}
+
+async function handleCvUpload(file) {
+  if (!file) return;
+  $("cv-status").textContent = "Reading " + file.name + "…";
+  try {
+    const data = await uploadFile(file);
+    $("f-cv").value = data.text.slice(0, 24000);
+    $("cv-status").textContent = `Loaded ${data.chars.toLocaleString()} characters from ${data.name}.`;
+    toast("CV extracted into the background field.");
+  } catch (err) {
+    $("cv-status").textContent = "";
+    toast(err.message, true);
+  } finally {
+    $("cv-file").value = "";
+  }
+}
+
+const drop = $("drop");
+drop.addEventListener("click", () => $("file").click());
+drop.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); }
+});
+$("file").addEventListener("change", (e) => handlePitchDrop(e.target.files));
+["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => {
+  e.preventDefault(); drop.classList.add("over");
+}));
+["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => {
+  e.preventDefault(); drop.classList.remove("over");
+}));
+drop.addEventListener("drop", (e) => handlePitchDrop(e.dataTransfer.files));
+
+$("cv-upload-btn").addEventListener("click", () => $("cv-file").click());
+$("cv-file").addEventListener("change", (e) => handleCvUpload(e.target.files[0]));
+
+document.querySelectorAll(".mode-btn").forEach((btn) => {
+  btn.addEventListener("click", () => selectMode(btn.dataset.modePick));
+});
+document.querySelectorAll(".seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => selectPersona(btn.dataset.personaPick, true));
+});
+$("f-target").addEventListener("input", updateTargetNote);
+$("f-backend").addEventListener("change", () => {
+  state.backendTouched = true;
+  const ownWrap = $("own-vm-wrap");
+  if (ownWrap) ownWrap.hidden = $("f-backend").value !== "http";
+  paintStatus(state.status);
+});
+
+$("f-own-vm-url") && $("f-own-vm-url").addEventListener("input", (e) => {
+  const b = loadByok();
+  const v = e.target.value.trim();
+  if (v) { b.vm_url = v; b.vm_provider = b.vm_provider || "http"; }
+  else { delete b.vm_url; }
+  saveByok(b);
+});
+
+function loadPitchExample() {
+  selectMode("pitch");
+  $("f-company").value = "Northstar Labs";
+  $("f-target").value = "Sarah Guo — Conviction";
+  $("f-cv").value = "Built developer tools and coaching workflows for 6 years; ran 14 founder pitch cohorts and saw how normal practice chats get biased by bad first answers.";
+  $("f-pitch").value = "A pitch practice room where you can take back a weak answer and try again. The evaluator goes back to the moment before that answer, so the retry gets a fair reaction. In a pilot across 14 founders, median conviction moved from 22% to 41% on the retry.";
+  $("f-what").value = "Practice room for pitches and interviews where a bad answer can be taken back cleanly.";
+  $("f-price").value = "$49 per coach / month";
+  $("f-buyer").value = "pitch coaches & accelerators";
+  setClaimsField([
+    "14 founders ran 3 rewinds each in the first week",
+    "Median verdict moved from 22% to 41% on the retry",
+    "Exported scorecard replaced hand-written coach notes in 9 of 14 sessions"
+  ]);
+  updateTargetNote();
+}
+
+function loadInterviewExample() {
+  selectMode("interview");
+  $("f-company").value = "Stripe";
+  $("f-target").value = "VP of Infrastructure — Payments Core";
+  $("f-cv").value = "Senior Distributed Systems Engineer (6 yrs). Led idempotency & ledger reconciliation pipeline processing 45k req/s at Square; cut p99 tail latency by 38% across multi-region failovers; mentored 4 engineers and owned on-call incident reviews.";
+  $("f-pitch").value = "Role: Staff Infrastructure Engineer, Payments Core at Stripe. Ownership of high-throughput reliability, schema migrations with zero downtime, and cross-team technical direction.";
+  $("f-what").value = "Staff Infrastructure Engineer — Payments Core";
+  $("f-price").value = "Staff / L6";
+  $("f-buyer").value = "Payments Core Engineering";
+  setClaimsField([
+    "45k req/s ledger pipeline at 99.995% availability",
+    "Cut p99 failover latency by 38%"
+  ]);
+  updateTargetNote();
+}
+
+$("example-btn").addEventListener("click", () => {
+  loadPitchExample();
+  toast("Sample pitch loaded. Click Analyze & prepare my brief.");
+});
+$("example-interview-btn").addEventListener("click", () => {
+  loadInterviewExample();
+  toast("Sample interview loaded. Click Analyze & prepare my brief.");
+});
+
+$("prune-archil-btn").addEventListener("click", async () => {
+  const btn = $("prune-archil-btn");
+  const kind = $("f-backend").value || "archil";
+  btn.disabled = true;
+  btn.textContent = "Clearing…";
+  try {
+    const data = await api("/api/sandboxes/prune", { kind });
+    const count = (data.sandboxes || []).length;
+    $("archil-slot-info").textContent = kind === "archil"
+      ? `${count} / 5 practice spaces active.`
+      : `${count} ${VM_LABELS[kind] || kind} spaces remaining.`;
+    toast(`Cleared ${data.deleted || 0} old ${VM_LABELS[kind] || kind} space(s).`);
+  } catch (err) {
+    toast(err.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Clear old spaces";
+  }
+});
+
+$("deal-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const company = $("f-company").value.trim();
+  if (!company) { toast("Enter a company or startup name first.", true); $("f-company").focus(); return; }
+  const targetPerson = $("f-target").value.trim();
+  const cvText = $("f-cv").value.trim();
+  const pitchText = $("f-pitch").value.trim();
+
+  let persona = state.selectedPersona;
+  if (!state.personaTouched && (targetPerson || state.mode === "interview")) {
+    persona = "target";
+  }
+
+  const offer = {
+    mode: state.mode,
+    company,
+    product: company,
+    target_person: targetPerson,
+    cv_text: cvText,
+    pitch_text: pitchText,
+    what: $("f-what").value.trim(),
+    price: $("f-price").value.trim(),
+    buyer: $("f-buyer").value.trim(),
+    claims: getClaimsFromField(),
+    persona,
+  };
+  offer.backend = $("f-backend").value || "local";
+
+  // Persist custom connection address if provided
+  if (offer.backend === "http") {
+    const own = $("f-own-vm-url");
+    const url = own ? own.value.trim() : "";
+    if (url) {
+      const b = loadByok();
+      b.vm_url = url;
+      if (!b.vm_provider) b.vm_provider = "http";
+      saveByok(b);
+    } else {
+      const b = loadByok();
+      if (!b.vm_url) {
+        toast("Add your connection address first, or choose \"On this device\".", true);
+        if (own) own.focus();
+        return;
+      }
+    }
+  }
+
+  const btn = $("start-btn");
+  btn.disabled = true;
+  const backendLabel = VM_LABELS[offer.backend] || "practice space";
+  btn.textContent = `Getting your brief ready…`;
+  try {
+    const data = await api("/api/start", offer);
+    state.lastAnswer = "";
+    state.reportDirty = true;
+    $("rewind-banner").hidden = true;
+    $("focus-cards").innerHTML = "";
+    $("focus-answer").textContent = "";
+    $("brief-cv").value = cvText;
+    $("brief-pitch").value = pitchText;
+    paintStatus(data.status);
+    renderRoom(data.room);
+    navigate("brief");
+    toast("Your brief is ready — review the likely questions and gaps.");
+  } catch (err) {
+    toast(err.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Analyze & prepare my brief";
+  }
+});
+
+$("brief-rerun-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = $("brief-rerun-btn");
+  btn.disabled = true;
+  btn.textContent = "Refreshing your brief…";
+  try {
+    const cvText = $("brief-cv").value;
+    const pitchText = $("brief-pitch").value;
+    const data = await api("/api/prepare", { cv_text: cvText, pitch_text: pitchText });
+    $("f-cv").value = cvText;
+    $("f-pitch").value = pitchText;
+    state.reportDirty = true;
+    paintStatus(data.status);
+    renderRoom(data.room);
+    toast("Your brief was refreshed.");
+  } catch (err) {
+    toast(err.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Refresh my brief";
+  }
+});
+
+/* ----------------------------------------------------------- room actions */
+$("say-input").addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+    e.preventDefault();
+    $("say-form").requestSubmit();
+  }
+});
+
+$("say-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const input = $("say-input");
+  const text = input.value.trim();
+  if (!text) return;
+
+  const btn = $("say-btn");
+  btn.disabled = true;
+  input.disabled = true;
+
+  const wrap = document.createElement("div");
+  wrap.className = "turn";
+  wrap.appendChild(bubble("you", "you", text));
+  const pending = document.createElement("div");
+  pending.className = "bubble buyer pending";
+  pending.textContent = "…saving your place and getting a reply";
+  wrap.appendChild(pending);
+  $("log").appendChild(wrap);
+  wrap.scrollIntoView({ block: "nearest", behavior: "smooth" });
+
+  try {
+    const data = await api("/api/answer", { text });
+    state.lastAnswer = text;
+    state.reportDirty = true;
+    paintStatus(data.status);
+    renderRoom(data.room);
+    $("rewind-banner").hidden = true;
+    input.value = "";
+    const lastTurnEl = $("log").lastElementChild;
+    if (lastTurnEl) lastTurnEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  } catch (err) {
+    wrap.remove();
+    toast(err.message, true);
+  } finally {
+    btn.disabled = false;
+    input.disabled = false;
+    input.focus();
+  }
+});
+
+$("rewind-btn").addEventListener("click", async () => {
+  const btn = $("rewind-btn");
+  btn.disabled = true;
+  btn.textContent = "Rewinding…";
+  try {
+    const data = await api("/api/rewind", {});
+    state.reportDirty = true;
+    paintStatus(data.status);
+    renderRoom(data.room);
+    const undone = data.undone || state.lastAnswer || "";
+    const buyerName = (data.room && data.room.persona && data.room.persona.name) || "The evaluator";
+    $("rewind-text").textContent = undone ? '"' + undone + '"' : "";
+    $("rewind-line").textContent = `${buyerName} is back to the moment before this answer and has no memory of it:`;
+    $("rewind-banner").hidden = false;
+    state.lastAnswer = "";
+    toast("Rewound. Same evaluator, clean memory. Try the stronger answer.");
+  } catch (err) {
+    toast(err.message, true);
+  } finally {
+    btn.textContent = "Rewind my last answer";
+    if (state.room) $("rewind-btn").disabled = !state.room.can_rewind;
+  }
+});
+
+$("vm-power-btn").addEventListener("click", async () => {
+  const btn = $("vm-power-btn");
+  const action = btn.dataset.powerAction;
+  if (!action) return;
+  btn.disabled = true;
+  btn.textContent = action === "pause" ? "Pausing…" : "Waking…";
+  try {
+    const data = await api("/api/sandbox/power", { action });
+    if (state.room) {
+      state.room.vm_status = data.vm_status;
+      if (typeof data.checkpoints === "number") {
+        state.room.checkpoints = data.checkpoints;
+        state.room.can_rewind = data.checkpoints > 0;
+        $("checkpoint-status").textContent = data.checkpoints === 0
+          ? "No save points yet (send an answer to create one)"
+          : data.checkpoints === 1 ? "1 save point ready" : data.checkpoints + " save points ready";
+        $("rewind-btn").disabled = !state.room.can_rewind;
+      }
+    }
+    if (data.status) paintStatus(data.status);
+    if (data.room) renderRoom(data.room);
+    else renderVmPower(
+      (state.room && state.room.vm_provider) || (state.status && state.status.backend) || "local",
+      data.vm_status
+    );
+    toast(action === "pause"
+      ? "Paused. Your place and notes are saved — you can continue anytime."
+      : "Ready to continue.");
+  } catch (err) {
+    toast(err.message, true);
+    renderVmPower(
+      (state.room && state.room.vm_provider) || (state.status && state.status.backend) || "local",
+      (state.room && state.room.vm_status) || (state.status && state.status.vm_status) || "running"
+    );
+  }
+});
+
+async function switchEvaluator(slug) {
+  if (state.room && state.room.persona && state.room.persona.slug === slug) return;
+  document.querySelectorAll(".switch-btn").forEach((b) => { b.disabled = true; });
+  try {
+    const data = await api("/api/switch", { persona: slug });
+    state.reportDirty = true;
+    paintStatus(data.status);
+    renderRoom(data.room);
+    $("rewind-banner").hidden = true;
+    toast(`Now talking to ${data.room.persona.name} (version ${data.branch}).`);
+  } catch (err) {
+    toast(err.message, true);
+  } finally {
+    document.querySelectorAll(".switch-btn").forEach((b) => { b.disabled = false; });
+  }
+}
+
+$("branch-select").addEventListener("change", async (e) => {
+  const branch = e.target.value;
+  if (!branch || (state.room && state.room.branch === branch)) return;
+  try {
+    const data = await api("/api/checkout", { branch });
+    paintStatus(data.status);
+    renderRoom(data.room);
+    $("rewind-banner").hidden = true;
+    toast(`Switched to version ${branch}.`);
+  } catch (err) {
+    toast(err.message, true);
+  }
+});
+
+$("focus-btn").addEventListener("click", () => {
+  const lastTurn = state.room && (state.room.turns || []).slice(-1)[0];
+  const seed = state.lastAnswer || (lastTurn && lastTurn.you) || "";
+  if (seed) $("focus-input").value = seed;
+  navigate("focus");
+});
+
+$("room-brief-btn").addEventListener("click", () => navigate("brief"));
+$("brief-enter-room").addEventListener("click", () => navigate("room"));
+
+/* ----------------------------------------------------------- focus view */
+function prepareFocusPage() {
+  const input = $("focus-input");
+  if (!input.value.trim()) {
+    const lastTurn = state.room && (state.room.turns || []).slice(-1)[0];
+    input.value = state.lastAnswer || (lastTurn && lastTurn.you) || "";
+  }
+  if (state.room && state.room.focus && state.room.focus.cards && state.room.focus.cards.length) {
+    renderFocus(state.room.focus);
+  }
+}
+
+function renderFocus(data) {
+  const cards = $("focus-cards");
+  cards.innerHTML = "";
+  for (const card of data.cards || []) {
+    const turn = card.turn;
+    const el = document.createElement("div");
+    el.className = "cell";
+    el.innerHTML = `<div class="top"><div><h3>${esc(card.persona.name)}</h3>
+        <div class="role">${esc(card.persona.role)}</div></div>
+        <span class="score-box ${turn.bought >= 55 ? "lime" : turn.bought >= 35 ? "" : "line"}">
+        ${turn.bought}%</span></div>
+      <p class="said">${esc(turn.reply)}</p>
+      ${turn.note ? `<p class="note-line">Note written: ${esc(turn.note)}</p>` : ""}
+      <p class="obj">${esc(turn.objection || "no live objection")}</p>`;
+    cards.appendChild(el);
+  }
+  $("focus-answer").textContent = data.answer ? "Answer tested across all three branches: \"" + data.answer + "\"" : "";
+}
+
+$("focus-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const text = $("focus-input").value.trim();
+  if (!text) { toast("Enter an answer to test across three evaluators.", true); return; }
+  const btn = $("focus-run-btn");
+  btn.disabled = true;
+  btn.textContent = "Starting 3 evaluators…";
+  try {
+    const data = await api("/api/focus", { text });
+    state.reportDirty = true;
+    paintStatus(data.status);
+    if (state.room) state.room.focus = { cards: data.cards, answer: data.answer };
+    renderFocus(data);
+    toast("Three separate evaluator runs finished.");
+  } catch (err) {
+    toast(err.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Test across 3 evaluators";
+  }
+});
+
+/* ----------------------------------------------------------- report view */
+async function runExport(openView) {
+  const btn = $("export-btn");
+  const briefExport = $("brief-export-btn");
+  const refreshBtn = $("refresh-report-btn");
+  btn.disabled = true;
+  briefExport.disabled = true;
+  refreshBtn.disabled = true;
+  const orig = btn.textContent;
+  btn.textContent = "Building report…";
+  try {
+    const data = await api("/api/export", {});
+    state.reportDirty = false;
+    state.lastExportStats = data.stats;
+    if (data.status) paintStatus(data.status);
+    renderReport(data);
+    if (openView) navigate("report");
+  } catch (err) {
+    toast(err.message, true);
+  } finally {
+    btn.disabled = false;
+    briefExport.disabled = false;
+    refreshBtn.disabled = false;
+    btn.textContent = orig;
+  }
+}
+
+async function prepareReportPage() {
+  if (!state.status || !state.status.started) return;
+  if (state.reportDirty || !state.status.report_ready || !$("report-frame").getAttribute("src")) {
+    await runExport(false);
+  }
+}
+
+function renderReport(data) {
+  const s = data.stats || {};
+  $("report-stats").innerHTML = [
+    ["branches", s.branches ?? 0],
+    ["turns", s.turns ?? 0],
+    ["most convinced", (s.best ?? 0) + "%"],
+    ["rewind gain", (s.rewind_gain > 0 ? "+" : "") + (s.rewind_gain ?? 0)],
+  ].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+  $("report-frame").src = "/report?t=" + Date.now();
+}
+
+$("export-btn").addEventListener("click", () => runExport(true));
+$("brief-export-btn").addEventListener("click", () => runExport(true));
+$("focus-export-btn").addEventListener("click", () => runExport(true));
+$("refresh-report-btn").addEventListener("click", () => runExport(false));
+
+/* ----------------------------------------------------------- navigation & misc */
+document.addEventListener("click", (e) => {
+  const routeEl = e.target.closest("[data-route]");
+  if (routeEl) {
+    e.preventDefault();
+    navigate(routeEl.dataset.route);
+  }
+});
+
+document.querySelectorAll(".step").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    if (!btn.disabled) navigate(btn.dataset.step);
+  });
+});
+
+document.querySelectorAll(".pick-buyer-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    selectPersona(btn.dataset.persona, true);
+    navigate("deal");
+    $("f-company").focus();
+    toast(`${btn.dataset.persona === "number" ? "Dana" : btn.dataset.persona === "skeptic" ? "Marcus" : "Priya"} selected as your opening evaluator.`);
+  });
+});
+
+$("hero-cta").addEventListener("click", () => {
+  $("deal-builder").scrollIntoView({ behavior: "smooth", block: "start" });
+  setTimeout(() => $("f-company").focus({ preventScroll: true }), 250);
+});
+
+$("hero-example-cta").addEventListener("click", () => {
+  loadPitchExample();
+  $("deal-builder").scrollIntoView({ behavior: "smooth", block: "start" });
+  toast("Sample pitch loaded below. Click Analyze & prepare my brief.");
+});
+
+$("back-room").addEventListener("click", () => navigate("room"));
+$("room-again").addEventListener("click", () => navigate("room"));
+
+$("nav-toggle").addEventListener("click", () => {
+  const links = $("nav-links");
+  const open = links.classList.toggle("open");
+  $("nav-toggle").setAttribute("aria-expanded", open ? "true" : "false");
+});
+
+async function resetSession(triggerBtn) {
+  if (!confirm("Start over? This clears the current practice session and its saved versions.")) return;
+  const btns = Array.from(document.querySelectorAll("[data-reset-session]"));
+  btns.forEach((b) => { b.disabled = true; });
+  if (triggerBtn) triggerBtn.textContent = "Resetting…";
+  try {
+    const data = await api("/api/reset", {});
+    state.room = null;
+    state.lastAnswer = "";
+    state.personaTouched = false;
+    state.backendTouched = false;
+    state.reportDirty = true;
+    state.lastExportStats = null;
+    $("log").innerHTML = "";
+    $("rewind-banner").hidden = true;
+    $("focus-cards").innerHTML = "";
+    $("focus-answer").textContent = "";
+    $("focus-input").value = "";
+    $("report-stats").innerHTML = "";
+    $("report-frame").removeAttribute("src");
+    $("score").textContent = "—";
+    $("score-bar").style.width = "0";
+    $("objection").textContent = "No objection recorded yet.";
+    $("buyer-memory").textContent = "No notes recorded yet.";
+    $("f-company").value = "";
+    $("f-target").value = "";
+    $("f-cv").value = "";
+    $("f-pitch").value = "";
+    $("f-what").value = "";
+    $("f-price").value = "";
+    $("f-buyer").value = "";
+    $("brief-cv").value = "";
+    $("brief-pitch").value = "";
+    setClaimsField([]);
+    $("drop-title").textContent = "Drop pitch docs or deck (optional)";
+    $("drop-got").textContent = "";
+    $("cv-status").textContent = "";
+    paintStatus(data.status);
+    navigate("deal");
+    toast("Session cleared. Ready for a fresh start.");
+  } catch (err) {
+    toast(err.message, true);
+  } finally {
+    btns.forEach((b) => { b.disabled = false; b.textContent = "New session"; });
+  }
+}
+
+document.querySelectorAll("[data-reset-session]").forEach((btn) => {
+  btn.addEventListener("click", () => resetSession(btn));
+});
+
+window.addEventListener("popstate", () => {
+  navigate(window.location.pathname, { skipHistory: true });
+});
+
+/* ----------------------------------------------------------- BYOK modal */
+function syncByokPanes() {
+  const v = $("byok-vm-provider").value;
+  $("byok-pane-archil").hidden = !(v === "" || v === "archil");
+  $("byok-pane-docker").hidden = v !== "docker";
+  $("byok-pane-http").hidden = v !== "http";
+}
+
+function populateByokDialog() {
+  const b = loadByok();
+  const set = (id, v) => { const el = $(id); if (el) el.value = v || ""; };
+  set("byok-vm-provider", b.vm_provider);
+  set("byok-archil-key", b.archil_key);
+  set("byok-archil-region", b.archil_region);
+  set("byok-archil-image", b.archil_image);
+  set("byok-archil-base", b.archil_base);
+  set("byok-docker-host", b.docker_host);
+  set("byok-docker-image", b.docker_image);
+  set("byok-vm-url", b.vm_url);
+  set("byok-vm-token", b.vm_token);
+  set("byok-vm-image", b.vm_image);
+  set("byok-vm-header", b.vm_header);
+  set("byok-model-provider", b.model_provider);
+  set("byok-model-key", b.model_key);
+  set("byok-model-base", b.model_base);
+  set("byok-model-name", b.model_name);
+  const res = $("byok-check-result"); if (res) res.hidden = true;
+  syncByokPanes();
+}
+
+function readByokDialog() {
+  const get = (id) => { const el = $(id); return el ? el.value : ""; };
+  return {
+    vm_provider: get("byok-vm-provider"),
+    archil_key: get("byok-archil-key"),
+    archil_region: get("byok-archil-region"),
+    archil_image: get("byok-archil-image"),
+    archil_base: get("byok-archil-base"),
+    docker_host: get("byok-docker-host"),
+    docker_image: get("byok-docker-image"),
+    vm_url: get("byok-vm-url"),
+    vm_token: get("byok-vm-token"),
+    vm_image: get("byok-vm-image"),
+    vm_header: get("byok-vm-header"),
+    model_provider: get("byok-model-provider"),
+    model_key: get("byok-model-key"),
+    model_base: get("byok-model-base"),
+    model_name: get("byok-model-name"),
+  };
+}
+
+$("byok-vm-provider").addEventListener("change", syncByokPanes);
+
+function openByok() {
+  populateByokDialog();
+  const dlg = $("byok-dialog");
+  if (dlg.showModal) dlg.showModal();
+  else dlg.setAttribute("open", "");
+}
+
+function closeByok() {
+  const dlg = $("byok-dialog");
+  if (dlg.close) dlg.close();
+  else dlg.removeAttribute("open");
+}
+
+$("open-byok-nav").addEventListener("click", openByok);
+$("open-byok-mobile").addEventListener("click", openByok);
+$("open-byok-deal").addEventListener("click", openByok);
+$("open-byok-footer").addEventListener("click", (e) => { e.preventDefault(); openByok(); });
+$("byok-close-btn").addEventListener("click", closeByok);
+
+document.querySelectorAll(".toggle-vis").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const inp = $(btn.dataset.target);
+    const hidden = inp.type === "password";
+    inp.type = hidden ? "text" : "password";
+    btn.textContent = hidden ? "Hide" : "Show";
+  });
+});
+
+const BYOK_PRESETS = {
+  openai: { provider: "openai", base: "https://api.openai.com/v1", model: "gpt-4o-mini" },
+  anthropic: { provider: "anthropic", base: "https://api.anthropic.com", model: "claude-sonnet-4-5" },
+  openrouter: { provider: "openai", base: "https://openrouter.ai/api/v1", model: "openai/gpt-4o-mini" },
+  nara: { provider: "openai", base: "https://router.bynara.id/v1", model: "muse-ember-1.1-free" },
+  ollama: { provider: "openai", base: "http://localhost:11434/v1", model: "llama3.1" },
+  offline: { provider: "offline", base: "", model: "" },
+};
+
+document.querySelectorAll(".preset-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const p = BYOK_PRESETS[btn.dataset.preset];
+    if (!p) return;
+    $("byok-model-provider").value = p.provider;
+    $("byok-model-base").value = p.base;
+    $("byok-model-name").value = p.model;
+    if (p.provider === "offline") $("byok-model-key").value = "";
+  });
+});
+
+$("byok-test-btn").addEventListener("click", async () => {
+  saveByok(readByokDialog());
+  const btn = $("byok-test-btn");
+  const out = $("byok-check-result");
+  btn.disabled = true;
+  btn.textContent = "Testing…";
+  out.hidden = false;
+  out.textContent = "Checking your connection…";
+  try {
+    const res = await api("/api/byok/check", {});
+    const selVm = $("byok-vm-provider").value || res.vm_provider || "local";
+    const a = res.archil || {};
+    const d = res.docker || {};
+    const h = res.http_vm || {};
+    const m = res.model || {};
+
+    let vmLine = "Practice space: ready on this device (free).";
+    if (selVm === "archil" || (selVm === "local" && a.configured && !$("byok-vm-provider").value)) {
+      vmLine = !a.configured
+        ? "Hosted practice space: no access key set."
+        : a.ok
+          ? `Hosted practice space: connected (${a.sandboxes} space(s) active).`
+          : `Hosted practice space: couldn't connect (${a.error || "connection failed"})`;
+    } else if (selVm === "docker") {
+      vmLine = d.ok
+        ? `Your computer setup: ready (${d.containers} space(s) found).`
+        : `Your computer setup: not available (${d.error || "not reachable"})`;
+    } else if (selVm === "http") {
+      vmLine = !h.configured
+        ? "Your own connection: add a connection address above."
+        : h.ok
+          ? `Your own connection: connected.`
+          : `Your own connection: couldn't connect (${h.error || "connection failed"})`;
+    } else if (a.configured && !d.ok) {
+      vmLine = a.ok
+        ? `Hosted practice space: connected (${a.sandboxes} space(s) active).`
+        : `Hosted practice space: couldn't connect (${a.error || "connection failed"})`;
+    }
+
+    const mLine = !m.configured
+      ? "Feedback: practice mode (no AI key)."
+      : m.ok
+        ? `Feedback: personalized feedback is ready.`
+        : `Feedback: couldn't connect (${m.error || "connection failed"})`;
+    out.innerHTML = `<div>${esc(vmLine)}</div><div style="margin-top:4px">${esc(mLine)}</div>`;
+    if (res.status) paintStatus(res.status);
+  } catch (err) {
+    out.textContent = "Check failed: " + err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Test connection";
+  }
+});
+
+$("byok-clear-btn").addEventListener("click", async () => {
+  saveByok({});
+  populateByokDialog();
+  try {
+    const s = await api("/api/status");
+    paintStatus(s);
+  } catch (_) {}
+  toast("Cleared saved connection settings for this browser session.");
+});
+
+$("byok-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const next = readByokDialog();
+  saveByok(next);
+  const own = $("f-own-vm-url");
+  if (own && next.vm_url) own.value = next.vm_url;
+  closeByok();
+  try {
+    const s = await api("/api/status");
+    paintStatus(s);
+    toast("Connection settings applied for this browser session.");
+  } catch (err) {
+    toast(err.message, true);
+  }
+});
+
+/* ----------------------------------------------------------- boot */
+(async function boot() {
+  mountDealBuilder("deal-mount-home");
+  selectMode("pitch");
+  const initialRoute = window.location.pathname || "/";
+  try {
+    const status = await api("/api/status");
+    paintStatus(status);
+    if (status.started) {
+      try {
+        const roomData = await api("/api/room");
+        paintStatus(roomData.status);
+        if (roomData.room) {
+          renderRoom(roomData.room);
+        }
+      } catch (roomErr) {
+        const staleMsg = `Your saved session could not be loaded (${roomErr.message}). Click New session to start fresh.`;
+        $("resume-banner").hidden = false;
+        $("resume-text").textContent = staleMsg;
+        $("deal-resume-banner").hidden = false;
+        $("deal-resume-text").textContent = staleMsg;
+        toast("Saved session couldn't be loaded: " + roomErr.message + " — click New session to start fresh.", true);
+      }
+    }
+    navigate(initialRoute, { skipHistory: true, keepScroll: true, silent: true });
+  } catch (err) {
+    navigate(initialRoute, { skipHistory: true, keepScroll: true, silent: true });
+    toast("Could not reach the server: " + err.message, true);
+  }
+})();
+</script>
+</body>
+</html>

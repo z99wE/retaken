@@ -6,7 +6,7 @@ import re
 import time
 
 from . import config, personas
-from .box import ArchilBox, LocalBox
+from .box import ArchilBox, DockerBox, HttpVmBox, LocalBox, box_for
 
 DIM = "\033[2m"
 BOLD = "\033[1m"
@@ -25,7 +25,7 @@ def _dim(text):
     return "%s%s%s" % (DIM, text, OFF)
 
 
-def _slug(text, fallback="fourteenthtake"):
+def _slug(text, fallback="retaken"):
     """Archil sandbox names are lowercase [a-z0-9-], max 63 characters."""
     text = re.sub(r"[^a-z0-9-]+", "-", (text or "").lower()).strip("-")
     text = re.sub(r"-+", "-", text)
@@ -38,11 +38,13 @@ class Session:
 
     # ------------------------------------------------------------------ io
     @classmethod
-    def create(cls, offer_path, kind="local", name=None):
+    def create(cls, offer_path, kind="local", name=None, persona=None, docs=None, image=None):
         offer = json.loads(open(offer_path).read())
         stamp = time.strftime("%Y%m%d-%H%M%S")
-        session = _slug(name, "st-%s" % stamp) if name else "st-%s" % stamp
+        session = _slug(name, "rt-%s" % stamp) if name else "rt-%s" % stamp
         personas_list = personas.build(offer)
+        valid_slugs = {p["slug"] for p in personas_list}
+        initial_slug = persona if persona in valid_slugs else personas_list[0]["slug"]
         base_name = "%s-base" % session
         state = {
             "session": session,
@@ -54,19 +56,32 @@ class Session:
             "offer": offer_path,
         }
         session_obj = cls(state)
-        box = session_obj._new_box(base_name, parent=None, persona=personas_list[0]["slug"])
-        files = {
-            "offer.json": json.dumps(offer, indent=2),
-            "app/buyer.py": open(config.PROJECT / "fourteenthtake" / "app" / "buyer.py").read(),
-            "state/transcript.json": "[]",
-            "state/verdict.json": json.dumps(
-                {"bought": 15, "stance": "cold", "turns": 0}, indent=2),
-            "state/persona": personas_list[0]["slug"],
-        }
-        for persona in personas_list:
-            files["personas/%s.json" % persona["slug"]] = json.dumps(persona, indent=2)
-        box.put(files)
-        state["boxes"][base_name]["persona"] = personas_list[0]["slug"]
+        box = session_obj._new_box(base_name, parent=None, persona=initial_slug, image=image)
+        try:
+            files = {
+                "offer.json": json.dumps(offer, indent=2),
+                "app/buyer.py": open(config.PROJECT / "retaken" / "app" / "buyer.py").read(),
+                "app/prep.py": open(config.PROJECT / "retaken" / "app" / "prep.py").read(),
+                "state/transcript.json": "[]",
+                "state/memory.md": "",
+                "state/brief.json": "{}",
+                "state/verdict.json": json.dumps(
+                    {"bought": 15, "stance": "cold", "turns": 0}, indent=2),
+                "state/persona": initial_slug,
+            }
+            for rel, content in (docs or {}).items():
+                if content is not None and str(content).strip():
+                    files[rel] = str(content)
+            for p in personas_list:
+                files["personas/%s.json" % p["slug"]] = json.dumps(p, indent=2)
+            box.put(files)
+        except (Exception, SystemExit):
+            try:
+                box.delete()
+            except (Exception, SystemExit):
+                pass
+            raise
+        state["boxes"][base_name]["persona"] = initial_slug
         config.save_state(state)
         return session_obj
 
@@ -74,13 +89,13 @@ class Session:
     def load(cls):
         state = config.load_state()
         if not state.get("session"):
-            raise SystemExit("no session yet — run `fourteenthtake init --offer offer.json`")
+            raise SystemExit("no session yet — run `retaken init --offer offer.json`")
         return cls(state)
 
     def save(self):
         config.save_state(self.state)
 
-    def _new_box(self, name, parent=None, persona=None, checkpoint=None):
+    def _new_box(self, name, parent=None, persona=None, checkpoint=None, image=None):
         name = _slug(name)
         kind = self.state["kind"]
         if kind == "local":
@@ -88,20 +103,14 @@ class Session:
                 box = LocalBox(parent).fork(name, checkpoint)
             else:
                 box = LocalBox(name)
+        elif parent:
+            box = self.box(parent).fork(name, checkpoint=checkpoint)
+        elif kind == "docker":
+            box = DockerBox.create(name, image=image)
+        elif kind == "http":
+            box = HttpVmBox.create(name, image=image)
         else:
-            base = None
-            if parent:
-                base = self.box(parent)
-            payload = {"name": name, "base_image": config.DEFAULT_IMAGE}
-            data = (base or ArchilBox(None, name))._req(
-                "POST", "/api/sandboxes?wait=true" if base is None else
-                "/api/sandboxes/%s/fork?wait=true" % base.id,
-                payload if base is None else {"name": name, "checkpoint": checkpoint},
-                timeout=300)
-            box = ArchilBox(data.get("sandbox_id"), data.get("name", name),
-                            data.get("status", "pending"))
-            if box.status() != "running":
-                box._wait(("running",))
+            box = ArchilBox.create(name, image=image)
         self.state["boxes"][name] = {
             "id": box.id,
             "parent": parent,
@@ -113,18 +122,19 @@ class Session:
 
     def box(self, name=None):
         name = name or self.state["active"]
-        if self.state["kind"] == "local":
+        kind = self.state.get("kind") or "local"
+        if kind == "local":
             return LocalBox(name)
         info = self.state["boxes"][name]
-        return ArchilBox(info["id"], name)
+        return box_for(kind, info.get("id"), name)
 
     def _park(self, name):
-        """Pause a branch we are done with: paused time is free on Archil."""
-        if self.state["kind"] != "archil" or name not in self.state["boxes"]:
+        """Pause a branch we are done with so cloud/container compute halts."""
+        if self.state.get("kind") == "local" or name not in self.state["boxes"]:
             return
         try:
             self.box(name).pause()
-        except Exception:
+        except (Exception, SystemExit):
             pass  # a branch that will not pause must not break the turn
 
     @property
@@ -181,6 +191,30 @@ class Session:
             self._render(result)
         return result
 
+    def prepare(self):
+        """Run the prep brief analyzer inside the active micro-VM."""
+        box = self.box()
+        root = str(box.root) if isinstance(box, LocalBox) else config.BOX_ROOT
+        argv = ["python3", "%s/app/prep.py" % root, "--root", root]
+        result = box.run(argv, env=self._provider_env(), timeout=180)
+        if result["exit"] != 0:
+            raise SystemExit("prep failed inside the sandbox:\n%s\n%s"
+                             % (result["stdout"], result["stderr"]))
+        try:
+            return json.loads(result["stdout"].strip().splitlines()[-1])
+        except (ValueError, IndexError):
+            raise SystemExit("prep returned something that was not JSON:\n%s"
+                             % result["stdout"][:600])
+
+    def set_question(self, question, asked_by=""):
+        """Pin a predicted question onto the micro-VM disk for the next answer."""
+        self.box().put({
+            "state/pending_question.json": json.dumps({
+                "question": question,
+                "asked_by": asked_by,
+            })
+        })
+
     def intro(self, show=True):
         result = self._run_buyer(self.box(), intro=True)
         if show:
@@ -223,6 +257,9 @@ class Session:
         return name
 
     def switch(self, slug):
+        valid = {a["slug"] for a in personas.ARCHETYPES} | {"target"}
+        if slug not in valid:
+            raise ValueError("unknown buyer %r; expected one of %s" % (slug, ", ".join(sorted(valid))))
         marks = self.state["checkpoints"].get(self.active) or []
         checkpoint = marks[-1] if marks else None
         parent = self.active
@@ -238,14 +275,39 @@ class Session:
     # ----------------------------------------------------------- focus group
     def focus(self, answer, show=True):
         """Same answer, three buyers, each in its own branch of the same state."""
+        stale = [k for k in list(self.state["boxes"])
+                 if re.search(r"-f(target|number|skeptic|champion)$", k)]
+        for k in stale:
+            try:
+                self.box(k).delete()
+            except (Exception, SystemExit):
+                pass
+            self.state["boxes"].pop(k, None)
+            self.state["checkpoints"].pop(k, None)
+        if stale:
+            self.save()
+
         marks = self.state["checkpoints"].get(self.active) or []
         if marks:
             checkpoint = marks[-1]
         else:
             checkpoint = self.checkpoint()
         parent = self.active
+
+        # Keep focus group strictly at 3 parallel forks (fits Archil 5-sandbox cap)
+        try:
+            offer_raw = self.box(parent).get(["offer.json"]).get("offer.json", b"{}")
+            offer_doc = json.loads(offer_raw)
+        except Exception:
+            offer_doc = {}
+        available = personas.build(offer_doc)
+        if any(p["slug"] == "target" for p in available):
+            panel = [p for p in available if p["slug"] in ("target", "number", "skeptic")][:3]
+        else:
+            panel = [p for p in available if p["slug"] in ("number", "skeptic", "champion")][:3]
+
         results = []
-        for persona in personas.ARCHETYPES:
+        for persona in panel:
             name = "%s-f%s" % (self.state["session"], persona["slug"])
             box = self._new_box(name, parent=parent, persona=persona["slug"],
                                 checkpoint=checkpoint)
@@ -288,7 +350,7 @@ class Session:
         for name, info in self.state["boxes"].items():
             try:
                 files = self.box(name).get(["offer.json", "state", "personas"])
-            except Exception as exc:  # a deleted branch should not kill the report
+            except (Exception, SystemExit) as exc:  # a deleted branch should not kill the report
                 data["boxes"][name] = {"error": str(exc), "info": info}
                 continue
             entry = {"info": info, "state": {}, "personas": {}}

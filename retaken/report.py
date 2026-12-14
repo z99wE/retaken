@@ -11,6 +11,7 @@ import html
 import json
 import math
 import pathlib
+import re
 
 CSS = """
 :root {
@@ -20,14 +21,14 @@ CSS = """
   --ink:#000000; --ink-soft:#25201e; --ink-muted:#444639; --ink-weak:#8e8681;
   --canvas:#ffffff; --cream:#f4eeec; --hairline:#c4b9b3; --surface:#e2d8d5;
   --link:#00759c; --status-red:#e9190c;
-  --display:"Inter Display","ES Rebond Grotesque",Inter,sans-serif;
+  --display:"ES Rebond Grotesque","Space Grotesk","Inter Display",sans-serif;
   --body:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
 * { box-sizing:border-box; }
 html { -webkit-text-size-adjust:100%; }
 body { margin:0; background:var(--canvas); color:var(--ink);
   font:16px/1.5 var(--body); -webkit-font-smoothing:antialiased; font-optical-sizing:auto; }
-h1,h2,h3 { font-family:var(--display); font-weight:500; margin:0; letter-spacing:-0.02em;
+h1,h2,h3 { font-family:var(--display); font-weight:500; margin:0; letter-spacing:0;
   font-optical-sizing:auto; }
 p { margin:0; }
 a { color:var(--link); }
@@ -49,14 +50,12 @@ section { padding:40px 0; }
 .hero { position:relative; overflow:hidden; padding:64px 0 56px; }
 .hero h1 { font-size:48px; line-height:60px; max-width:780px; }
 .hero .lead { margin-top:16px; max-width:600px; font-size:16px; line-height:24px;
-  color:var(--ink-soft); }
-.pill { display:inline-flex; align-items:center; gap:8px; height:32px; padding:0 14px;
-  border:1px solid var(--hairline); border-radius:9999px; font:700 12px/1 var(--body);
-  color:var(--ink); background:var(--canvas); }
-.arc { position:absolute; top:-96px; right:-170px; width:620px; height:310px;
+  color:var(--ink); }
+.hero .kicker { font-size:14px; font-weight:700; color:var(--ink-muted); margin-bottom:12px; }
+.arc { position:absolute; top:-48px; right:-50px; width:620px; height:310px;
   pointer-events:none;
-  -webkit-mask-image:linear-gradient(to right,transparent 0,transparent 40%,#000 72%);
-  mask-image:linear-gradient(to right,transparent 0,transparent 40%,#000 72%); }
+  -webkit-mask-image:linear-gradient(to right,transparent 0,transparent 18%,#000 58%);
+  mask-image:linear-gradient(to right,transparent 0,transparent 18%,#000 58%); }
 
 /* stat strip */
 .stats { border-top:2px solid var(--ink); border-bottom:1px solid var(--hairline);
@@ -66,14 +65,13 @@ section { padding:40px 0; }
 .stat { padding-right:24px; }
 .stat + .stat { padding-left:24px; border-left:1px solid var(--hairline); }
 .stat .k { font-size:12px; font-weight:700; color:var(--ink-weak); }
-.stat .v { font:400 36px/54px var(--body); font-variant-numeric:tabular-nums;
-  letter-spacing:-0.01em; }
+.stat .v { font:400 36px/54px var(--body); letter-spacing:0; }
 .stat .n { font-size:12px; color:var(--ink-weak); }
 
 /* section heads */
 .head { margin-bottom:20px; }
 .head h2 { font-size:40px; line-height:50px; }
-.head .sub { margin-top:8px; font-size:16px; line-height:24px; color:var(--ink-muted);
+.head .sub { margin-top:8px; font-size:16px; line-height:24px; color:var(--ink);
   max-width:640px; }
 
 /* chips */
@@ -85,7 +83,7 @@ section { padding:40px 0; }
 .chip.grey { background:var(--surface); }
 
 /* the rewind band — the single eggplant emphasis surface on the page */
-.band { background:var(--purple); color:var(--cream); padding:64px 0; }
+.band { background:var(--purple); color:var(--cream); padding:40px 0; }
 .band h2 { font-size:40px; line-height:50px; color:var(--cream); }
 .band .sub { margin-top:8px; font-size:16px; line-height:24px;
   color:rgba(244,238,236,.72); max-width:640px; }
@@ -111,7 +109,8 @@ section { padding:40px 0; }
 .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(232px,1fr));
   gap:16px; }
 .cell { background:var(--cream); border:1px solid var(--hairline); border-radius:8px;
-  padding:20px 20px 16px; display:flex; flex-direction:column; gap:6px; }
+  padding:20px 20px 16px; display:flex; flex-direction:column; gap:6px;
+  box-shadow:0 8px 18px -6px rgba(68,70,57,0.12); }
 .cell .top { display:flex; align-items:flex-start; justify-content:space-between;
   gap:12px; }
 .cell h3 { font-size:20px; line-height:30px; }
@@ -220,14 +219,58 @@ def _branches(data):
     return out
 
 
+def _is_focus(name):
+    return bool(re.search(r"-f(target|number|skeptic|champion)$", name or ""))
+
+
+def _extract_brief(data):
+    for entry in (data.get("boxes") or {}).values():
+        brief = (entry.get("state") or {}).get("brief")
+        if isinstance(brief, dict) and (brief.get("questions") or brief.get("gaps")):
+            return brief
+    return None
+
+
+def _brief_section(brief):
+    if not brief:
+        return ""
+    gaps_html = []
+    for g in brief.get("gaps") or []:
+        gaps_html.append(
+            "<div class='cell'><h3>%s</h3>"
+            "<p class='obj'>%s</p>"
+            "<p class='obj' style='color:#000;margin-top:8px'><strong>Fix:</strong> %s</p></div>"
+            % (e(g.get("title")), e(g.get("evidence")), e(g.get("action"))))
+    qs_html = []
+    for q in brief.get("questions") or []:
+        qs_html.append(
+            "<div class='cell'><div class='top'><h3>%s</h3>"
+            "<span class='chip'>%s</span></div>"
+            "<p class='role'>Asked by %s</p>"
+            "<p class='obj'>%s</p>"
+            "<p class='obj' style='color:#000;margin-top:8px'><strong>Angle:</strong> %s</p></div>"
+            % (e(q.get("question")), e(q.get("priority", "high")),
+               e(q.get("asked_by", "")), e(q.get("why")), e(q.get("idea"))))
+    parts = ["<section><div class='wrap'><div class='head'><h2>Prep brief</h2>"
+             "<p class='sub'>%s</p></div>" % e(brief.get("summary", ""))]
+    if gaps_html:
+        parts.append("<h3 style='font-size:24px;line-height:34px;margin-bottom:12px'>Missing items needing attention</h3>"
+                     "<div class='grid' style='margin-bottom:28px'>%s</div>" % "".join(gaps_html))
+    if qs_html:
+        parts.append("<h3 style='font-size:24px;line-height:34px;margin-bottom:12px'>Questions predicted for this room</h3>"
+                     "<div class='grid' style='grid-template-columns:repeat(auto-fit,minmax(340px,1fr))'>%s</div>" % "".join(qs_html))
+    parts.append("</div></section>")
+    return "".join(parts)
+
+
 def _compare(branches):
-    """Two branches that forked from the same state: what changed, and did it work."""
+    """Two versions that split from the same saved moment: what changed, and did it work."""
     rows = []
     for branch in branches:
-        if not branch["parent"] or "-f" in branch["name"]:
+        if not branch["parent"] or _is_focus(branch["name"]):
             continue
         parent = next((b for b in branches if b["name"] == branch["parent"]), None)
-        if not parent:
+        if not parent or branch["persona"] != parent["persona"]:
             continue
         parent_turns = parent["transcript"]
         fork_turns = branch["transcript"]
@@ -292,7 +335,7 @@ def _band(compare):
     return (
         "<section class='band'><div class='inner'>"
         "<div class='head'><div><h2>What the rewind changed</h2>"
-        "<p class='sub'>Two branches, one checkpoint, the same buyer on both sides. "
+        "<p class='sub'>Two versions, one save point, the same evaluator on both sides. "
         "The only variable is the answer you replaced.</p></div>"
         "<span class='chip lime'>rewind gain %+d</span></div>"
         "%s</div></section>" % (gain, "".join(panels)))
@@ -314,7 +357,7 @@ def _focus(focus):
     return (
         "<section><div class='wrap'><div class='head'>"
         "<h2>One answer, three buyers</h2>"
-        "<p class='sub'>Each buyer forked from the same checkpoint and never saw the "
+        "<p class='sub'>Each evaluator started from the same save point and never saw the "
         "others. The spread is the useful part: it tells you which room your answer "
         "actually works in.</p></div>"
         "<div class='grid'>%s</div></div></section>" % "".join(cells))
@@ -364,10 +407,9 @@ def render(data, out_path):
     best = max(branches, key=lambda b: b["bought"], default=None)
     gains = [row["new_bought"] - row["old_bought"] for row in compare]
     recovery = max(gains) if gains else 0
-    focus = [b for b in branches if "-f" in b["name"]]
+    focus = [b for b in branches if _is_focus(b["name"])]
     product = offer.get("product") or "Pitch session"
-    title = ("%s — practice report" % product
-             if "14th take" in product.lower() else "%s — 14th Take" % product)
+    title = "%s — practice report" % product
 
     parts = ["<!doctype html><html lang='en'><head><meta charset='utf-8'>",
              "<meta name='viewport' content='width=device-width,initial-scale=1'>",
@@ -377,25 +419,26 @@ def render(data, out_path):
              "<link rel='preconnect' href='https://fonts.googleapis.com'>",
              "<link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>",
              "<link rel='stylesheet' href='https://fonts.googleapis.com/css2?"
-             "family=Inter:opsz,wght@14..32,400..700"
+             "family=Inter:opsz,wght@14..32,400..700&family=Space+Grotesk:wght@500;700"
              "&display=swap'>",
              "<style>%s</style></head><body>" % CSS]
 
     parts.append("<div class='nav'><div class='wrap'><span class='wordmark'>"
-                 "14th Take</span><span class='nav-meta'>practice report · "
+                 "Practice report</span><span class='nav-meta'>"
                  "<code>%s</code></span></div></div>" % e(data["session"]))
 
     parts.append("<div class='hero'>%s<div class='wrap'>" % _arc())
-    parts.append("<span class='pill'>pitch practice</span>")
-    parts.append("<h1 style='margin-top:16px'>%s</h1>" % e(product))
-    parts.append("<p class='lead'>Pitching to %s. Every retry below is a forked branch of "
-                 "the same sandbox, taken from the checkpoint the buyer existed in before "
-                 "you answered.</p>" % e(offer.get("buyer", "")))
+    parts.append("<p class='kicker'>Practice report · %s</p>" % e(data["session"]))
+    parts.append("<h1>%s</h1>" % e(product))
+    target_desc = offer.get("target_person") or offer.get("buyer", "")
+    verb = "Preparing for" if offer.get("mode") == "interview" else "Pitching to"
+    parts.append("<p class='lead'>%s %s. Every retry below is a separate version of the same practice session, restored to "
+                 "the moment before the answer you took back.</p>" % (verb, e(target_desc)))
     parts.append("</div></div>")
 
     parts.append("<div class='stats'><div class='wrap'>")
-    parts.append("<div class='stat'><div class='k'>branches</div>"
-                 "<div class='v'>%d</div><div class='n'>one sandbox each</div></div>"
+    parts.append("<div class='stat'><div class='k'>versions</div>"
+                 "<div class='v'>%d</div><div class='n'>one saved path each</div></div>"
                  % len(branches))
     parts.append("<div class='stat'><div class='k'>turns</div>"
                  "<div class='v'>%d</div><div class='n'>answers on record</div></div>"
@@ -412,23 +455,29 @@ def render(data, out_path):
 
     parts.append(_band(compare))
     parts.append(_focus(focus))
+    parts.append(_brief_section(_extract_brief(data)))
 
+    kind_label = {
+        "archil": "hosted practice space",
+        "docker": "local computer setup",
+        "http": "your own connection",
+        "local": "local snapshot branch",
+    }.get(data.get("kind"), "private practice space")
     parts.append("<section><div class='wrap'><div class='head'><h2>The lineage</h2>"
-                 "<p class='sub'>Live Archil sandboxes. Rewinding forks the checkpoint "
-                 "taken before the answer you took back; a focus group forks one "
-                 "checkpoint once per buyer.</p></div></div>%s</section>"
-                 % _lineage(branches))
+                 "<p class='sub'>Separate %s versions. Rewinding restores the save point "
+                 "from before the answer you took back; a focus group creates one version "
+                 "per evaluator from the same save point.</p></div></div>%s</section>"
+                 % (e(kind_label), _lineage(branches)))
 
     parts.append(_transcripts(branches))
 
     parts.append("<footer><div class='wrap'>"
-                 "<p>Every branch above is a forked Archil sandbox: the buyer's "
-                 "transcript, its private notes and the model call that produced each "
-                 "reply all live inside that branch. Nothing from an abandoned attempt "
+                 "<p>Every version above is a separate saved practice space (%s): the evaluator's "
+                 "transcript and private notes live with that version. Nothing from an abandoned attempt "
                  "crosses into the retry.</p>"
-                 "<p>Simulated buyers are practice partners, not market research. "
+                 "<p>Simulated evaluators are practice partners, not market research. "
                  "Session %s · generated %s</p></div></footer>"
-                 % (e(data["session"]), e(data.get("generated_at", ""))))
+                 % (e(kind_label), e(data["session"]), e(data.get("generated_at", ""))))
     parts.append("</body></html>")
 
     out = pathlib.Path(out_path)
@@ -442,6 +491,18 @@ def scorecard(data, out_path):
     offer = data.get("offer") or {}
     lines = ["# %s — practice scorecard" % (offer.get("product") or "Pitch session"), "",
              "Session `%s` · %d branches" % (data["session"], len(branches)), ""]
+    brief = _extract_brief(data)
+    if brief:
+        if brief.get("gaps"):
+            lines.append("## Missing items needing attention")
+            for g in brief["gaps"]:
+                lines.append("- **%s**: %s -> _Fix:_ %s" % (g.get("title", ""), g.get("evidence", ""), g.get("action", "")))
+            lines.append("")
+        if brief.get("questions"):
+            lines.append("## Predicted questions")
+            for q in brief["questions"]:
+                lines.append("- **%s** (%s) — %s" % (q.get("question", ""), q.get("asked_by", ""), q.get("idea", "")))
+            lines.append("")
     for branch in branches:
         persona = branch["personas"].get(branch["persona"], {})
         lines.append("## %s (%s)" % (persona.get("name", branch["persona"]),

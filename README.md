@@ -1,6 +1,6 @@
-# 14th Take
+# Retaken
 
-**Pitch practice where the buyer can be rewound.**
+**Pitch & interview rehearsal where the evaluator's memory can be rewound.**
 
 You pitch a simulated buyer. When an answer loses them, you rewind to the moment
 before you gave it and try again — and the buyer remembers *only* what it
@@ -33,7 +33,7 @@ it knows you flinched, it knows the objection it raised, and it grades the retry
 against what it just heard. The retry is contaminated, so you learn nothing about
 whether the better answer actually worked.
 
-14th Take makes the state explicit and forkable:
+Retaken makes the state explicit and forkable across interchangeable VM providers:
 
 | Thing | Where it lives |
 |---|---|
@@ -50,14 +50,30 @@ not prompt surgery — it is `fork`.
 
 ```
 you answer            →  sandbox pauses (checkpoint) → resumes → buyer replies → notes written to disk
-you lost the buyer    →  fourteenthtake rewind           → fork of that checkpoint
+you lost the buyer    →  retaken rewind                  → fork of that checkpoint
 you answer again      →  same buyer, memory ends before your bad answer
-you compare           →  fourteenthtake tree / export    → both branches side by side, with the delta
+you compare           →  retaken tree / export           → both branches side by side, with the delta
 ```
 
 **Focus group** is the same primitive pointed sideways: one answer, three forks,
 three buyers with different jobs, all branching from the same checkpoint, so no
 buyer can be influenced by another's reaction.
+
+## Standardized VM Providers (BYOK)
+
+Bring whichever isolated runtime fits your budget — every backend implements the same `Box` contract (`create`, `put`, `get`, `run`, `pause`, `resume`, `fork`, `stop`, `delete`, `status`):
+
+- **Archil cloud micro-VMs (`archil`)**: Free-tier or paid Archil API key (`pause` commits CoW snapshots; `fork` branches in sub-second copy-on-write).
+- **Docker containers (`docker`)**: Local Docker / OrbStack / Podman or remote `DOCKER_HOST` (`docker commit` + `docker pause` / `docker unpause` + isolated forked containers). Zero cloud VM spend.
+- **Standardized HTTP VM Adapter v1 (`http`)**: Point Retaken at any REST VM provider (`RETAKEN_VM_URL` + bearer token) implementing:
+  - `GET /v1/sandboxes`, `POST /v1/sandboxes`, `GET /v1/sandboxes/{id}`, `DELETE /v1/sandboxes/{id}`
+  - `POST /v1/sandboxes/{id}/exec`, `PUT /v1/sandboxes/{id}/files`, `POST /v1/sandboxes/{id}/files/read`
+  - `POST /v1/sandboxes/{id}/pause`, `POST /v1/sandboxes/{id}/resume`, `POST /v1/sandboxes/{id}/fork`, `POST /v1/sandboxes/{id}/stop`
+- **Local directory snapshots (`local`)**: Unlimited zero-cost directory snapshots and offline heuristic evaluation.
+
+### Room header Pause / Wake control
+
+From the room header in the UI, users see the live VM status (`Running`, `Paused`, `Stopped`, `Local`) and can click **Pause VM** / **Wake VM** at any time (`POST /api/sandbox/power`) to freeze compute when stepping away and resume later without losing branch state.
 
 ## How Archil is used
 
@@ -80,7 +96,7 @@ Archil is the product's state machine, not its hosting.
    no network configuration.
 5. **The model key never touches the disk.** It is passed per run
    (`archil sandbox run --env ST_PROVIDER_KEY=…`) and never written into the
-   sandbox, the transcript or `.fourteenthtake/`. Asserted by a test.
+   sandbox, the transcript or `.retaken/`. Asserted by a test.
 
 ```
         ┌──────── sandbox: st-…-base ────────┐
@@ -110,7 +126,7 @@ something that reads like a rewind. What you cannot get that way:
   offer, no replaying the transcript into a context window.
 - **A session that outlives your laptop.** Paused sandboxes bill nothing; the whole
   room is still there tomorrow, on any machine, from the branch tree in
-  `.fourteenthtake/state.json`.
+  `.retaken/state.json`.
 - **Three independent buyers from one moment.** Focus-group branches cannot leak
   into one another because their filesystems are separate.
 
@@ -119,45 +135,59 @@ something that reads like a rewind. What you cannot get that way:
 ```bash
 git clone <this repo> && cd archil-agent
 cp .env.example .env          # ARCHIL_API_KEY + ARCHIL_REGION + OPENAI_API_KEY/BASE_URL/ST_MODEL
-python3 -m fourteenthtake.cli doctor
-python3 -m fourteenthtake.cli web
+python3 -m retaken.cli doctor
+python3 -m retaken.cli web
 ```
 
 `web` opens the app at `http://127.0.0.1:8765`.
 
 ### The user journey
 
-1. **Drop a deck** (PDF, PPTX, DOCX, TXT, MD). 14th Take reads it locally, extracts the text, and drafts the deal — product, one-line pitch, price, buyer, proof points. Edit anything.
+1. **Drop a deck or paste a company + CV** (PDF, PPTX, DOCX, TXT, MD). Retaken prepares a brief inside the VM — predicted questions, missing items, and gaps. Edit anything.
 2. **Enter the room.** A simulated buyer built from the deal opens with the objection they actually care about. You answer the way you would in the real meeting.
 3. **Take it back.** When an answer lands badly, hit **Rewind my last answer**. The app checkpoints the sandbox before every answer and forks from that checkpoint — the buyer's transcript, notes and verdict are restored. Same buyer, no memory of the answer you took back.
 4. **Pressure-test it.** Run one answer past three buyers (finance, burned skeptic, internal champion). Each is a separate fork from the same checkpoint; they never see each other.
 5. **Keep the report.** Export writes `runs/<session>/report.html` and `scorecard.md` — both sides of the rewind, the delta, the focus-group spread, and every transcript.
 
-No Archil account yet? `python3 -m fourteenthtake.cli web --local` runs the same checkpoint/fork flow against local directories.
+No Archil account yet? `python3 -m retaken.cli web --local` runs the same checkpoint/fork flow against local directories.
 
 ### CLI (same engine)
 
 | command | what it does |
 |---|---|
-| `fourteenthtake web` | the app (upload → room → rewind → focus group → report) |
-| `fourteenthtake practice --offer examples/offer.json` | interactive terminal session |
-| `fourteenthtake say "…"` | one turn, scriptable |
-| `fourteenthtake rewind [n]` | fork the checkpoint from `n` answers ago |
-| `fourteenthtake focus "…"` | same answer, three buyers, three branches |
-| `fourteenthtake switch skeptic` | put a different buyer in the room (forks the state) |
-| `fourteenthtake tree` | the branch tree with each buyer's likelihood |
-| `fourteenthtake export` | `runs/<session>/report.html` + `scorecard.md` |
-| `fourteenthtake destroy` | delete every sandbox in the session |
+| `retaken web` | the app (upload → room → rewind → focus group → report) |
+| `retaken practice --offer examples/offer.json` | interactive terminal session |
+| `retaken say "…"` | one turn, scriptable |
+| `retaken rewind [n]` | fork the checkpoint from `n` answers ago |
+| `retaken focus "…"` | same answer, three buyers, three branches |
+| `retaken switch skeptic` | put a different buyer in the room (forks the state) |
+| `retaken tree` | the branch tree with each buyer's likelihood |
+| `retaken export` | `runs/<session>/report.html` + `scorecard.md` |
+| `retaken destroy` | delete every sandbox in the session |
 
 `--local` exists so the pipeline can be developed and tested with no account and
 no network: `LocalBox` implements `pause` as "copy the tree" and `fork` as "copy
 the snapshot", which is the same semantics with none of the guarantees.
 
+## Cloudflare Workers deployment
+
+The `cloudflare/` package runs Retaken on the **Cloudflare Workers Free plan** using SQLite-backed Durable Objects (`RetakenSessionDO`) for per-visitor isolated sessions — zero Containers plan or paid tiers required.
+
+```bash
+cd cloudflare
+npm install
+npm run dev      # local Worker testing via wrangler dev
+npm run deploy   # deploys to *.workers.dev and syncs retaken/ui + retaken/app
+```
+
+- **Supported at the edge:** `Archil` cloud micro-VMs (via the official `disk` SDK's Workers WebSocket transport + REST fork/pause), `HTTP VM Adapter v1`, and `Local` Durable Object SQLite snapshot trees, plus per-session **Keys (BYOK)** stored only in browser `sessionStorage`.
+- **Docker mode:** Requires a local Docker CLI/daemon (`python3 -m retaken.cli web`), so on Cloudflare Workers use Archil, HTTP VM Adapter v1, or Local mode.
+
 ## The offer file
 
 ```json
 {
-  "product": "14th Take",
+  "product": "Retaken",
   "what": "one paragraph on what it does",
   "price": "what it costs, in the buyer's units",
   "buyer": "who you are pitching",
@@ -174,7 +204,7 @@ plumbing honest.
 
 ## What you get out
 
-`fourteenthtake export` writes:
+`retaken export` writes:
 
 - **`report.html`** — the page a coach opens: the branch lineage as live sandboxes,
   a single eggplant band carrying the rewind (the answer that lost the buyer next to
@@ -222,7 +252,7 @@ model key never reaches disk.
 The buyer is the person already paid to prepare other people for a room:
 
 - **Pitch coaches and accelerator leads.** $150–350 an hour, and they cannot be in
-  the room while the founder practises alone. 14th Take hands them a scorecard
+  the room while the founder practises alone. Retaken hands them a scorecard
   *before* the paid hour: which objection killed the founder, what they said, what
   the retry changed. $49/month per coach.
 - **Individuals prepping for a specific room** (demo day, board meeting, interview).

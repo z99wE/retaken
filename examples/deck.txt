@@ -1,4 +1,4 @@
-14th Take — pitch practice with a rewindable buyer
+Retaken — pitch & interview practice with a rewindable evaluator
 
 The problem: every founder practises against an AI that remembers their worst
 answer. The retry is contaminated — the bot already knows you flinched.
