@@ -11,6 +11,10 @@ Retaken is an AI practice room for interviews, pitches, and high-stakes conversa
 
 ![Retaken swarm preview](docs/swarm.gif)
 
+- **Report preview:**
+
+![Retaken report preview](docs/report-scroll.gif)
+
 ## Why this feels different
 
 Most practice tools remember your bad answer. That means every retry is judged by a conversation that already went wrong.
