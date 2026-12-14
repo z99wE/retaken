@@ -151,6 +151,22 @@ This project runs on **Archil**.
 - **Archil checkpoints/forks:** before every answer Retaken creates a checkpoint, and a retake uses an Archil fork from that checkpoint so the evaluator returns to the exact earlier state.
 - **Runs inside the sandbox:** evaluator logic runs inside the Archil sandbox, so the memory and execution move together when the sandbox is forked.
 
+## Archil flow (separate)
+
+```mermaid
+flowchart TD
+    A[User starts practice] --> B[Archil sandbox created]
+    B --> C[CV, notes, transcript, memory on sandbox disk]
+    C --> D[Checkpoint before answer]
+    D --> E[Evaluator runs inside sandbox]
+    E --> F{Retake?}
+    F -- No --> G[Continue / export report]
+    F -- Yes --> H[Fork from Archil checkpoint]
+    H --> I[Fresh evaluator computer<br/>same earlier state]
+    I --> J[User gives new answer]
+    J --> D
+```
+
 ## Notes
 
 - The live app is built for quick practice and demos.
