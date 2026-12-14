@@ -126,7 +126,21 @@ button{cursor:pointer}
 .sec-head .sub{margin-top:10px;font-size:16px;line-height:24px;color:var(--ink);max-width:680px}
 
 /* hero */
-.hero{position:relative;overflow:hidden;padding:72px 0 64px;background:var(--canvas)}
+.hero{position:relative;overflow:hidden;padding:44px 0 28px;background:#f8f5f4;border-bottom:1px solid var(--hairline)}
+.hero .arc{display:none}
+.hero-grainient{opacity:.45}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.78fr);gap:28px;align-items:end;position:relative;z-index:2}
+.hero-copy{min-width:0;padding:8px 0 24px;max-width:640px}
+.hero-eyebrow{color:#c81626 !important}
+.hero-accent{color:#e01a2b}
+.hero-proof{display:flex;align-items:center;gap:14px;margin-top:22px;font-size:13px;line-height:18px;color:var(--ink-muted);flex-wrap:wrap}
+.hero-proof-item strong{color:var(--ink);font-size:18px;font-weight:700;margin-right:4px}
+.hero-proof-sep{width:1px;height:16px;background:#d6d6d6;display:inline-block}
+.hero-media{margin:0;position:relative;min-width:0}
+.hero-photo{display:block;width:100%;height:560px;object-fit:cover;object-position:center 24%;border-radius:4px;border:1px solid #d6d6d6;background:#e8e1de;filter:saturate(.68) contrast(1.02) brightness(.98)}
+.hero-media-note{position:absolute;left:18px;bottom:18px;background:rgba(255,255,255,.95);border:1px solid #d6d6d6;padding:12px 14px;max-width:260px;border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+.hero-media-tag{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#e01a2b;margin-bottom:4px}
+.hero-media-note p{margin:0;font-size:13px;line-height:19px;color:var(--ink)}
 .hero-grainient{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.82}
 .hero-grainient::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg, rgba(247,242,239,.88) 0%, rgba(247,242,239,.62) 42%, rgba(247,242,239,.25) 100%)}
 .hero-grainient canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
@@ -683,7 +697,8 @@ button{cursor:pointer}
 
 @media (max-width:860px){
   .arc{display:none}
-  .hero h1,.sec-head h2,.eggplant-band h2{font-size:36px;line-height:44px}
+  .hero h1,.sec-head h2,.eggplant-band h2{font-size:36px;line-height:42px}
+  .hero-photo{height:360px}
   .cols,.grid2,.grid2-even,.seg,.mode-tabs{grid-template-columns:1fr}
   .vs-table,.vs-table thead,.vs-table tbody,.vs-table th,.vs-table td,.vs-table tr{display:block;width:100%}
   .vs-table thead{display:none}
@@ -700,6 +715,9 @@ button{cursor:pointer}
 }
 
 @media (max-width:720px){
+  .hero-grid{grid-template-columns:1fr;gap:16px}
+  .hero-photo{height:360px}
+  .hero-proof-sep{display:none}
   .nav-toggle{display:inline-flex}
   .nav-links{
     display:none;width:100%;flex-direction:column;align-items:flex-start;
@@ -726,34 +744,13 @@ button{cursor:pointer}
     <strong id="busy-title">Working…</strong>
     <span id="busy-sub">Please wait.</span>
     <div class="busy-progress"><i id="busy-progress-fill"></i></div>
-    <span id="busy-marketing" style="display:block;font-size:11px;color:var(--ink-muted);margin-top:6px">Preparing your practice room…</span>
-  </div>
-</div>
-
-<div class="boot" id="boot-screen">
-  <div class="boot-inner">
-    <div>
-      <div class="boot-mark">Retaken</div>
-      <h1>Loading your practice room.</h1>
-      <p>Setting up your space, evaluators, and simulation tools so you can rehearse, rewind, and see what lands.</p>
-      <div class="boot-bar"><i></i></div>
-      <div class="boot-status" id="boot-status">Warming up evaluators…</div>
-      <div class="boot-legend">
-        <span class="boot-pill on" id="boot-pill-1">Real answers</span>
-        <span class="boot-pill" id="boot-pill-2">Clean rewinds</span>
-        <span class="boot-pill" id="boot-pill-3">Live simulation</span>
-      </div>
-    </div>
-    <div class="boot-cube-wrap">
-      <canvas class="boot-cube" id="boot-cube" width="900" height="640"></canvas>
-      <div class="sim-meta" style="color:var(--ink-muted);margin-top:10px">Simulation preview: agents exploring your scenario from different angles.</div>
-    </div>
+    <span id="busy-marketing" style="display:block;font-size:11px;color:var(--ink-muted);margin-top:6px">Setting up your next retake…</span>
   </div>
 </div>
 
 <div class="promo-strip" id="promo-strip">
   <div class="inner promo-strip-inner">
-    <span><strong>Practice before it counts.</strong> Build your brief, test your answer, rewind the bad take.</span>
+    <span><strong>Practice before it counts.</strong> Build your brief, test your answer, retake the bad one.</span>
     <a href="/deal" data-route="/deal" class="promo-strip-link">Start a practice →</a>
   </div>
 </div>
@@ -782,11 +779,11 @@ button{cursor:pointer}
     <div class="rail-steps">
       <button class="step" data-step="deal" type="button">1 · Setup</button>
       <button class="step" data-step="brief" type="button" disabled>2 · Prep brief</button>
-      <button class="step" data-step="room" type="button" disabled>3 · The room</button>
-      <button class="step" data-step="focus" type="button" disabled>4 · Focus group</button>
+      <button class="step" data-step="room" type="button" disabled>3 · Retake room</button>
+      <button class="step" data-step="focus" type="button" disabled>4 · Retake swarm</button>
       <button class="step" data-step="report" type="button" disabled>5 · Report</button>
     </div>
-    <div class="rail-meta" id="rail-meta">Local directory mode</div>
+    <div class="rail-meta" id="rail-meta">Local directory mode · <span id="retake-count-inline">0</span> retakes on this device</div>
   </div>
 </nav>
 
@@ -826,14 +823,14 @@ button{cursor:pointer}
           <line x1='550.0' y1='290.0' x2='522.0' y2='290.0'/>
         </g>
       </svg>
-      <div class="wrap">
-        <div class="hero-inner">
-          <h1>Practice the hard conversation. Take back the answer that lost them.</h1>
-          <p class="lead">Paste your CV or pitch notes, get the tough questions before the real meeting, and practice with a realistic evaluator. When an answer lands badly, rewind and try again — the evaluator truly forgets the answer you took back.</p>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow hero-eyebrow">Practice · Rewind · Retake</p>
+          <h1>Take the bad answer back. <span class="hero-accent">Retake it.</span></h1>
+          <p class="lead">Practice the hard conversation before it counts. Get the tough questions, give your answer, then retake the moment that went wrong — the evaluator forgets the answer you took back.</p>
           <div class="cta-row">
             <button class="btn primary" id="hero-cta" type="button">Prepare my brief</button>
-            <button class="btn" id="hero-example-cta" type="button">Try a sample pitch</button>
-            <a class="inline-link" href="/how-it-works" data-route="/how-it-works">See how it works →</a>
+            <button class="btn secondary" id="hero-example-cta" type="button">Try a sample retake</button>
           </div>
           <div class="resume-note" id="resume-banner" hidden>
             <span id="resume-text">Active room ready.</span>
@@ -841,7 +838,21 @@ button{cursor:pointer}
             <a class="btn sm" href="/room" data-route="/room">Resume room</a>
             <button class="btn ghost sm" id="resume-reset-btn" data-reset-session type="button">New session</button>
           </div>
+          <div class="hero-proof">
+            <span class="hero-proof-item"><strong id="retake-count">0</strong> retakes on this device</span>
+            <span class="hero-proof-sep" aria-hidden="true"></span>
+            <span class="hero-proof-item">Every retake gets a clean slate</span>
+          </div>
         </div>
+        <figure class="hero-media">
+          <img class="hero-photo" loading="eager" fetchpriority="high" decoding="async"
+            src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=960&h=1200&q=72&crop=entropy&cs=tinysrgb"
+            alt="Woman practicing her voice at a microphone" width="960" height="1200">
+          <figcaption class="hero-media-note">
+            <span class="hero-media-tag">A retake, not a redo</span>
+            <p>Missed it? Take it back and say it better.</p>
+          </figcaption>
+        </figure>
       </div>
     </div>
 
@@ -979,9 +990,9 @@ button{cursor:pointer}
             <div class="stat-n">3 evaluators, 1 answer</div>
           </div>
           <div class="stat-item">
-            <div class="stat-k">Rewind window</div>
-            <div class="stat-v">2 turns</div>
-            <div class="stat-n">Take back your last 2 answers</div>
+            <div class="stat-k">Retake window</div>
+            <div class="stat-v">2 retakes</div>
+            <div class="stat-n">Take back and retake your last 2 answers</div>
           </div>
           <div class="stat-item">
             <div class="stat-k">Clean retry</div>
@@ -1319,11 +1330,11 @@ button{cursor:pointer}
 
       <div class="banner" id="rewind-banner" hidden>
         <div class="row">
-          <span class="lime-block">rewound</span>
+          <span class="lime-block">retake ready</span>
           <span class="fine" style="color:var(--ink-soft)">
-            new version · transcript &amp; private notes restored to that moment</span>
+            clean save point restored · the evaluator forgot that take</span>
         </div>
-        <p id="rewind-line">The evaluator has no memory of the answer you took back:</p>
+        <p id="rewind-line">The evaluator has no memory of the answer you took back. Retake it:</p>
         <p class="struck" id="rewind-text"></p>
       </div>
 
@@ -1333,13 +1344,13 @@ button{cursor:pointer}
 
           <form class="composer" id="say-form">
             <div class="composer-col">
-              <textarea id="say-input" placeholder="Answer the way you would in the real meeting… (Cmd/Ctrl + Enter to send)"></textarea>
+              <textarea id="say-input" placeholder="Type your answer… or your retake. Be concrete. (Cmd/Ctrl + Enter to send)"></textarea>
             </div>
             <button class="btn primary" id="say-btn" type="submit">Send</button>
           </form>
 
           <div class="tools">
-            <button class="btn" id="rewind-btn" type="button" disabled>Rewind my last answer</button>
+            <button class="btn" id="rewind-btn" type="button" disabled>Retake my last answer</button>
             <button class="btn ghost" id="focus-btn" type="button">Run in focus group</button>
             <button class="btn ghost" id="room-brief-btn" type="button">Prep brief</button>
             <button class="btn ghost" id="export-btn" type="button">Export report</button>
@@ -1444,13 +1455,13 @@ button{cursor:pointer}
       </div>
       <div class="stats-row" id="report-stats"></div>
       <div class="tools" style="margin:0 0 20px">
-        <a class="btn primary" href="/report" target="_blank" rel="noopener">Open in a new tab</a>
-        <a class="btn ghost" href="/scorecard" target="_blank" rel="noopener">Scorecard (Markdown)</a>
-        <a class="btn ghost" href="/session.json" target="_blank" rel="noopener">Raw session (JSON)</a>
-        <button class="btn ghost" id="refresh-report-btn" type="button">Refresh export</button>
+        <button class="btn primary" id="open-report-btn" type="button">Open report</button>
+        <button class="btn" id="download-report-btn" type="button">Download report</button>
+        <button class="btn ghost" id="refresh-report-btn" type="button">Refresh report</button>
         <button class="btn ghost" id="room-again" type="button">Back to the room</button>
         <button class="btn ghost" id="report-reset-btn" data-reset-session type="button">New session</button>
       </div>
+      <p class="fine" id="report-note" style="margin-top:-6px;margin-bottom:14px">Tip: click <strong>Refresh report</strong> to generate the latest report, then Open/Download.</p>
       <iframe id="report-frame" title="Practice report"></iframe>
     </div>
   </section>
@@ -1896,15 +1907,19 @@ function toast(message, bad) {
 }
 
 const BUSY_LINES = [
-  "Agents debating your answer…",
-  "Forking a clean practice machine…",
-  "Saving a rewind point…",
-  "Pressure-testing your story…",
-  "Checking proof, numbers, and clarity…",
-  "Simulating the real room…",
+  "Agents are running retakes on your answer…",
+  "Forking a clean save point for a fresh retake…",
+  "One evaluator is challenging the weak claim…",
+  "Another is checking proof, numbers, and clarity…",
+  "Scoring this retake against the real bar…",
+  "Simulating the room so your next retake lands…",
 ];
 let _busyTimer = null;
 let _busyProgress = 8;
+function getRetakeCount(){ try { return Math.max(0, parseInt(localStorage.getItem('retaken_retakes')||'0',10)||0); } catch { return 0; } }
+function bumpRetakeCount(n=1){ try { const v=getRetakeCount()+n; localStorage.setItem('retaken_retakes', String(v)); paintRetakeCount(); return v; } catch { return getRetakeCount(); } }
+function paintRetakeCount(){ const el=document.getElementById('retake-count'); if(el) el.textContent=String(getRetakeCount()); const el2=document.getElementById('retake-count-inline'); if(el2) el2.textContent=String(getRetakeCount()); }
+
 function showBusy(title, sub) {
   const b = $("busy-bar"), o = $("busy-overlay");
   if (b) b.hidden = false;
@@ -1914,13 +1929,15 @@ function showBusy(title, sub) {
   const m = $("busy-marketing");
   if (fill) fill.style.width = _busyProgress + "%";
   let i = 0;
-  if (m) m.textContent = BUSY_LINES[i % BUSY_LINES.length];
+  const count = getRetakeCount();
+  const lines = [count > 0 ? `Retake #${count+1} loading — making this one count.` : "Setting up your next retake…", ...BUSY_LINES];
+  if (m) m.textContent = lines[i % lines.length];
   clearInterval(_busyTimer);
   _busyTimer = setInterval(() => {
     i++;
     _busyProgress = Math.min(92, _busyProgress + (Math.random()*10 + 4));
     if (fill) fill.style.width = _busyProgress + "%";
-    if (m) m.textContent = BUSY_LINES[i % BUSY_LINES.length];
+    if (m) m.textContent = lines[i % lines.length];
   }, 1200);
 }
 function hideBusy() {
@@ -2035,6 +2052,8 @@ function navigate(target, options = {}) {
   const promo = document.getElementById('promo-strip');
   if (promo) promo.hidden = isWorkspace;
   document.body.classList.toggle('workspace-mode', isWorkspace);
+  const footer = document.querySelector('.site-footer');
+  if (footer) footer.hidden = isWorkspace;
 
   document.querySelectorAll(".step").forEach((btn) => {
     btn.setAttribute("aria-current", btn.dataset.step === page ? "step" : "false");
@@ -2824,7 +2843,7 @@ $("rewind-btn").addEventListener("click", async () => {
   btn.disabled = true;
   btn.textContent = "Rewinding…";
   runSimPulse("Rewinding memory… restoring a clean save point.");
-  showBusy("Rewinding…", "Restoring the clean save point before that answer.");
+  showBusy("Rewinding…", "Restoring a clean save point so you can retake it.");
   try {
     const data = await api("/api/rewind", {});
     state.reportDirty = true;
@@ -2836,9 +2855,10 @@ $("rewind-btn").addEventListener("click", async () => {
     $("rewind-line").textContent = `${buyerName} is back to the moment before this answer and has no memory of it:`;
     $("rewind-banner").hidden = false;
     state.lastAnswer = "";
-    finishSimPulse("Rewind complete. The evaluator forgot that answer.");
+    bumpRetakeCount(1);
+    finishSimPulse("Retake ready. The evaluator forgot that answer.");
     updateSimRadarFromRoom(state.room);
-    toast("Rewound. Same evaluator, clean memory. Try the stronger answer.");
+    toast("Retake ready. Same evaluator, clean memory — give the stronger answer.");
     const inp = $("say-input");
     if (inp) { inp.scrollIntoView({block:"center", behavior:"smooth"}); setTimeout(()=>{ inp.focus(); }, 350); }
   } catch (err) {
@@ -3009,10 +3029,10 @@ $("focus-form").addEventListener("submit", async (e) => {
   if (!text) { toast("Enter an answer to test across the evaluator swarm.", true); return; }
   const btn = $("focus-run-btn");
   btn.disabled = true;
-  btn.textContent = "Running evaluator swarm…";
+  btn.textContent = "Running retake swarm…";
   ensureSwarmBallpit();
   runSimPulse("Swarm running: investor, skeptic, finance, champion, operator, coach…");
-  showBusy("Running evaluator swarm…", "Multiple evaluators are testing your answer.");
+  showBusy("Running a retake swarm…", "Multiple evaluators are testing your retake right now.");
   const cards = $("focus-cards");
   const swarmNames = ['Investor','Skeptic','Finance','Champion','Operator','Coach','Customer','Risk'];
   const active = ['Investor','Skeptic','Finance','Champion','Operator','Coach'];
@@ -3066,11 +3086,15 @@ async function runExport(openView) {
   const btn = $("export-btn");
   const briefExport = $("brief-export-btn");
   const refreshBtn = $("refresh-report-btn");
-  btn.disabled = true;
-  briefExport.disabled = true;
-  refreshBtn.disabled = true;
-  const orig = btn.textContent;
-  btn.textContent = "Building report…";
+  const openBtn = $("open-report-btn");
+  const dlBtn = $("download-report-btn");
+  if (btn) btn.disabled = true;
+  if (briefExport) briefExport.disabled = true;
+  if (refreshBtn) refreshBtn.disabled = true;
+  if (openBtn) openBtn.disabled = true;
+  if (dlBtn) dlBtn.disabled = true;
+  const orig = btn ? btn.textContent : "Export report";
+  if (btn) btn.textContent = "Building report…";
   showBusy("Building report…", "Collecting the room, branches, and scorecard.");
   try {
     const data = await api("/api/export", {});
@@ -3079,14 +3103,17 @@ async function runExport(openView) {
     if (data.status) paintStatus(data.status);
     renderReport(data);
     if (openView) navigate("report");
+    return true;
   } catch (err) {
-    toast(err.message, true);
+    toast(err.message || "Could not export report.", true);
+    return false;
   } finally {
     hideBusy();
-    btn.disabled = false;
-    briefExport.disabled = false;
-    refreshBtn.disabled = false;
-    btn.textContent = orig;
+    if (btn) { btn.disabled = false; btn.textContent = orig; }
+    if (briefExport) briefExport.disabled = false;
+    if (refreshBtn) refreshBtn.disabled = false;
+    if (openBtn) openBtn.disabled = false;
+    if (dlBtn) dlBtn.disabled = false;
   }
 }
 
@@ -3112,6 +3139,32 @@ $("export-btn").addEventListener("click", () => runExport(true));
 $("brief-export-btn").addEventListener("click", () => runExport(true));
 $("focus-export-btn").addEventListener("click", () => runExport(true));
 $("refresh-report-btn").addEventListener("click", () => runExport(false));
+$("open-report-btn").addEventListener("click", async () => {
+  const ok = await runExport(false);
+  if (!ok) return;
+  window.open("/report?t=" + Date.now(), "_blank", "noopener");
+});
+$("download-report-btn").addEventListener("click", async () => {
+  const ok = await runExport(false);
+  if (!ok) return;
+  try {
+    const res = await fetch("/report?t=" + Date.now(), { credentials: "same-origin" });
+    if (!res.ok) throw new Error("Report not ready yet.");
+    const html = await res.text();
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "retaken-report.html";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    toast("Report downloaded.");
+  } catch (err) {
+    toast(err.message || "Could not download report.", true);
+  }
+});
 
 /* ----------------------------------------------------------- navigation & misc */
 document.addEventListener("click", (e) => {
@@ -3757,6 +3810,7 @@ function pickBootColor(){
   return c;
 }
 const _bootColor = pickBootColor();
+  paintRetakeCount();
 
 function drawCube(canvas, opts={}){
   if(!canvas) return;
@@ -3967,7 +4021,6 @@ try {
     interactive: true
   });
 } catch (_) {}
-const _bootCubeAnim = drawCube(document.getElementById('boot-cube'), {label:'Agents warming up', agents:['Investor','Skeptic','Finance','Champion','Hiring Mgr','Coach','Peer','Recruiter']});
 (function bootStatus(){
   const msgs = ['Warming up evaluators…','Loading simulation space…','Preparing rewind points…','Ready.'];
   let i=0; const el=document.getElementById('boot-status');
@@ -3981,7 +4034,6 @@ const _bootCubeAnim = drawCube(document.getElementById('boot-cube'), {label:'Age
 })();
 
 (async function boot() {
-  const minDelay = new Promise(r=>setTimeout(r, 1600));
   const initialRoute = window.location.pathname || "/";
   try { mountDealBuilder("deal-mount-home"); } catch (_) {}
   selectMode("pitch");
@@ -4009,15 +4061,10 @@ const _bootCubeAnim = drawCube(document.getElementById('boot-cube'), {label:'Age
       }
       navigate(initialRoute, { skipHistory: true, keepScroll: true, silent: true });
     })();
-    await Promise.all([statusPromise, minDelay]);
+    await statusPromise;
   } catch (err) {
     try { navigate(initialRoute, { skipHistory: true, keepScroll: true, silent: true }); } catch (_) {}
     toast("Could not reach the server: " + err.message, true);
-    try { await minDelay; } catch (_) {}
-  } finally {
-    const bs = document.getElementById('boot-screen');
-    if (bs) bs.classList.add('hidden');
-    setTimeout(()=>{ try{ _bootCubeAnim && _bootCubeAnim.stop && _bootCubeAnim.stop(); }catch(_){} }, 700);
   }
 })();
 </script>
