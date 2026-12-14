@@ -5,7 +5,7 @@ import json
 import re
 import time
 
-from . import config, personas
+from . import config, personas, llm
 from .box import ArchilBox, DockerBox, HttpVmBox, LocalBox, box_for
 
 DIM = "\033[2m"
@@ -272,6 +272,96 @@ class Session:
         self._park(parent)
         return name
 
+    def _synthesize_focus(self, answer, results):
+        """Turn raw evaluator reactions into a useful action plan + rewritten answer."""
+        objections = []
+        buys = []
+        notes = []
+        for r in results:
+            if not isinstance(r, dict):
+                continue
+            name = r.get("buyer_name") or r.get("persona") or "Evaluator"
+            obj = str(r.get("objection") or "").strip()
+            if obj and obj.lower() not in ("none", "n/a"):
+                objections.append(f"{name}: {obj}")
+            try:
+                buys.append(int(r.get("bought") or 0))
+            except Exception:
+                pass
+            note = str(r.get("note") or "").strip()
+            if note:
+                notes.append(f"{name}: {note}")
+        avg = int(round(sum(buys) / len(buys))) if buys else 0
+        top_objections = objections[:4]
+        actions = []
+        low = (answer or "").lower()
+        if not re.search(r"\d", low):
+            actions.append("Add one concrete number (cost, time saved, revenue, users, or timeline).")
+        if not re.search(r"\b(example|for example|when|at|led|built|shipped|saved|cut|grew|measured)\b", low):
+            actions.append("Add one real proof point or example from your experience.")
+        if not re.search(r"\b(next|ask|schedule|pilot|trial|call|meet|step)\b", low):
+            actions.append("End with a clear next step / ask.")
+        if not re.search(r"\b(risk|tradeoff|downside|if|but)\b", low):
+            actions.append("Name the main risk and how you handle it.")
+        for o in top_objections[:2]:
+            actions.append(f"Address: {o}")
+        # de-dup
+        seen=set(); dedup=[]
+        for a in actions:
+            k=a.lower()
+            if k in seen: continue
+            seen.add(k); dedup.append(a)
+        actions = dedup[:5]
+
+        # Try LLM rewrite when configured
+        rewrite = ""
+        try:
+            provider = config.resolve_model_provider(self.state)
+        except Exception:
+            provider = None
+        if provider and provider.get("key"):
+            prompt = (
+                "Rewrite this answer for a high-stakes meeting. Keep it truthful to the candidate's claims; do not invent facts or numbers. "
+                "Make it tight, specific, and convincing. Address the objections. Return JSON with keys "
+                "rewrite (string), why_it_works (array of short strings), next_line (string).\n\n"
+                f"Original answer:\n{answer}\n\n"
+                f"Evaluator objections:\n- " + "\n- ".join(top_objections[:5]) + "\n\n"
+                f"Evaluator notes:\n- " + "\n- ".join(notes[:5])
+            )
+            try:
+                raw = llm.complete(
+                    [{"role":"system","content":"You are a sharp interview/pitch coach. Output JSON only."},
+                     {"role":"user","content":prompt}],
+                    provider, timeout=90, json_mode=True, temperature=0.3,
+                )
+                doc = llm.parse_json(raw, {}) or {}
+                rewrite = str(doc.get("rewrite") or "").strip()
+                why = doc.get("why_it_works") or []
+                if isinstance(why, list):
+                    for w in why[:3]:
+                        w=str(w).strip()
+                        if w: actions.append(w)
+                next_line = str(doc.get("next_line") or "").strip()
+            except Exception:
+                rewrite = ""
+        if not rewrite:
+            # heuristic rewrite scaffold
+            parts = [answer.strip()]
+            if not re.search(r"\d", low):
+                parts.append("[Add a concrete number: e.g. saved X hours / $Y / Z users / N weeks.]")
+            if not re.search(r"\b(example|for example)\b", low):
+                parts.append("For example: [one specific proof point from your work].")
+            if not re.search(r"\b(next|ask|schedule|pilot|trial|call|meet|step)\b", low):
+                parts.append("Next step: [clear ask — schedule a 20-minute follow-up / pilot / decision].")
+            rewrite = " ".join(p for p in parts if p)
+
+        return {
+            "avg_buy_in": avg,
+            "top_objections": top_objections,
+            "actions": actions[:6],
+            "rewrite": rewrite,
+        }
+
     # ----------------------------------------------------------- focus group
     def focus(self, answer, show=True):
         """Same answer, three buyers, each in its own branch of the same state."""
@@ -342,10 +432,11 @@ class Session:
                 except Exception:
                     pass
         self._park(parent)
+        synthesis = self._synthesize_focus(answer, results)
         if show:
             for result in results:
                 self._render(result)
-        return results
+        return {"results": results, "synthesis": synthesis}
 
     # ---------------------------------------------------------------- report
     def tree(self):

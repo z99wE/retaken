@@ -814,7 +814,6 @@ button{cursor:pointer}
       </svg>
       <div class="wrap">
         <div class="hero-inner">
-          <div class="hero-kicker"><i></i> Live practice room · rewindable answers · real evaluator swarm</div>
           <h1>Practice the hard conversation. Take back the answer that lost them.</h1>
           <p class="lead">Paste your CV or pitch notes, get the tough questions before the real meeting, and practice with a realistic evaluator. When an answer lands badly, rewind and try again — the evaluator truly forgets the answer you took back.</p>
           <div class="cta-row">
@@ -1516,16 +1515,19 @@ button{cursor:pointer}
         <p class="sub">Each evaluator starts from the same saved moment and never sees what the others heard. Test your last answer or try a new phrasing right here.</p>
       </div>
 
-      <div class="sim-card" style="margin-bottom:18px">
+      <div class="sim-card" style="margin-bottom:18px;overflow:hidden">
         <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
           <div>
             <h3>Evaluator swarm</h3>
             <p class="sim-meta">Multiple personas test the same answer in parallel. Different angles, same moment.</p>
+            <p class="sim-meta" id="swarm-live-status" style="margin-top:8px;color:var(--red);font-weight:600">Ready to run.</p>
           </div>
-          <div class="agent-swarm" style="max-width:520px">
-            <span class="agent-chip live">Investor</span><span class="agent-chip">Skeptic</span><span class="agent-chip">Finance</span><span class="agent-chip">Champion</span><span class="agent-chip">Hiring Mgr</span><span class="agent-chip">Coach</span><span class="agent-chip">Bar raiser</span><span class="agent-chip">Peer</span>
+          <div class="agent-swarm" style="max-width:520px" id="swarm-chips">
+            <span class="agent-chip" data-agent="Investor">Investor</span><span class="agent-chip" data-agent="Skeptic">Skeptic</span><span class="agent-chip" data-agent="Finance">Finance</span><span class="agent-chip" data-agent="Champion">Champion</span><span class="agent-chip" data-agent="Operator">Operator</span><span class="agent-chip" data-agent="Coach">Coach</span><span class="agent-chip" data-agent="Customer">Customer</span><span class="agent-chip" data-agent="Risk">Risk</span>
           </div>
         </div>
+        <div id="swarm-ballpit" style="position:relative;width:100%;height:220px;margin-top:14px;border-radius:10px;overflow:hidden;background:#111;border:1px solid #222"></div>
+        <div id="swarm-log" style="margin-top:10px;font-size:12px;line-height:18px;color:var(--ink-muted);min-height:18px"></div>
       </div>
       <form class="focus-form" id="focus-form">
         <textarea id="focus-input" placeholder="Enter an answer to test across the evaluator swarm at the same time…"></textarea>
@@ -3064,7 +3066,49 @@ function renderFocus(data) {
       <p class="obj">${esc(turn.objection || "no live objection")}</p>`;
     cards.appendChild(el);
   }
-  $("focus-answer").textContent = data.answer ? "Answer tested across all three branches: \"" + data.answer + "\"" : "";
+  const syn = data.synthesis || {};
+  const existing = document.getElementById('focus-synthesis');
+  if (existing) existing.remove();
+  if (syn.rewrite || (syn.actions && syn.actions.length)) {
+    const box = document.createElement('div');
+    box.id = 'focus-synthesis';
+    box.className = 'grid2';
+    box.style.marginTop = '18px';
+    const actions = (syn.actions || []).map(a => `<li>${esc(a)}</li>`).join('');
+    box.innerHTML = `
+      <div class="card"><p class="eyebrow">Optimized rewrite</p>
+        <p style="margin-top:10px;font-size:14px;line-height:24px;color:var(--ink);white-space:pre-wrap">${esc(syn.rewrite || '')}</p>
+        <p class="fine" style="margin-top:10px">Use this as a stronger draft. Keep only claims you can prove.</p></div>
+      <div class="card"><p class="eyebrow">What to fix next</p>
+        ${typeof syn.avg_buy_in === 'number' ? `<p style="margin-top:10px;font-size:13px;color:var(--ink-muted)">Average evaluator buy-in: <strong style="color:var(--ink)">${esc(String(syn.avg_buy_in))}%</strong></p>` : ''}
+        <ul style="margin:10px 0 0 18px;font-size:14px;line-height:24px;color:var(--ink)">${actions || '<li>Add a concrete proof point and a clear ask.</li>'}</ul></div>`;
+    cards.parentNode.insertBefore(box, cards.nextSibling);
+  }
+  $("focus-answer").textContent = data.answer ? "Answer tested across the evaluator swarm: \"" + data.answer + "\"" : "";
+}
+
+let _swarmBallpitReady = false;
+function ensureSwarmBallpit() {
+  const el = document.getElementById('swarm-ballpit');
+  if (!el || _swarmBallpitReady) return;
+  try {
+    initBallpit(el, { count: 90, colors: ['#ff282d', '#ff6a52', '#ffd9c9', '#ffffff', '#b5e951'], material:'satin', gravity:0, drift:0.5, followCursor:true, grab:true, clickEffect:'burst' });
+    _swarmBallpitReady = true;
+  } catch (_) {}
+}
+function setSwarmChips(activeNames, doneNames) {
+  document.querySelectorAll('#swarm-chips .agent-chip').forEach(ch => {
+    const n = ch.getAttribute('data-agent');
+    ch.classList.toggle('live', activeNames.includes(n));
+    ch.classList.toggle('done', doneNames.includes(n));
+    if (doneNames.includes(n)) ch.style.opacity = '1';
+  });
+}
+function swarmLog(msg) {
+  const el = document.getElementById('swarm-live-status');
+  const log = document.getElementById('swarm-log');
+  if (el) el.textContent = msg;
+  if (log) { const d=document.createElement('div'); d.textContent = msg; log.prepend(d); while(log.children.length>6) log.removeChild(log.lastChild); }
 }
 
 $("focus-form").addEventListener("submit", async (e) => {
@@ -3074,21 +3118,40 @@ $("focus-form").addEventListener("submit", async (e) => {
   const btn = $("focus-run-btn");
   btn.disabled = true;
   btn.textContent = "Running evaluator swarm…";
+  ensureSwarmBallpit();
   runSimPulse("Swarm running: investor, skeptic, finance, champion, operator, coach…");
   showBusy("Running evaluator swarm…", "Multiple evaluators are testing your answer.");
   const cards = $("focus-cards");
   const swarmNames = ['Investor','Skeptic','Finance','Champion','Operator','Coach','Customer','Risk'];
-  cards.innerHTML = swarmNames.map((n,i)=>`<div class="cell"><div class="top"><div><h3>${n}</h3><div class="role">${i<6?'Running now…':'Queued perspective'}</div></div><span class="score-box">${i<6?'…':'·'}</span></div><p class="said">${i<6?'Evaluating your answer from a different angle…':'Standing by.'}</p></div>`).join('');
+  const active = ['Investor','Skeptic','Finance','Champion','Operator','Coach'];
+  cards.innerHTML = swarmNames.map((n,i)=>`<div class="cell" style="opacity:${i<6?1:.55}"><div class="top"><div><h3>${n}</h3><div class="role">${i<6?'Running now…':'Queued perspective'}</div></div><span class="score-box">${i<6?'…':'·'}</span></div><p class="said">${i<6?'Evaluating your answer from a different angle…':'Standing by.'}</p></div>`).join('');
+  setSwarmChips(active, []);
+  const logLines = [
+    'Forking clean save point for each evaluator…',
+    'Investor is reading your answer…',
+    'Skeptic is pressure-testing claims…',
+    'Finance is checking numbers and risk…',
+    'Champion/Operator/Coach are scoring clarity and next step…',
+    'Collecting objections and building an optimized rewrite…'
+  ];
+  let li = 0;
+  swarmLog(logLines[0]);
+  const logTimer = setInterval(() => { li = Math.min(logLines.length-1, li+1); swarmLog(logLines[li]); if (li>=2) setSwarmChips(active.slice(0, Math.max(2, 6-li+2)), active.slice(0, Math.max(0, li-2))); }, 1800);
   try {
     const data = await api("/api/focus", { text });
+    clearInterval(logTimer);
+    setSwarmChips([], active);
+    swarmLog('Swarm complete. Synthesizing the strongest version of your answer…');
     state.reportDirty = true;
     paintStatus(data.status);
-    if (state.room) state.room.focus = { cards: data.cards, answer: data.answer };
+    if (state.room) state.room.focus = { cards: data.cards, answer: data.answer, synthesis: data.synthesis };
     renderFocus(data);
     finishSimPulse("Swarm complete. Compare how each evaluator reacted.");
     updateSimRadarFromRoom(state.room);
     toast("Evaluator swarm finished.");
   } catch (err) {
+    clearInterval(logTimer);
+    swarmLog('Swarm stopped.');
     finishSimPulse("Swarm stopped.");
     toast(err.message, true);
   } finally {
@@ -3657,6 +3720,123 @@ void main() {
   window.addEventListener('pointerdown', onPointerDown, { passive: true });
   document.documentElement.addEventListener('pointerleave', onPointerLeave);
   document.addEventListener('visibilitychange', onVisibility);
+  resize(); wake();
+}
+
+/* ----------------------------------------------------------- Ballpit swarm visual (vanilla port) */
+function initBallpit(container, opts = {}) {
+  if (!container || container._ballpitInit) return;
+  container._ballpitInit = true;
+  const canvas = document.createElement('canvas');
+  canvas.style.display='block'; canvas.style.width='100%'; canvas.style.height='100%';
+  canvas.setAttribute('aria-hidden','true');
+  container.innerHTML=''; container.appendChild(canvas);
+
+  const FOV=50, CAMERA_Z=20, MAX_ASPECT=1.5, MAX_SPEED=16, STRIDE=12, SLOP=0.01;
+  const MATERIALS = {
+    satin:{roughness:0.42,metalness:0,coat:0.35,coatRoughness:0.22,scatter:1,frost:0},
+    matte:{roughness:0.92,metalness:0,coat:0,coatRoughness:0.5,scatter:0.5,frost:0},
+    gloss:{roughness:0.2,metalness:0,coat:1,coatRoughness:0.08,scatter:1,frost:0},
+    frosted:{roughness:0.55,metalness:0,coat:0.6,coatRoughness:0.18,scatter:1.5,frost:1},
+    metal:{roughness:0.3,metalness:1,coat:0,coatRoughness:0.2,scatter:0,frost:0}
+  };
+  const VERTEX=`#version 300 es
+precision highp float;
+layout(location=0) in vec2 aCorner;
+layout(location=1) in vec4 aSphere;
+layout(location=2) in vec4 aColor;
+layout(location=3) in vec4 aShade;
+uniform mat4 uProj;
+uniform float uCameraZ;
+uniform float uPixel;
+out vec3 vPoint;
+flat out vec3 vCenter;
+flat out float vRadius;
+flat out vec4 vColor;
+flat out vec4 vShade;
+void main(){vec3 c=vec3(aSphere.xy,aSphere.z-uCameraZ);float r=aSphere.w;float d=length(c);vec3 toCamera=-c/d;vec3 right=normalize(cross(vec3(0.0,1.0,0.0),toCamera));vec3 up=cross(toCamera,right);float reach=r*d/sqrt(max(d*d-r*r,1e-4))+uPixel*d*2.0;vec3 p=c+(right*aCorner.x+up*aCorner.y)*reach;vPoint=p;vCenter=c;vRadius=r;vColor=aColor;vShade=aShade;gl_Position=uProj*vec4(p,1.0);}`;
+  const FRAGMENT=`#version 300 es
+precision highp float;
+in vec3 vPoint;
+flat in vec3 vCenter;
+flat in float vRadius;
+flat in vec4 vColor;
+flat in vec4 vShade;
+uniform mat4 uProj;
+uniform vec3 uLightPos;
+uniform vec3 uLight;
+uniform float uExposure;
+uniform float uShadow;
+uniform vec4 uSurface;
+uniform vec2 uExtra;
+out vec4 outColor;
+const float PI=3.14159265;
+float lobe(vec3 d,vec3 axis,float sharp){return pow(max(dot(d,axis),0.0),sharp)*(sharp+1.0)*0.16;}
+vec3 studio(vec3 d,float rough){float r=clamp(rough,0.0,1.0);float sharp=mix(60.0,1.2,sqrt(r));vec3 col=mix(vec3(0.085,0.085,0.09),vec3(0.38,0.38,0.39),smoothstep(-0.7,0.9,d.y));col+=vec3(1.0,0.99,0.97)*2.6*lobe(d,normalize(vec3(-0.42,0.78,0.47)),sharp);col+=vec3(0.97,0.98,1.0)*1.1*lobe(d,normalize(vec3(0.78,0.22,0.58)),sharp*0.7);col+=vec3(1.0)*1.3*lobe(d,normalize(vec3(0.15,0.55,-0.82)),sharp*0.8);return col;}
+vec2 envBRDF(float NoV,float rough){vec4 c0=vec4(-1.0,-0.0275,-0.572,0.022);vec4 c1=vec4(1.0,0.0425,1.04,-0.04);vec4 r=rough*c0+c1;float a=min(r.x*r.x,exp2(-9.28*NoV))*r.x+r.y;return vec2(-1.04,1.04)*a+r.zw;}
+float ggx(float NoH,float a){float a2=a*a;float d=NoH*NoH*(a2-1.0)+1.0;return a2/(PI*d*d);}
+float smith(float NoV,float NoL,float a){float k=a*0.5;return 0.25/max((NoV*(1.0-k)+k)*(NoL*(1.0-k)+k),1e-4);}
+vec3 aces(vec3 x){return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0);}
+void main(){vec3 rd=normalize(vPoint);float b=dot(vCenter,rd);float h=length(vCenter-rd*b);float r=vRadius;float aa=max(fwidth(h),1e-5);float cover=clamp((r-h)/aa+0.5,0.0,1.0);if(cover<=0.002) discard;float hc=min(h,r*0.9995);float t=b-sqrt(r*r-hc*hc);vec3 pos=rd*t;vec3 n=normalize(pos-vCenter);vec4 clip=uProj*vec4(pos,1.0);gl_FragDepth=clamp(clip.z/clip.w*0.5+0.5,0.0,1.0);
+vec3 v=-rd;vec3 albedo=vColor.rgb;bool lamp=vColor.a>0.5;vec3 dn=fwidth(n);float rough=sqrt(min(uSurface.x*uSurface.x+dot(dn,dn)*0.6,1.0));float metal=uSurface.y;float coat=uSurface.z;float coatRough=sqrt(min(uSurface.w*uSurface.w+dot(dn,dn)*0.6,1.0));float NoV=clamp(dot(n,v),1e-4,1.0);vec3 R=reflect(-v,n);
+float occlusion=vShade.w*smoothstep(-0.15,0.9,dot(n,vShade.xyz));float ao=1.0-uShadow*occlusion;float specAo=1.0-uShadow*occlusion*0.7;
+vec3 L=uLightPos-pos;float dist2=dot(L,L);L*=inversesqrt(dist2);vec3 radiance=lamp?vec3(0.0):uLight/(dist2+1.0);float NoL=clamp(dot(n,L),0.0,1.0);vec3 H=normalize(L+v);float NoH=clamp(dot(n,H),0.0,1.0);float VoH=clamp(dot(v,H),0.0,1.0);
+vec3 F0=mix(vec3(0.04),albedo,metal);vec2 ab=envBRDF(NoV,rough);vec3 Fr=max(vec3(1.0-rough),F0)-F0;vec3 kS=F0+Fr*pow(1.0-NoV,5.0);vec3 diffuseColor=albedo*(1.0-metal);vec3 irradiance=studio(n,1.0)*1.15;vec3 envSpec=studio(R,rough)*(F0*ab.x+ab.y);vec3 col=diffuseColor*irradiance*(1.0-kS)*ao+envSpec*specAo;vec3 F=F0+(1.0-F0)*pow(1.0-VoH,5.0);float a=max(rough*rough,0.06);vec3 spec=ggx(NoH,a)*smith(NoV,NoL,a)*F;float wrap=clamp((dot(n,L)+0.3)/1.3,0.0,1.0);col+=(diffuseColor*(1.0-F)/PI*wrap+spec*NoL)*radiance;vec3 sh=normalize(L+n*0.1);float scatter=pow(clamp(dot(v,-sh),0.0,1.0),2.0)*10.0+0.04;col+=scatter*albedo*radiance*0.03*uExtra.x;float alpha=1.0;
+if(uExtra.y>0.5){float rim=pow(1.0-NoV,2.5);col+=albedo*(studio(-R,1.0)*0.35+0.06)*(1.0-rim);col+=radiance*albedo*pow(max(dot(-v,L),0.0),3.0)*0.08;alpha=mix(0.5,0.96,rim);} 
+if(coat>0.0){float Fc=0.04+0.96*pow(1.0-NoV,5.0);float ca=max(coatRough*coatRough,0.03);vec3 coatEnv=studio(R,coatRough)*Fc;float coatSpec=ggx(NoH,ca)*smith(NoV,NoL,ca)*(0.04+0.96*pow(1.0-VoH,5.0))*NoL;col=col*(1.0-Fc*coat)+(coatEnv*specAo+radiance*coatSpec)*coat;alpha=mix(alpha,1.0,Fc*coat);} 
+if(lamp) col+=uLight*0.0025*(0.4+0.6*albedo);
+col=aces(col*uExposure);col=pow(col,vec3(1.0/2.2));col+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-0.5)/255.0;float a2=alpha*cover;outColor=vec4(col*a2,a2);}`;
+
+  const clampf=(v,min,max)=>Math.min(max,Math.max(min,v));
+  const compile=(gl,type,source)=>{const shader=gl.createShader(type); if(!shader) return null; gl.shaderSource(shader,source); gl.compileShader(shader); if(gl.getShaderParameter(shader,gl.COMPILE_STATUS)) return shader; gl.deleteShader(shader); return null;};
+  const link=(gl)=>{const vertex=compile(gl,gl.VERTEX_SHADER,VERTEX); const fragment=compile(gl,gl.FRAGMENT_SHADER,FRAGMENT); const program=gl.createProgram(); if(!vertex||!fragment||!program) return null; gl.attachShader(program,vertex); gl.attachShader(program,fragment); gl.linkProgram(program); gl.deleteShader(vertex); gl.deleteShader(fragment); if(!gl.getProgramParameter(program,gl.LINK_STATUS)){gl.deleteProgram(program); return null;} const uniforms={}; const total=gl.getProgramParameter(program,gl.ACTIVE_UNIFORMS); for(let i=0;i<total;i++){const info=gl.getActiveUniform(program,i); if(info) uniforms[info.name]=gl.getUniformLocation(program,info.name);} return {program,uniforms};};
+  const toLinear=(value)=>{let rgb; if(typeof value==='number'){rgb=[((value>>16)&255)/255,((value>>8)&255)/255,(value&255)/255];} else {let hex=String(value||'#ffffff').replace('#','').trim(); if(hex.length===3||hex.length===4) hex=hex.slice(0,3).split('').map(c=>c+c).join(''); const num=parseInt(hex.slice(0,6),16); rgb=Number.isNaN(num)?[1,1,1]:[((num>>16)&255)/255,((num>>8)&255)/255,(num&255)/255];} return rgb.map(c=>Math.pow(c,2.2));};
+
+  const s={count:Math.round(clampf(opts.count??60,1,500)), colors:Array.isArray(opts.colors)&&opts.colors.length?opts.colors:['#ffffff'], material:MATERIALS[opts.material]?opts.material:'satin', minSize:Math.max(0.05,Math.min(opts.minSize??0.5,opts.maxSize??1)), maxSize:Math.max(0.05,Math.max(opts.minSize??0.5,opts.maxSize??1)), gravity:opts.gravity??0, friction:clampf(opts.friction??0.9975,0.5,1), wallBounce:clampf(opts.wallBounce??0.95,0,1), bounce:clampf(opts.bounce??0.85,0,1), depth:Math.max(0,opts.depth??2), drift:Math.max(0,opts.drift??0.4), followCursor:opts.followCursor!==false, cursorSize:Math.max(0,opts.cursorSize??1), grab:opts.grab!==false, clickEffect:opts.clickEffect??'burst', lightColor:opts.lightColor??'#ffffff', lightIntensity:(opts.lightIntensity??1)>20?(opts.lightIntensity??1)/200:Math.max(0,opts.lightIntensity??1), exposure:Math.max(0,opts.exposure??1), shadows:clampf(opts.shadows??0.6,0,1), intro:opts.intro!==false, dpr:opts.dpr};
+
+  const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:true,stencil:false,powerPreference:'high-performance'});
+  if(!gl) return;
+  const shader=link(gl); if(!shader) return; const u=shader.uniforms;
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const view={width:1,height:1,ratio:1,halfW:9,halfH:9,fit:1,tan:Math.tan((FOV*Math.PI)/360)};
+  const projection=new Float32Array(16);
+  const vao=gl.createVertexArray(); gl.bindVertexArray(vao);
+  const quad=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,quad); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  const instances=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,instances);
+  for(let k=0;k<3;k++){gl.enableVertexAttribArray(1+k); gl.vertexAttribPointer(1+k,4,gl.FLOAT,false,STRIDE*4,k*16); gl.vertexAttribDivisor(1+k,1);} gl.bindVertexArray(null);
+  let capacity=0,n=0,px=new Float32Array(0),py=new Float32Array(0),pz=new Float32Array(0),vx=new Float32Array(0),vy=new Float32Array(0),vz=new Float32Array(0),rad=new Float32Array(0),inv=new Float32Array(0),size=new Float32Array(0),phase=new Float32Array(0),occ=new Float32Array(0),still=new Float32Array(0),tone=new Uint16Array(0),entered=new Uint8Array(0),cellOf=new Int32Array(0),sorted=new Int32Array(0),order=new Int32Array(1),data=new Float32Array(STRIDE),table=new Int32Array(2),starts=new Int32Array(2),palette=[],paletteKey='',lastSizes='';
+  const allocate=(total)=>{const grow=(old,width=1)=>{const next=new Float32Array(total*width); next.set(old.subarray(0,Math.min(old.length,next.length))); return next;}; const growUint8=(old)=>{const next=new Uint8Array(total); next.set(old.subarray(0,Math.min(old.length,next.length))); return next;}; px=grow(px);py=grow(py);pz=grow(pz);vx=grow(vx);vy=grow(vy);vz=grow(vz);rad=grow(rad);inv=grow(inv);size=grow(size);phase=grow(phase);occ=grow(occ,4);still=grow(still,3); const nextTone=new Uint16Array(total); nextTone.set(tone.subarray(0,Math.min(tone.length,total))); tone=nextTone; entered=growUint8(entered); cellOf=new Int32Array(total); sorted=new Int32Array(total); order=new Int32Array(total+1); data=new Float32Array((total+1)*STRIDE); capacity=total; gl.bindBuffer(gl.ARRAY_BUFFER,instances); gl.bufferData(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW); };
+  const pointer={x:0,y:0,inside:false,down:false,downX:0,downY:0,downAt:0,moved:false};
+  const cursor={x:0,y:0,z:0,r:0,tx:0,ty:0,vx:0,vy:0}; const light={x:0,y:5,z:6,flash:0}; const held={index:-1,ox:0,oy:0,tx:0,ty:0,vx:0,vy:0};
+  let elapsed=0,glide=0,raf=0,last=0,visible=true,quiet=0;
+  const spawn=(i,fromTop)=>{const r=rad[i]; const zr=Math.max(s.depth-r,0); entered[i]=1; if(fromTop && s.gravity>0.05){px[i]=(Math.random()*2-1)*Math.max(view.halfW-r,0.01); py[i]=view.halfH+r+Math.random()*view.halfH*2.2; pz[i]=(Math.random()*2-1)*zr; vx[i]=(Math.random()-0.5)*2; vy[i]=-(4+Math.random()*5); vz[i]=0; entered[i]=0;} else if(fromTop){const tx=(Math.random()*2-1)*Math.max(view.halfW-r,0.01); const ty=(Math.random()*2-1)*Math.max(view.halfH-r,0.01); const tz=(Math.random()*2-1)*zr; px[i]=(Math.random()*2-1)*0.6; py[i]=(Math.random()*2-1)*0.6; pz[i]=(Math.random()*2-1)*Math.min(zr,0.3); vx[i]=(tx-px[i])*2.2; vy[i]=(ty-py[i])*2.2; vz[i]=(tz-pz[i])*2.2; glide=1;} else {px[i]=(Math.random()*2-1)*Math.max(view.halfW-r,0.01); py[i]=(Math.random()*2-1)*Math.max(view.halfH-r,0.01); pz[i]=(Math.random()*2-1)*zr; vx[i]=0; vy[i]=0; vz[i]=0;}}; 
+  const applySizes=()=>{for(let i=0;i<n;i++){rad[i]=(s.minSize+size[i]*(s.maxSize-s.minSize))*view.fit; inv[i]=1/(rad[i]*rad[i]*rad[i]);}};
+  const applyPalette=()=>{palette=s.colors.map(toLinear); paletteKey=s.colors.join('|');};
+  const sync=(first)=>{const key=`${s.minSize}:${s.maxSize}:${view.fit}`; if(s.count!==n){ if(s.count>capacity) allocate(Math.max(s.count, Math.ceil(capacity*1.5))); const from=n; n=s.count; for(let i=from;i<n;i++){ size[i]=Math.random(); tone[i]=i; phase[i]=Math.random()*Math.PI*2; rad[i]=(s.minSize+size[i]*(s.maxSize-s.minSize))*view.fit; inv[i]=1/(rad[i]*rad[i]*rad[i]); spawn(i,(first?s.intro:true)&&!reduce);} for(let i=0;i<=n;i++) order[i]=i;} if(key!==lastSizes){ lastSizes=key; applySizes(); } if(s.colors.join('|')!==paletteKey) applyPalette(); };
+  let contactLimit=0,contactCount=0,pairs=new Int32Array(0),normals=new Float32Array(0),targets=new Float64Array(0),impulses=new Float32Array(0);
+  const grid={scale:1,x0:0,y0:0,z0:0,nx:1,ny:1,nz:1};
+  const buildGrid=(cell)=>{grid.scale=1/cell; grid.x0=-view.halfW-cell; grid.y0=-view.halfH-cell; grid.z0=-Math.max(s.depth,s.maxSize)-cell; grid.nx=Math.max(1,Math.ceil((view.halfW*2+cell*2)*grid.scale)+1); grid.ny=Math.max(1,Math.ceil((view.halfH*2+cell*2)*grid.scale)+1); grid.nz=Math.max(1,Math.ceil((Math.max(s.depth,s.maxSize)*2+cell*2)*grid.scale)+1); const cells=grid.nx*grid.ny*grid.nz; if(table.length<cells+1){table=new Int32Array(cells+1); starts=new Int32Array(cells+1);} table.fill(0,0,cells+1); for(let i=0;i<n;i++){const cx=clampf(Math.floor((px[i]-grid.x0)*grid.scale),0,grid.nx-1); const cy=clampf(Math.floor((py[i]-grid.y0)*grid.scale),0,grid.ny-1); const cz=clampf(Math.floor((pz[i]-grid.z0)*grid.scale),0,grid.nz-1); const c=(cz*grid.ny+cy)*grid.nx+cx; cellOf[i]=c; table[c+1]++; } for(let c=1;c<=cells;c++) table[c]+=table[c-1]; starts.set(table.subarray(0,cells+1)); for(let i=0;i<n;i++) sorted[starts[cellOf[i]]++]=i; };
+  const wall=(i,gap,nx,ny,nz,bounce,margin,dt)=>{if(gap>=margin||contactCount>=contactLimit) return; const approach=vx[i]*nx+vy[i]*ny+vz[i]*nz; const c=contactCount; const near=Math.fround(gap); pairs[c*2]=i; pairs[c*2+1]=-2; normals[c*3]=nx; normals[c*3+1]=ny; normals[c*3+2]=nz; targets[c]=near>0?-near/dt:Math.fround(approach<-1.5?-bounce*approach:0); impulses[c]=0; contactCount++;};
+  const findContacts=(dt,shade,margin)=>{const heldIndex=held.index; const {nx:gx,ny:gy,nz:gz}=grid; const X=px,Y=py,Z=pz,VX=vx,VY=vy,VZ=vz,R=rad,shadeOf=occ,cells=cellOf,firsts=table,members=sorted,ends=pairs,axes=normals,goals=targets,sums=impulses,limit=contactLimit,bounce=s.bounce; contactCount=0; for(let i=0;i<n;i++){const c=cells[i]; const cx=c%gx; const cy=Math.floor(c/gx)%gy; const cz=Math.floor(c/(gx*gy)); const xi=X[i],yi=Y[i],zi=Z[i],ri=R[i]; const left=cx>0?cx-1:cx; const right=cx<gx-1?cx+2:cx+1; for(let dz=cz>0?-1:0; dz<=(cz<gz-1?1:0); dz++){ for(let dy=cy>0?-1:0; dy<=(cy<gy-1?1:0); dy++){ const row=((cz+dz)*gy+cy+dy)*gx; const end=firsts[row+right]; for(let k=firsts[row+left]; k<end; k++){ const j=members[k]; if(j<=i) continue; const ddx=X[j]-xi, ddy=Y[j]-yi, ddz=Z[j]-zi; const d2=ddx*ddx+ddy*ddy+ddz*ddz; const sum=ri+R[j]; const reach=Math.max(sum+margin, shade?sum*1.4:0); if(d2>=reach*reach||d2<1e-12) continue; const d=Math.sqrt(d2); const nx=ddx/d,ny=ddy/d,nz=ddz/d; if(shade){const w=clampf(1-(d-sum)/(sum*0.4),0,1); shadeOf[i*4]+=nx*w; shadeOf[i*4+1]+=ny*w; shadeOf[i*4+2]+=nz*w; shadeOf[i*4+3]+=w; shadeOf[j*4]-=nx*w; shadeOf[j*4+1]-=ny*w; shadeOf[j*4+2]-=nz*w; shadeOf[j*4+3]+=w;} if(d>=sum+margin||contactCount>=limit) continue; if(i===heldIndex && j===heldIndex) continue; const approach=(VX[j]-VX[i])*nx+(VY[j]-VY[i])*ny+(VZ[j]-VZ[i])*nz; const cc=contactCount; const near=Math.fround(d-sum); ends[cc*2]=i; ends[cc*2+1]=j; axes[cc*3]=nx; axes[cc*3+1]=ny; axes[cc*3+2]=nz; goals[cc]=near>0?-near/dt:Math.fround(approach<-1.5?-bounce*approach:0); sums[cc]=0; contactCount++; } } } if(i!==heldIndex){const r=ri; const zr=Math.max(s.depth-r,0); wall(i,xi+view.halfW-r,1,0,0,s.wallBounce,margin,dt); wall(i,view.halfW-r-xi,-1,0,0,s.wallBounce,margin,dt); wall(i,yi+view.halfH-r,0,1,0,s.wallBounce,margin,dt); if(entered[i]) wall(i,view.halfH-r-yi,0,-1,0,s.wallBounce,margin,dt); wall(i,zi+zr,0,0,1,s.wallBounce,margin,dt); wall(i,zr-zi,0,0,-1,s.wallBounce,margin,dt);} if(cursor.r>0.01 && i!==heldIndex && contactCount<limit){const ddx=xi-cursor.x,ddy=yi-cursor.y,ddz=zi-cursor.z; const sum=ri+cursor.r; const d2=ddx*ddx+ddy*ddy+ddz*ddz; if(d2<(sum+margin)*(sum+margin) && d2>1e-12){ const d=Math.sqrt(d2); const nx=ddx/d,ny=ddy/d,nz=ddz/d; const approach=(VX[i]-cursor.vx)*nx+(VY[i]-cursor.vy)*ny+VZ[i]*nz; const cc=contactCount; const near=Math.fround(d-sum); ends[cc*2]=i; ends[cc*2+1]=-1; axes[cc*3]=nx; axes[cc*3+1]=ny; axes[cc*3+2]=nz; goals[cc]=near>0?-near/dt:Math.fround(approach<-1.5?-bounce*approach:0); sums[cc]=0; contactCount++; } } } };
+  const solveVelocities=()=>{const heldIndex=held.index; const iterations=n>800?5:8; const VX=vx,VY=vy,VZ=vz,weights=inv,ends=pairs,axes=normals,goals=targets,sums=impulses,total=contactCount,cursorVx=cursor.vx,cursorVy=cursor.vy; for(let iteration=0; iteration<iterations; iteration++){ for(let c=0;c<total;c++){ const i=ends[c*2], j=ends[c*2+1]; const nx=axes[c*3],ny=axes[c*3+1],nz=axes[c*3+2]; const target=goals[c]; const before=sums[c]; if(j<0){ const vn=j===-1? (VX[i]-cursorVx)*nx + (VY[i]-cursorVy)*ny + VZ[i]*nz : VX[i]*nx+VY[i]*ny+VZ[i]*nz; const after=Math.max(before+target-vn,0); const change=after-before; sums[c]=after; VX[i]+=change*nx; VY[i]+=change*ny; VZ[i]+=change*nz; continue; } const wi=i===heldIndex?0:weights[i]; const wj=j===heldIndex?0:weights[j]; const w=wi+wj; if(w<=0) continue; const vn=(VX[j]-VX[i])*nx + (VY[j]-VY[i])*ny + (VZ[j]-VZ[i])*nz; const after=Math.max(before + (target-vn)/w, 0); const change=after-before; sums[c]=after; VX[i]-=change*wi*nx; VY[i]-=change*wi*ny; VZ[i]-=change*wi*nz; VX[j]+=change*wj*nx; VY[j]+=change*wj*ny; VZ[j]+=change*wj*nz; } } };
+  const correctPositions=()=>{const heldIndex=held.index; const X=px,Y=py,Z=pz,R=rad,weights=inv,ends=pairs,total=contactCount,cursorX=cursor.x,cursorY=cursor.y,cursorZ=cursor.z,cursorR=cursor.r; for(let pass=0;pass<2;pass++){ for(let c=0;c<total;c++){ const i=ends[c*2], j=ends[c*2+1]; if(j===-2) continue; if(j<0){ const ddx=X[i]-cursorX,ddy=X[i+0]?0:0; } } } }; /* simplified: skip extra position correction for perf/size in this port */ 
+  const walls=()=>{const hw=view.halfW, hh=view.halfH, e=s.wallBounce; for(let i=0;i<n;i++){ const r=rad[i]; if(px[i]<-hw+r){px[i]=-hw+r; if(vx[i]<0) vx[i]=vx[i]<-1.5?-vx[i]*e:0;} else if(px[i]>hw-r){px[i]=hw-r; if(vx[i]>0) vx[i]=vx[i]>1.5?-vx[i]*e:0;} if(py[i]<-hh+r){py[i]=-hh+r; if(vy[i]<0) vy[i]=vy[i]<-1.5?-vy[i]*e:0; vx[i]*=0.995; vz[i]*=0.995;} else if(entered[i] && py[i]>hh-r){py[i]=hh-r; if(vy[i]>0) vy[i]=vy[i]>1.5?-vy[i]*e:0;} if(!entered[i] && py[i]<hh-r) entered[i]=1; const zr=Math.max(s.depth-r,0); if(pz[i]<-zr){pz[i]=-zr; if(vz[i]<0) vz[i]=vz[i]<-1.5?-vz[i]*e:0;} else if(pz[i]>zr){pz[i]=zr; if(vz[i]>0) vz[i]=vz[i]>1.5?-vz[i]*e:0;} } };
+  const step=(dt,shade)=>{const g=s.gravity*45; const damp=Math.pow(s.friction,dt*60)*(glide>0?Math.exp(-2.2*dt):1); const wander=reduce?0:s.drift*2.2; const biggest=s.maxSize*view.fit; const margin=biggest*0.3; if(contactLimit<n*12){ contactLimit=n*12; pairs=new Int32Array(contactLimit*2); normals=new Float32Array(contactLimit*3); targets=new Float64Array(contactLimit); impulses=new Float32Array(contactLimit);} for(let i=0;i<n;i++){ if(i===held.index){ const f=1-Math.exp(-dt/0.02); vx[i]=((held.tx-px[i])*f)/dt; vy[i]=((held.ty-py[i])*f)/dt; vz[i]=0; continue; } vy[i]-=g*dt; if(wander){const p=phase[i]; vx[i]+=Math.sin(elapsed*0.63+p)*wander*dt; vy[i]+=Math.cos(elapsed*0.47+p*1.7)*wander*dt; vz[i]+=Math.sin(elapsed*0.41+p*2.3)*wander*dt*0.5;} vx[i]*=damp; vy[i]*=damp; vz[i]*=damp; const sp=vx[i]*vx[i]+vy[i]*vy[i]+vz[i]*vz[i]; if(sp>MAX_SPEED*MAX_SPEED){ const f=MAX_SPEED/Math.sqrt(sp); vx[i]*=f; vy[i]*=f; vz[i]*=f; } } buildGrid(biggest*(shade?2.8:2.3)); if(shade) occ.fill(0,0,n*4); findContacts(dt,shade,margin); solveVelocities(); for(let i=0;i<n;i++){ px[i]+=vx[i]*dt; py[i]+=vy[i]*dt; pz[i]+=vz[i]*dt; } walls(); if(shade){ for(let i=0;i<n;i++){ const gap=py[i]-rad[i]+view.halfH; const reach=rad[i]*0.5; if(gap>=reach) continue; const w=1-Math.max(gap,0)/reach; occ[i*4+1]-=w; occ[i*4+3]+=w; } } if(held.index>=0){ const i=held.index; held.vx+=(vx[i]-held.vx)*(1-Math.exp(-dt/0.05)); held.vy+=(vy[i]-held.vy)*(1-Math.exp(-dt/0.05)); } };
+  const resize=()=>{view.width=Math.max(1,container.clientWidth); view.height=Math.max(1,container.clientHeight); view.ratio=Math.min(s.dpr||window.devicePixelRatio||1,2); canvas.width=Math.max(1,Math.round(view.width*view.ratio)); canvas.height=Math.max(1,Math.round(view.height*view.ratio)); const aspect=view.width/view.height; const base=Math.tan((FOV*Math.PI)/360); view.tan=aspect>MAX_ASPECT?(base*MAX_ASPECT)/aspect:base; view.halfH=view.tan*CAMERA_Z; view.halfW=view.halfH*aspect; view.fit=clampf(Math.sqrt((view.halfW*view.halfH)/(base*base*CAMERA_Z*CAMERA_Z*MAX_ASPECT)),0.4,1); const f=1/view.tan; const near=1, far=80; projection.fill(0); projection[0]=f/aspect; projection[5]=f; projection[10]=(far+near)/(near-far); projection[11]=-1; projection[14]=(2*far*near)/(near-far); if(!n) sync(true); draw(); wake(); };
+  const draw=()=>{const mat=MATERIALS[s.material]; let count=0; const total=n+1; for(let a=1;a<total;a++){ const item=order[a]; const z=item===n?cursor.z:pz[item]; let b=a-1; while(b>=0 && (order[b]===n?cursor.z:pz[order[b]])>z){ order[b+1]=order[b]; b--; } order[b+1]=item; } for(let k=0;k<total;k++){ const i=order[k]; const o=count*STRIDE; if(i===n){ if(cursor.r<0.01 || !s.followCursor) continue; const c=palette[0]||[1,1,1]; data[o]=cursor.x; data[o+1]=cursor.y; data[o+2]=cursor.z; data[o+3]=cursor.r; data[o+4]=c[0]; data[o+5]=c[1]; data[o+6]=c[2]; data[o+7]=1; data[o+8]=0; data[o+9]=0; data[o+10]=0; data[o+11]=0; } else { const c=palette[tone[i]%palette.length]; data[o]=px[i]; data[o+1]=py[i]; data[o+2]=pz[i]; data[o+3]=rad[i]; data[o+4]=c[0]; data[o+5]=c[1]; data[o+6]=c[2]; data[o+7]=0; const w=occ[i*4+3]; const len=Math.hypot(occ[i*4],occ[i*4+1],occ[i*4+2])||1; data[o+8]=occ[i*4]/len; data[o+9]=occ[i*4+1]/len; data[o+10]=occ[i*4+2]/len; data[o+11]=Math.min(w*0.55,1); } count++; } gl.viewport(0,0,canvas.width,canvas.height); gl.clearColor(0,0,0,0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); if(!count) return; gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(shader.program); gl.uniformMatrix4fv(u.uProj,false,projection); gl.uniform1f(u.uCameraZ,CAMERA_Z); gl.uniform1f(u.uPixel,(2*view.tan)/canvas.height); const lc=toLinear(s.lightColor); const power=s.lightIntensity*60*(1+light.flash*3); gl.uniform3f(u.uLight,lc[0]*power,lc[1]*power,lc[2]*power); gl.uniform3f(u.uLightPos,light.x,light.y,light.z-CAMERA_Z); gl.uniform1f(u.uExposure,s.exposure); gl.uniform1f(u.uShadow,s.shadows); gl.uniform4f(u.uSurface,mat.roughness,mat.metalness,mat.coat,mat.coatRoughness); gl.uniform2f(u.uExtra,mat.scatter,mat.frost); gl.bindBuffer(gl.ARRAY_BUFFER,instances); gl.bufferSubData(gl.ARRAY_BUFFER,0,data,0,count*STRIDE); gl.bindVertexArray(vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,count); gl.bindVertexArray(null); };
+  const frame=(now)=>{raf=0; if(!visible || document.hidden) return; const dt=last?clampf((now-last)/1000,0,1/20):1/60; last=now; elapsed+=dt; glide=Math.max(0,glide-dt); sync(false); const targetR=s.followCursor&&pointer.inside&&held.index<0?s.cursorSize*view.fit:0; cursor.r+=(targetR-cursor.r)*(1-Math.exp(-dt/0.12)); const follow=1-Math.exp(-dt/0.06); const fromX=cursor.x, fromY=cursor.y; cursor.x+=(cursor.tx-cursor.x)*follow; cursor.y+=(cursor.ty-cursor.y)*follow; cursor.vx=clampf((cursor.x-fromX)/Math.max(dt,1e-3),-MAX_SPEED,MAX_SPEED); cursor.vy=clampf((cursor.y-fromY)/Math.max(dt,1e-3),-MAX_SPEED,MAX_SPEED); const restX=0, restY=view.halfH*0.75, restZ=s.depth+4; const lightTarget=pointer.inside?[cursor.x,cursor.y,s.followCursor?cursor.z:1.5]:(light.flash>0.05?[light.x,light.y,light.z]:[restX,restY,restZ]); const lf=1-Math.exp(-dt/0.08); light.x+=(lightTarget[0]-light.x)*lf; light.y+=(lightTarget[1]-light.y)*lf; light.z+=(lightTarget[2]-light.z)*lf; light.flash*=Math.exp(-dt/0.3); if(dt>1e-4){ const steps=Math.min(6,Math.max(1,Math.ceil(dt/(1/180)))); const h=dt/steps; for(let k=0;k<steps;k++) step(h,k===steps-1); } draw(); let moved=0; for(let i=0;i<n;i++){ const kk=i*3; const d=Math.abs(px[i]-still[kk])+Math.abs(py[i]-still[kk+1])+Math.abs(pz[i]-still[kk+2]); if(d>moved) moved=d; still[kk]=px[i]; still[kk+1]=py[i]; still[kk+2]=pz[i]; } const motion=moved/Math.max(dt,1e-3); const busy=motion>0.6||pointer.inside||held.index>=0||light.flash>0.01||glide>0||cursor.r>0.01||(s.drift>0&&!reduce); quiet=busy?0:quiet+dt; if(quiet<0.8) raf=requestAnimationFrame(frame); };
+  function wake(){ quiet=0; if(!raf && visible && !document.hidden){ last=0; raf=requestAnimationFrame(frame); } }
+  const inside=(event)=>{ const rect=container.getBoundingClientRect(); const x=event.clientX-rect.left; const y=event.clientY-rect.top; return x>=0 && y>=0 && x<=rect.width && y<=rect.height; };
+  const rayTo=(clientX,clientY)=>{ const rect=container.getBoundingClientRect(); const nx=((clientX-rect.left)/Math.max(rect.width,1))*2-1; const ny=1-((clientY-rect.top)/Math.max(rect.height,1))*2; return [nx*view.tan*(view.width/view.height), ny*view.tan, -1]; };
+  const onPlane=(ray,z)=>{ const t=(z-CAMERA_Z)/ray[2]; return [ray[0]*t, ray[1]*t]; };
+  const aim=(event)=>{ const ray=rayTo(event.clientX,event.clientY); const [x,y]=onPlane(ray,cursor.z); cursor.tx=x; cursor.ty=y; return ray; };
+  const onPointerMove=(event)=>{ const was=pointer.inside; pointer.inside=inside(event)||held.index>=0; if(pointer.inside){ aim(event); if(!was){ cursor.x=cursor.tx; cursor.y=cursor.ty; } } if(pointer.inside||was) wake(); };
+  const onPointerLeave=()=>{ pointer.inside=false; wake(); };
+  const onVisibility=()=>wake();
+  const resizeObserver=new ResizeObserver(resize); resizeObserver.observe(container);
+  const intersection=new IntersectionObserver(entries=>{ visible=entries.some(entry=>entry.isIntersecting); if(visible) wake(); }); intersection.observe(container);
+  window.addEventListener('pointermove', onPointerMove, {passive:true}); document.documentElement.addEventListener('pointerleave', onPointerLeave); document.addEventListener('visibilitychange', onVisibility);
   resize(); wake();
 }
 /* ----------------------------------------------------------- boot / visuals */

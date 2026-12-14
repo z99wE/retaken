@@ -1292,8 +1292,22 @@ export class RetakenSessionDO implements DurableObject {
               }))
               .sort((a, b) => Number(b.turn.bought) - Number(a.turn.bought));
 
-            this.kvSet("focus", { session: st.session, answer: text, cards });
-            return this.jsonResponse({ cards, answer: text, status: await this.statusPayload(byok) });
+            const objections = cards.map((c:any) => `${c.persona?.name || "Evaluator"}: ${c.turn?.objection || ""}`.trim()).filter((s:string)=>s && !s.endsWith(":"));
+            const avg = cards.length ? Math.round(cards.reduce((n:number,c:any)=>n + (Number(c.turn?.bought)||0),0)/cards.length) : 0;
+            const low = text.toLowerCase();
+            const actions: string[] = [];
+            if (!/\d/.test(low)) actions.push("Add one concrete number (cost, time saved, revenue, users, or timeline).");
+            if (!/\b(example|for example|when|at|led|built|shipped|saved|cut|grew|measured)\b/.test(low)) actions.push("Add one real proof point or example from your experience.");
+            if (!/\b(next|ask|schedule|pilot|trial|call|meet|step)\b/.test(low)) actions.push("End with a clear next step / ask.");
+            objections.slice(0,2).forEach((o:string)=>actions.push(`Address: ${o}`));
+            const rewriteParts = [text.trim()];
+            if (!/\d/.test(low)) rewriteParts.push("[Add a concrete number: e.g. saved X hours / $Y / Z users / N weeks.]");
+            if (!/\b(example|for example)\b/.test(low)) rewriteParts.push("For example: [one specific proof point from your work].");
+            if (!/\b(next|ask|schedule|pilot|trial|call|meet|step)\b/.test(low)) rewriteParts.push("Next step: [clear ask — schedule a 20-minute follow-up / pilot / decision].");
+            const synthesis = { avg_buy_in: avg, top_objections: objections.slice(0,4), actions: actions.slice(0,6), rewrite: rewriteParts.join(" ") };
+
+            this.kvSet("focus", { session: st.session, answer: text, cards, synthesis });
+            return this.jsonResponse({ cards, answer: text, synthesis, status: await this.statusPayload(byok) });
           } finally {
             this.busy = false;
           }

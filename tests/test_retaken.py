@@ -113,10 +113,13 @@ def test_rewind_depth_is_bounded_by_archil(room):
 
 def test_focus_group_runs_one_answer_past_three_buyers(room):
     room.say("opening")
-    results = room.focus("It saves your team six hours a month at two named customers.")
+    out = room.focus("It saves your team six hours a month at two named customers.")
+    results = out["results"] if isinstance(out, dict) else out
     assert len(results) == 6
     assert {r["persona"] for r in results} == {"number", "skeptic", "champion", "operator", "customer", "risk"}
     assert len(room.state["boxes"]) == 7  # base + one fork per evaluator
+    if isinstance(out, dict):
+        assert "synthesis" in out
 
 
 def test_offline_buyer_is_deterministic(room):
@@ -225,9 +228,11 @@ def test_ingest_accepts_proof_and_claims():
 def test_focus_group_can_run_multiple_times_without_collision(room):
     room.say("opening")
     first = room.focus("First answer with 20% savings.")
-    assert len(first) == 6
+    first_results = first["results"] if isinstance(first, dict) else first
+    assert len(first_results) == 6
     second = room.focus("Second answer with 40% savings and cancel anytime.")
-    assert len(second) == 6
+    second_results = second["results"] if isinstance(second, dict) else second
+    assert len(second_results) == 6
     focus_boxes = [k for k in room.state["boxes"] if "-f" in k]
     assert len(focus_boxes) == 6
 
@@ -243,7 +248,8 @@ def test_focus_group_is_resilient_to_one_agent_failure(room, monkeypatch):
         return real(box, answer=answer)
 
     monkeypatch.setattr(room, "_run_buyer", flaky)
-    results = room.focus("A clear answer with 40% savings and two named customers.", show=False)
+    out = room.focus("A clear answer with 40% savings and two named customers.", show=False)
+    results = out["results"] if isinstance(out, dict) else out
     assert len(results) == 6
     failed = [r for r in results if r.get("ok") is False]
     ok = [r for r in results if r.get("ok") is True]

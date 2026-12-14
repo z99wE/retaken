@@ -656,7 +656,13 @@ class App:
         self._guard()
         try:
             session = self.require()
-            results = session.focus(text, show=False)
+            out = session.focus(text, show=False)
+            if isinstance(out, dict) and "results" in out:
+                results = out.get("results") or []
+                synthesis = out.get("synthesis") or {}
+            else:
+                results = out or []
+                synthesis = {}
             self._set_vm_status_cache(session, session.active,
                                       "paused" if session.state.get("kind") != "local" else "running")
         finally:
@@ -671,8 +677,9 @@ class App:
             "session": session.state["session"],
             "answer": text,
             "cards": cards,
+            "synthesis": synthesis,
         }))
-        return {"cards": cards, "answer": text, "status": self.status()}
+        return {"cards": cards, "answer": text, "synthesis": synthesis, "status": self.status()}
 
     def export(self):
         self._guard()
