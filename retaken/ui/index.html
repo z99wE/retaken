@@ -4254,23 +4254,32 @@ try {
       } else {
         p.y += Math.sin(ts*0.002 + p.baseX*0.2) * 0.03;
         if (p.kind === 'after') {
-          // hover reaction
+          // hover reaction: almost overflow, then settle like viscous liquid
           if (mouse.active) {
             const dx = p.x - mouse.x;
             const dy = p.y - mouse.y;
             const dist = Math.sqrt(dx*dx + dy*dy);
-            if (dist < 65) {
-              const force = (1 - dist/65);
-              p.jump = Math.max(p.jump, force * 16);
-              p.vx += (dx / (dist || 1)) * force * 0.9;
+            if (dist < 80) {
+              const force = (1 - dist/80);
+              // push up and outward (near overflow)
+              p.jump += force * 2.2;
+              p.vx += (dx / (dist || 1)) * force * 1.6;
+              p.vy -= force * 0.9;
             }
           }
+          // viscous motion
+          p.vy += (p.targetY - p.y) * 0.035; // spring back
+          p.vy *= 0.86; // viscous damping
+          p.y += p.vy;
           p.y -= p.jump;
-          p.jump *= 0.82;
+          p.jump *= 0.72;
           p.x += p.vx;
-          p.vx *= 0.86;
-          p.x += (p.baseX - p.x) * 0.08;
-          if (p.y > p.targetY) p.y += (p.targetY - p.y) * 0.15;
+          p.vx *= 0.82;
+          p.x += (p.baseX - p.x) * 0.05;
+          // cap overflow so they almost spill but don't fly away
+          const maxRise = p.targetY - 46;
+          if (p.y < maxRise) { p.y = maxRise + (p.y - maxRise) * 0.25; p.vy *= 0.4; }
+          if (p.y > p.targetY + 2) { p.y = p.targetY + 2; p.vy *= 0.2; }
         }
       }
 
