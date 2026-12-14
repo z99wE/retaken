@@ -923,81 +923,6 @@ button{cursor:pointer}
       </div>
     </div>
 
-    <div class="band-section" style="padding-top:8px">
-      <div class="wrap">
-        <div class="sec-head">
-          <h2>Why this feels fairer than a normal chat</h2>
-          <p class="sub">Most practice tools just edit the chat history. That means your "retry" is judged by someone who already heard your fumble. This gives you a real do-over and proof of what changed.</p>
-        </div>
-        <div class="vs-wrap">
-          <table class="vs-table">
-            <thead>
-              <tr>
-                <th>What matters</th>
-                <th>Typical chat practice</th>
-                <th>This practice room</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="vs-dim">A real do-over</td>
-                <td class="vs-saas">"Pretend you didn't hear that" — but the earlier answer still shapes the response.</td>
-                <td class="vs-vm"><span class="vs-win">Clean rewind</span> The evaluator goes back to the moment before your weak answer, so the retry is judged on its own.</td>
-              </tr>
-              <tr>
-                <td class="vs-dim">Compare attempts</td>
-                <td class="vs-saas">Your old answer gets overwritten, so you can't see what actually improved.</td>
-                <td class="vs-vm"><span class="vs-win">Side by side</span> Keep the weak attempt and the better one, and see the exact difference in how it landed.</td>
-              </tr>
-              <tr>
-                <td class="vs-dim">Cost &amp; control</td>
-                <td class="vs-saas">Fixed monthly fees and no control over where your practice runs.</td>
-                <td class="vs-vm"><span class="vs-win">Your choice</span> Run on this device for free, or connect your own setup and your own AI key. No lock-in.</td>
-              </tr>
-              <tr>
-                <td class="vs-dim">Step away safely</td>
-                <td class="vs-saas">Sessions feel disposable and hard to pick back up cleanly.</td>
-                <td class="vs-vm"><span class="vs-win">Pause anytime</span> Pause your practice space from the room header and continue later right where you left off.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <div class="eggplant-band">
-      <div class="inner">
-        <div class="eggplant-head">
-          <div>
-            <h2>What the rewind changed</h2>
-            <p class="sub">Two versions, one save point, the same evaluator on both sides. The only thing that changed was the answer you replaced.</p>
-          </div>
-          <span class="lime-block">rewind gain +25</span>
-        </div>
-        <div class="pair">
-          <div class="pair-panel">
-            <span class="pair-label">the answer that lost the buyer</span>
-            <p class="pair-said">"We are a great tool with a lot of value for teams."</p>
-            <p class="pair-back">Dana (finance lead): "Great tool isn't a number. What does it cost versus what we spend today, and how many months to pay back? Also what work lands on my team to run it?"</p>
-            <div class="pair-foot">
-              <span class="pair-lost-score">5%</span>
-              <span class="pair-label">No price, payback, or team workload given yet</span>
-            </div>
-          </div>
-          <div class="seam"><span class="delta-val">+25</span></div>
-          <div class="pair-panel">
-            <span class="pair-label">after the rewind</span>
-            <p class="pair-said">"$49 a month per coach. You bill $250 an hour, so one recovered hour covers five months. Across 12 pilot teams the founder saved 6.2 hours per person per month, month to month."</p>
-            <p class="pair-back">Dana (finance lead): "$49 against $0 today, and 6.2 hours at $250 is $1,550 — payback under a month on paper. What do my coaches do to set up and review sessions?"</p>
-            <div class="pair-foot">
-              <span class="lime-block">30%</span>
-              <span class="pair-label">same evaluator, clean memory</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <div class="band-section">
       <div class="wrap">
         <div class="sec-head">
@@ -1069,11 +994,13 @@ button{cursor:pointer}
 
     <div class="band-section" id="deal-builder">
       <div class="wrap">
-        <div class="sec-head">
-          <h2>Set up your brief and practice room</h2>
-          <p class="sub">Enter a company name and paste your CV, or add pitch notes and an investor or interviewer name. We'll generate your likely questions, missing points, and a room you can rewind.</p>
+        <div class="sec-head" style="display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap">
+          <div>
+            <h2>Ready to practice?</h2>
+            <p class="sub">Add a company, CV, or pitch notes. Get the brief and walk into the room.</p>
+          </div>
+          <button class="btn primary" id="home-start-practice" type="button" onclick="navigate('deal')">Start a practice</button>
         </div>
-        <div id="deal-mount-home"></div>
       </div>
     </div>
   </section>
@@ -1099,59 +1026,6 @@ button{cursor:pointer}
           <div class="cta-row">
             <a class="btn primary" href="/deal" data-route="/deal">Set up my practice room</a>
             <a class="btn" href="/buyers" data-route="/buyers">See evaluator personas</a>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="band-section">
-      <div class="inner">
-        <div class="sec-head">
-          <h2>What gets saved in your practice space</h2>
-          <p class="sub">Everything for a session stays together, so a rewind can restore the exact moment before an answer.</p>
-        </div>
-        <div class="feat-grid">
-          <article class="feat-card">
-            <h3>Your materials</h3>
-            <p>Your CV, target company, investor or interviewer name, and any notes or documents you add.</p>
-          </article>
-          <article class="feat-card">
-            <h3>Your prep brief</h3>
-            <p>Likely questions, good answer angles, and the gaps to fix before you step into the room.</p>
-          </article>
-          <article class="feat-card">
-            <h3>The full conversation</h3>
-            <p>The transcript and the evaluator's private notes, updated every turn and saved before you answer.</p>
-          </article>
-          <article class="feat-card">
-            <h3>Your private connection</h3>
-            <p>Your AI key is used for the session only and isn't written into your saved practice files.</p>
-          </article>
-        </div>
-      </div>
-    </div>
-
-    <div class="eggplant-band">
-      <div class="inner">
-        <div class="eggplant-head">
-          <div>
-            <h2>Why "just retry in chat" fails</h2>
-            <p class="sub">Editing a single chat thread leaves no honest record of what failed and gives you no clean comparison.</p>
-          </div>
-        </div>
-        <div class="pair">
-          <div class="pair-panel">
-            <span class="pair-label">ordinary chat roleplay</span>
-            <p class="pair-said">"Forget what I just said and let me answer again."</p>
-            <p class="pair-back">Even if you slice messages in a UI, the failed branch is overwritten, side-by-side comparison vanishes, and multi-buyer tests cross-contaminate.</p>
-            <div class="pair-foot"><span class="pair-label">one mutable thread</span></div>
-          </div>
-          <div class="seam"><span class="delta-val">→</span></div>
-          <div class="pair-panel">
-            <span class="pair-label">save point + fresh copy</span>
-            <p class="pair-said">save the moment → make a fresh copy → try again</p>
-            <p class="pair-back">The weak answer stays preserved in the original version; the retry runs in a clean copy made before you flinched.</p>
-            <div class="pair-foot"><span class="pair-label">two live versions preserved</span></div>
           </div>
         </div>
       </div>
