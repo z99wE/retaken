@@ -3,11 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Retaken — take back a bad answer</title>
-<meta name="description" content="Practice your pitch or interview, get tough questions, and redo a weak answer as if it never happened. Your evaluator only remembers what they had heard up to that moment.">
+<title>Retaken — Practice interviews and pitches, retake weak answers</title>
+<meta name="description" content="Retaken is an AI practice room for interviews and pitches. Get a prep brief, practice with realistic evaluators, retake a weak answer with a clean slate, and export a report. Every evaluator runs on its own computer so rewinds are real.">
+<meta name="keywords" content="interview practice, pitch practice, mock interview, AI interview coach, pitch rehearsal, retake answer, interview prep, startup pitch practice, job interview simulator, practice room, feedback report, AI evaluator, answer rewind">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#d95f1a">
+<link rel="canonical" href="https://retaken.viktosou.workers.dev/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fcfbfa'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23d95f1a' stroke-width='4'/%3E%3Cpath d='M32 18v14l9 9' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%23d95f1a'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Retaken">
+<meta property="og:title" content="Retaken — Practice the hard conversation. Retake the weak answer.">
+<meta property="og:description" content="Prepare, practice, retake, and improve. Retaken gives you a prep brief, a realistic evaluator room, swarm feedback, and an exportable report.">
+<meta property="og:url" content="https://retaken.viktosou.workers.dev/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Retaken — Practice interviews and pitches, retake weak answers">
+<meta name="twitter:description" content="A practice room where you can take a bad answer back. Every evaluator runs on its own computer for a real clean-slate retake.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Space+Grotesk:wght@500;700&family=Playfair+Display:wght@400;500;600&display=swap">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Retaken",
+      "url": "https://retaken.viktosou.workers.dev/",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Web",
+      "description": "Retaken is a practice room for interviews and pitches. Users can prepare a brief, practice with realistic evaluators, retake weak answers with a clean slate, run swarm feedback, and export a report.",
+      "offers": {"@type":"Offer","price":"0","priceCurrency":"USD"},
+      "featureList": [
+        "Prep brief from CV or pitch notes",
+        "Practice room with realistic evaluator",
+        "Retake a weak answer with clean memory",
+        "Swarm feedback from multiple evaluators",
+        "Exportable practice report"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {"@type":"Question","name":"What is Retaken?","acceptedAnswer":{"@type":"Answer","text":"Retaken is a web app that helps people practice interviews and pitches. It creates a prep brief, runs a realistic practice room, and lets you retake a weak answer from a clean starting point."}},
+        {"@type":"Question","name":"How is Retaken different from a normal chat?","acceptedAnswer":{"@type":"Answer","text":"In a normal chat, the evaluator remembers your bad answer. In Retaken, you can rewind to the moment before the bad answer so the retry is fair."}},
+        {"@type":"Question","name":"How does Retaken make rewinds real?","acceptedAnswer":{"@type":"Answer","text":"Every evaluator runs on its own computer with its own memory and state. When you retake, that evaluator computer is restored to the earlier moment."}},
+        {"@type":"Question","name":"Can I export a report?","acceptedAnswer":{"@type":"Answer","text":"Yes. Retaken exports a report showing the session, scores, and what changed after a retake."}}
+      ]
+    }
+  ]
+}
+</script>
 <style>
 :root{
   color-scheme:light;
@@ -786,6 +831,7 @@ button{cursor:pointer}
       </nav>
     </div>
     <div class="nav-right">
+      <a class="btn ghost sm" href="https://github.com/z99wE/retaken" target="_blank" rel="noopener" id="github-nav-link">GitHub</a>
       <button class="btn ghost sm" id="open-byok-nav" type="button">Connection settings</button>
       <a class="btn primary sm" href="/deal" id="nav-cta" data-route="/deal">Start practicing</a>
     </div>
@@ -1644,6 +1690,7 @@ button{cursor:pointer}
           <li><a href="/how-it-works" data-route="/how-it-works">How it works</a></li>
           <li><a href="/buyers" data-route="/buyers">Evaluators &amp; pricing</a></li>
           <li><a href="/deal" data-route="/deal">Start a session</a></li>
+          <li><a href="https://github.com/z99wE/retaken" target="_blank" rel="noopener" id="github-footer-link">GitHub</a></li>
         </ul>
       </div>
       <div class="footer-col">

@@ -57,7 +57,19 @@ export default {
     const { sid, isNew } = resolveSessionId(request);
 
     if (request.method === "GET" && path === "/favicon.ico") {
-      return new Response(null, { status: 204 });
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#fcfbfa"/><circle cx="32" cy="32" r="18" fill="none" stroke="#d95f1a" stroke-width="4"/><path d="M32 18v14l9 9" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="3" fill="#d95f1a"/></svg>`;
+      return new Response(svg, { status: 200, headers: { "Content-Type": "image/svg+xml; charset=utf-8", "Cache-Control": "public, max-age=86400" } });
+    }
+
+    if (request.method === "GET" && path === "/robots.txt") {
+      const body = `User-agent: *\nAllow: /\nSitemap: https://retaken.viktosou.workers.dev/sitemap.xml\n`;
+      return new Response(body, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+    }
+
+    if (request.method === "GET" && path === "/sitemap.xml") {
+      const urls = ["/", "/how-it-works", "/buyers", "/deal"];
+      const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u=>`  <url><loc>https://retaken.viktosou.workers.dev${u}</loc><changefreq>weekly</changefreq><priority>${u==="/"?"1.0":"0.8"}</priority></url>`).join("\n")}\n</urlset>\n`;
+      return new Response(body, { status: 200, headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
     }
 
     if (request.method === "GET" && UI_ROUTES.has(path)) {

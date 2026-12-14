@@ -2,9 +2,14 @@
 
 **Practice the hard conversation. Take back the answer that lost them.**
 
-Retaken helps people prepare for interviews, pitches, and tough questions. You bring your CV, notes, or a document. You get a prep brief, a realistic practice room, and a clean way to retake a weak answer without carrying the old mistake forward.
+Retaken is an AI practice room for interviews, pitches, and high-stakes conversations. Upload a CV or notes, get a prep brief, practice with realistic evaluators, retake a weak answer with a clean slate, and export a report.
 
-Live app: https://retaken.viktosou.workers.dev
+- **Live app:** https://retaken.viktosou.workers.dev
+- **GitHub:** https://github.com/z99wE/retaken
+- **Demo video:** `runs/full-check-hd/retaken-full-hd.mp4` (local artifact)
+- **Swarm preview:**
+
+![Retaken swarm preview](docs/swarm.gif)
 
 ## Why this feels different
 
@@ -137,3 +142,24 @@ runs/         local demo/report artifacts
 - The live app is built for quick practice and demos.
 - Reports can be exported as HTML.
 - The key product idea is real state rewind: practice, retake, improve.
+
+
+## GitHub About (suggested)
+
+- **Description:** Practice interviews and pitches, retake weak answers, and get honest feedback. Every evaluator runs on its own computer so rewinds are real.
+- **Website:** https://retaken.viktosou.workers.dev
+- **Topics:** `interview-prep` `mock-interview` `pitch-practice` `ai-coach` `interview-simulator` `public-speaking` `career-tools` `feedback` `practice` `swarm-agents` `stateful-agents` `rewind` `hackathon`
+
+## FAQ
+
+### What is Retaken?
+Retaken is a web app for practicing interviews and pitches. It gives you a prep brief, a realistic practice room, and a way to retake a weak answer fairly.
+
+### How is Retaken different from a normal AI chat?
+Normal chats remember your bad answer. Retaken restores the evaluator to the exact moment before that answer, so the retry is clean.
+
+### How does Retaken use computers for agents?
+Every evaluator runs on its own computer with its own memory and state. This makes rewinds real and lets multiple evaluators test the same answer in parallel.
+
+### Can I export a practice report?
+Yes. Retaken exports an HTML report with scores, transcript, and what changed after a retake.
