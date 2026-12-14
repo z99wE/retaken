@@ -580,7 +580,8 @@ button{cursor:pointer}
 
 /* footer */
 .site-footer{
-  border-top:1px solid var(--hairline);background:var(--canvas);
+  position:relative;overflow:hidden;
+  border-top:1px solid var(--hairline);background:#f8f5f4;
   padding:40px 0;color:var(--ink-weak);font-size:14px;line-height:21px;
 }
 .footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:32px}
@@ -1620,7 +1621,8 @@ button{cursor:pointer}
 </div>
 
 <footer class="site-footer">
-  <div class="wrap">
+  <canvas id="footer-particles" class="hero-particles" aria-hidden="true"></canvas>
+  <div class="wrap" style="position:relative;z-index:2">
     <div class="footer-grid">
       <div>
         <div class="footer-brand">Retaken</div>
@@ -4285,6 +4287,53 @@ try {
   const io = new IntersectionObserver((entries)=>{ if(entries.some(e=>e.isIntersecting)){ start(); io.disconnect(); } }, {threshold:0.2});
   io.observe(canvas);
   window.addEventListener('resize', ()=>{ if(!started) return; clearTimeout(canvas._rt); canvas._rt=setTimeout(()=>{ resize(); seed(); }, 150); });
+})();
+
+/* Footer particles (same design specs as hero) */
+(function(){
+  const c = document.getElementById('footer-particles');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  let w=0,h=0,dpr=Math.min(window.devicePixelRatio||1,2),pts=[],raf=0;
+  function resize(){
+    const r=c.parentElement.getBoundingClientRect();
+    w=Math.max(300,r.width); h=Math.max(180,r.height);
+    c.width=Math.floor(w*dpr); c.height=Math.floor(h*dpr); c.style.width=w+'px'; c.style.height=h+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const n=Math.max(28, Math.min(70, Math.floor(w*h/9000)));
+    pts = Array.from({length:n}, ()=>({
+      x:Math.random()*w, y:Math.random()*h,
+      vx:(Math.random()-.5)*0.35, vy:(Math.random()-.5)*0.35,
+      r:Math.random()*1.8+0.8,
+      a:Math.random()*0.35+0.18,
+      o:Math.random()>.82
+    }));
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    for(let i=0;i<pts.length;i++){
+      const p=pts[i];
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<-10) p.x=w+10; if(p.x>w+10) p.x=-10;
+      if(p.y<-10) p.y=h+10; if(p.y>h+10) p.y=-10;
+      for(let j=i+1;j<pts.length;j++){
+        const q=pts[j], dx=p.x-q.x, dy=p.y-q.y, d=dx*dx+dy*dy;
+        if(d<14000){
+          const alpha=(1-d/14000)*0.12;
+          ctx.strokeStyle = (p.o||q.o) ? `rgba(217,95,26,${alpha})` : `rgba(40,35,32,${alpha})`;
+          ctx.lineWidth=1;
+          ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke();
+        }
+      }
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle = p.o ? `rgba(217,95,26,${p.a+0.15})` : `rgba(40,35,32,${p.a})`;
+      ctx.fill();
+    }
+    raf=requestAnimationFrame(draw);
+  }
+  const io = new IntersectionObserver((entries)=>{ if(entries.some(e=>e.isIntersecting)){ resize(); draw(); io.disconnect(); } }, {threshold:0.05});
+  io.observe(c);
+  window.addEventListener('resize', ()=>{ clearTimeout(c._rt); c._rt=setTimeout(resize,120); }, {passive:true});
 })();
 </script>
 </body>
