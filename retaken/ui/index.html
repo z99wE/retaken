@@ -1471,6 +1471,7 @@ button{cursor:pointer}
             <canvas class="sim-canvas" id="sim-cube" width="640" height="440"></canvas>
             <canvas class="sim-radar" id="sim-radar" width="640" height="440" style="margin-top:10px"></canvas>
             <div class="sim-meta" id="sim-status">Ready to simulate.</div>
+            <div class="sim-meta" id="llm-proof" style="margin-top:6px;color:var(--ink-muted)">Model proof: loading…</div>
           </div>
         </aside>
       </div>
@@ -2192,6 +2193,14 @@ function paintStatus(s) {
     : s.backend === "docker" ? "On your own computer"
     : s.backend === "http" ? "Your own connection"
     : "On this device";
+  const proof = $("llm-proof");
+  if (proof) {
+    if (s.model_ready) {
+      proof.textContent = `Model proof: live AI feedback on (${s.model || "configured model"}). Your key stays in this browser session.`;
+    } else {
+      proof.textContent = "Model proof: practice mode (no AI key connected). Add a key in Connection settings for live model feedback.";
+    }
+  }
   const branchInfo = started
     ? (s.backend === "archil" ? ` · ${s.branches}/${s.budget} slots` : ` · ${s.branches} branches`)
     : "";
@@ -3574,16 +3583,44 @@ const _bootCubeAnim = drawCube(document.getElementById('boot-cube'), {label:'Age
 })();
 
 (async function boot() {
-  route();
+  const minDelay = new Promise(r=>setTimeout(r, 1600));
+  const initialRoute = window.location.pathname || "/";
+  try { mountDealBuilder("deal-mount-home"); } catch (_) {}
   selectMode("pitch");
   selectPersona("number", false);
   updateTargetNote();
-  const minDelay = new Promise(r=>setTimeout(r, 1800));
-  try { await Promise.all([refresh(), minDelay]); }
-  catch(e){ try{ await minDelay; }catch(_){} }
-  const bs = document.getElementById('boot-screen');
-  if (bs) bs.classList.add('hidden');
-  setTimeout(()=>{ try{ _bootCubeAnim && _bootCubeAnim.stop && _bootCubeAnim.stop(); }catch(_){} }, 700);
+  try {
+    const statusPromise = (async () => {
+      const status = await api("/api/status");
+      paintStatus(status);
+      if (status.started) {
+        try {
+          const roomData = await api("/api/room");
+          paintStatus(roomData.status);
+          if (roomData.room) {
+            renderRoom(roomData.room);
+          }
+        } catch (roomErr) {
+          const staleMsg = `Your saved session could not be loaded (${roomErr.message}). Click New session to start fresh.`;
+          $("resume-banner").hidden = false;
+          $("resume-text").textContent = staleMsg;
+          $("deal-resume-banner").hidden = false;
+          $("deal-resume-text").textContent = staleMsg;
+          toast("Saved session couldn't be loaded: " + roomErr.message + " — click New session to start fresh.", true);
+        }
+      }
+      navigate(initialRoute, { skipHistory: true, keepScroll: true, silent: true });
+    })();
+    await Promise.all([statusPromise, minDelay]);
+  } catch (err) {
+    try { navigate(initialRoute, { skipHistory: true, keepScroll: true, silent: true }); } catch (_) {}
+    toast("Could not reach the server: " + err.message, true);
+    try { await minDelay; } catch (_) {}
+  } finally {
+    const bs = document.getElementById('boot-screen');
+    if (bs) bs.classList.add('hidden');
+    setTimeout(()=>{ try{ _bootCubeAnim && _bootCubeAnim.stop && _bootCubeAnim.stop(); }catch(_){} }, 700);
+  }
 })();
 </script>
 </body>

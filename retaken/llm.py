@@ -11,19 +11,55 @@ from __future__ import annotations
 
 import json
 import re
+import time
 import urllib.error
 import urllib.request
 
 
 def _post(url, payload, headers, timeout=120):
     data = json.dumps(payload).encode()
-    request = urllib.request.Request(url, data=data, method="POST")
-    request.add_header("Content-Type", "application/json")
-    request.add_header("User-Agent", "retaken/1.0")
-    for key, value in headers.items():
-        request.add_header(key, value)
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        return json.loads(response.read().decode())
+    last_err = None
+    for attempt in range(3):
+        request = urllib.request.Request(url, data=data, method="POST")
+        request.add_header("Content-Type", "application/json")
+        request.add_header("User-Agent", "retaken/1.0")
+        for key, value in headers.items():
+            request.add_header(key, value)
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                return json.loads(response.read().decode())
+        except urllib.error.HTTPError as exc:
+            last_err = exc
+            body = ""
+            try:
+                body = exc.read().decode(errors="ignore")[:500]
+            except Exception:
+                pass
+            # retry on rate limit / transient server errors
+            if exc.code in (429, 500, 502, 503, 504) and attempt < 2:
+                wait = 1.5 * (attempt + 1)
+                # honor Retry-After if present
+                ra = exc.headers.get("Retry-After") if getattr(exc, "headers", None) else None
+                if ra:
+                    try:
+                        wait = max(wait, min(float(ra), 8))
+                    except Exception:
+                        pass
+                time.sleep(wait)
+                continue
+            # preserve HTTPError for caller-specific handling (e.g. 400 json_mode fallback)
+            if exc.code == 400:
+                raise
+            raise RuntimeError(f"Model request failed ({exc.code}): {body or exc.reason}") from exc
+        except (urllib.error.URLError, TimeoutError, ValueError) as exc:
+            last_err = exc
+            if attempt < 2:
+                time.sleep(1.0 * (attempt + 1))
+                continue
+            raise
+    if last_err:
+        raise last_err
+    raise RuntimeError("Model request failed")
 
 
 def available(provider):

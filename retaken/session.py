@@ -309,12 +309,33 @@ class Session:
         results = []
         for persona in panel:
             name = "%s-f%s" % (self.state["session"], persona["slug"])
-            box = self._new_box(name, parent=parent, persona=persona["slug"],
-                                checkpoint=checkpoint)
-            box.put({"state/persona": persona["slug"]})
-            self.save()
-            results.append(self._run_buyer(box, answer=answer))
-            self._park(name)
+            try:
+                box = self._new_box(name, parent=parent, persona=persona["slug"],
+                                    checkpoint=checkpoint)
+                box.put({"state/persona": persona["slug"]})
+                self.save()
+                result = self._run_buyer(box, answer=answer)
+                result["ok"] = True
+                results.append(result)
+            except Exception as e:
+                results.append({
+                    "ok": False,
+                    "error": str(e),
+                    "persona": persona["slug"],
+                    "buyer_name": persona.get("name", "Evaluator"),
+                    "reply": f"(This evaluator was temporarily unavailable: {e})",
+                    "bought": 0,
+                    "stance": "cold",
+                    "objection": "Temporarily unavailable (rate limit / provider error)",
+                    "note": "",
+                    "used_llm": False,
+                    "source": "error",
+                })
+            finally:
+                try:
+                    self._park(name)
+                except Exception:
+                    pass
         self._park(parent)
         if show:
             for result in results:

@@ -1248,14 +1248,33 @@ export class RetakenSessionDO implements DurableObject {
               .filter((p) => (hasTarget ? ["target", "number", "skeptic"] : ["number", "skeptic", "champion"]).includes(p.slug))
               .slice(0, 3);
 
-            const results: TurnResult[] = [];
+            const results: Array<TurnResult & { ok?: boolean; error?: string }> = [];
             for (const p of panel) {
               const name = `${st.session}-f${p.slug}`;
-              const child = await this.newBox(st, name, byok, { parent, persona: p.slug, checkpoint });
-              await child.put({ "state/persona": p.slug });
-              this.saveSession(st);
-              results.push(await this.runBuyer(st, child, byok, { answer: text }));
-              await this.parkBranch(st, name, byok);
+              try {
+                const child = await this.newBox(st, name, byok, { parent, persona: p.slug, checkpoint });
+                await child.put({ "state/persona": p.slug });
+                this.saveSession(st);
+                const r = await this.runBuyer(st, child, byok, { answer: text });
+                results.push({ ...r, ok: true });
+              } catch (e) {
+                const msg = e instanceof Error ? e.message : String(e);
+                results.push({
+                  ok: false,
+                  error: msg,
+                  persona: p.slug,
+                  buyer_name: p.name || "Evaluator",
+                  reply: `(This evaluator was temporarily unavailable: ${msg})`,
+                  bought: 0,
+                  stance: "cold",
+                  objection: "Temporarily unavailable (rate limit / provider error)",
+                  note: "",
+                  used_llm: false,
+                  source: "error",
+                } as any);
+              } finally {
+                await this.parkBranch(st, name, byok).catch(() => {});
+              }
             }
             await this.parkBranch(st, parent, byok);
             this.setVmStatusCache(st, st.active, st.kind !== "local" ? "paused" : "running");
