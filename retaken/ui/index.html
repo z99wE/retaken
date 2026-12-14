@@ -905,23 +905,19 @@ button{cursor:pointer}
 
     <div class="band-section" style="background:#fbfaf8;border-top:1px solid #e7e1dd;border-bottom:1px solid #e7e1dd">
       <div class="wrap">
-        <div class="sec-head" style="margin-bottom:18px">
-          <p class="eyebrow" style="color:#d95f1a;margin-bottom:10px">Swarm impact</p>
-          <h2>See what a retake changes.</h2>
-          <p class="sub">Each bar shows how conviction can shift when you retake one answer in front of the evaluator swarm.</p>
+        <div class="sec-head" style="margin-bottom:16px">
+          <h2>What a retake changes.</h2>
+          <p class="sub">Swarm conviction before and after one retake.</p>
         </div>
         <div class="particle-chart-shell">
           <div class="particle-chart-head">
-            <div>
-              <div class="particle-chart-title">Before retake vs after retake</div>
-              <div class="particle-chart-note">Simulated swarm impact across evaluator lenses</div>
-            </div>
+            <div class="particle-chart-title">Swarm impact</div>
             <div class="particle-chart-legend">
-              <span><i style="background:#d8d2cd"></i>First take</span>
+              <span><i style="background:#d8d2cd"></i>Before</span>
               <span><i style="background:#d95f1a"></i>Retake</span>
             </div>
           </div>
-          <canvas id="particle-chart" class="particle-chart" width="1200" height="520" aria-label="Particle chart showing swarm impact before and after retake" role="img"></canvas>
+          <canvas id="particle-chart" class="particle-chart" width="1200" height="460" aria-label="Particle chart showing swarm impact before and after retake" role="img"></canvas>
           <div class="particle-chart-labels" id="particle-chart-labels"></div>
         </div>
       </div>
@@ -4120,6 +4116,8 @@ try {
   ];
   if (labelsEl) labelsEl.innerHTML = data.map(d=>`<span>${d.label}</span>`).join('');
   let W=0,H=0,dpr=1,particles=[],pour=[],started=false,last=0;
+  let mouse = {x:-9999,y:-9999,active:false};
+
   function resize(){
     const r = canvas.getBoundingClientRect();
     W = Math.max(320, Math.floor(r.width)); H = Math.max(260, Math.floor(r.height));
@@ -4128,31 +4126,39 @@ try {
     ctx.setTransform(dpr,0,0,dpr,0,0);
   }
   function layout(){
-    const padX = Math.max(20, W*0.05); const top = 30; const bottom = H - 34;
-    const usableW = W - padX*2; const groupW = usableW / data.length;
-    const tubeW = Math.min(54, groupW*0.22); const gap = Math.min(18, groupW*0.08);
+    const padX = Math.max(24, W*0.06);
+    const top = 36;
+    const bottom = H - 20;
+    const usableW = W - padX*2;
+    const groupW = usableW / data.length;
+    const tubeW = Math.min(56, groupW*0.22);
+    const gap = Math.min(18, groupW*0.08);
     return {padX, top, bottom, groupW, tubeW, gap, height: bottom-top};
   }
   function makeTubeParticles(x, L, value, kind){
     const targetH = (value/100) * L.height;
-    const count = Math.floor(targetH * (L.tubeW) / 20);
+    const count = Math.floor(targetH * (L.tubeW) / 22);
     for(let i=0;i<count;i++){
       const targetY = L.bottom - 3 - Math.random()*Math.max(0, targetH-6);
       particles.push({
-        kind, x: x + 3 + Math.random()*(L.tubeW-6),
-        y: L.top - 30 - Math.random()*280 - i*3,
+        kind,
+        x: x + 3 + Math.random()*(L.tubeW-6),
+        y: L.top - 30 - Math.random()*260 - i*4,
+        vx: 0,
         vy: Math.random()*1.2 + 0.4,
         targetY,
-        r: 1.5 + Math.random()*1.9,
+        baseX: x + 3 + Math.random()*(L.tubeW-6),
+        r: 1.6 + Math.random()*2.0,
         settled:false,
-        alpha: 0.55 + Math.random()*0.35
+        alpha: 0.6 + Math.random()*0.35,
+        jump: 0
       });
     }
   }
   function makeFlow(x1,x2,L,before,after,delay){
     const startY = L.bottom - (before/100)*L.height*(0.3 + Math.random()*0.5);
     const endY = L.bottom - (after/100)*L.height*(0.25 + Math.random()*0.6);
-    return { x:x1+L.tubeW-2, y:startY, sx:x1+L.tubeW-2, sy:startY, tx:x2+2, ty:endY, t:-delay, dur:1800+Math.random()*900, r:1.2+Math.random()*1.4, a:0.5+Math.random()*0.3 };
+    return { sx:x1+L.tubeW-2, sy:startY, tx:x2+2, ty:endY, t:-delay, dur:1800+Math.random()*900, r:1.3+Math.random()*1.4, a:0.55+Math.random()*0.3 };
   }
   function seed(){
     particles=[]; pour=[];
@@ -4163,46 +4169,87 @@ try {
       const x2 = cx + L.gap/2;
       makeTubeParticles(x1,L,d.before,'before');
       makeTubeParticles(x2,L,d.after,'after');
-      for(let i=0;i<18;i++) pour.push(makeFlow(x1,x2,L,d.before,d.after,Math.random()*4000));
+      for(let i=0;i<16;i++) pour.push(makeFlow(x1,x2,L,d.before,d.after,Math.random()*4000));
     });
   }
   function roundRect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
   function drawTube(x,L,value,kind){
     const h=L.height;
-    roundRect(ctx,x,L.top,L.tubeW,h,3); ctx.fillStyle='#ffffff'; ctx.fill(); ctx.strokeStyle='#d8d2cd'; ctx.lineWidth=1; ctx.stroke();
+    roundRect(ctx,x,L.top,L.tubeW,h,4); ctx.fillStyle='#ffffff'; ctx.fill(); ctx.strokeStyle='#ddd5d0'; ctx.lineWidth=1; ctx.stroke();
     const fillH=(value/100)*h;
-    ctx.save(); roundRect(ctx,x+1,L.bottom-fillH,L.tubeW-2,fillH,2); ctx.clip();
-    ctx.fillStyle = kind==='after' ? 'rgba(217,95,26,0.10)' : 'rgba(184,174,168,0.12)';
-    ctx.fillRect(x+1,L.bottom-fillH,L.tubeW-2,fillH); ctx.restore();
-    ctx.strokeStyle = kind==='after' ? 'rgba(217,95,26,0.25)' : 'rgba(160,150,145,0.25)';
-    ctx.beginPath(); ctx.moveTo(x+4,L.bottom-fillH); ctx.lineTo(x+L.tubeW-4,L.bottom-fillH); ctx.stroke();
+    if (fillH > 0) {
+      ctx.save(); roundRect(ctx,x+1,L.bottom-fillH,L.tubeW-2,fillH,3); ctx.clip();
+      ctx.fillStyle = kind==='after' ? 'rgba(217,95,26,0.10)' : 'rgba(184,174,168,0.12)';
+      ctx.fillRect(x+1,L.bottom-fillH,L.tubeW-2,fillH); ctx.restore();
+      ctx.strokeStyle = kind==='after' ? 'rgba(217,95,26,0.28)' : 'rgba(160,150,145,0.25)';
+      ctx.beginPath(); ctx.moveTo(x+4,L.bottom-fillH); ctx.lineTo(x+L.tubeW-4,L.bottom-fillH); ctx.stroke();
+    }
   }
+
   function frame(ts){
     if(!last) last=ts; const dt=Math.min(32, ts-last); last=ts;
     ctx.clearRect(0,0,W,H);
     const L=layout();
-    ctx.strokeStyle='#d9d2cd'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(L.padX-10,L.bottom); ctx.lineTo(W-L.padX+10,L.bottom); ctx.stroke();
+
+    // baseline
+    ctx.strokeStyle='#ddd5d0'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(L.padX-10,L.bottom); ctx.lineTo(W-L.padX+10,L.bottom); ctx.stroke();
+
     data.forEach((d,gi)=>{
       const cx=L.padX+gi*L.groupW+L.groupW/2; const x1=cx-L.gap/2-L.tubeW; const x2=cx+L.gap/2;
       drawTube(x1,L,d.before,'before'); drawTube(x2,L,d.after,'after');
-      ctx.fillStyle='#000'; ctx.font='600 11px Inter, Arial, sans-serif'; ctx.textAlign='center';
-      ctx.fillText(d.before+'%', x1+L.tubeW/2, L.top-8);
-      ctx.fillStyle='#d95f1a'; ctx.fillText(d.after+'%', x2+L.tubeW/2, L.top-8);
-      ctx.fillStyle='#6a6562'; ctx.font='500 10px Inter, Arial, sans-serif';
-      ctx.fillText('before', x1+L.tubeW/2, H-10); ctx.fillText('retake', x2+L.tubeW/2, H-10);
+      ctx.font='700 12px Inter, Arial, sans-serif'; ctx.textAlign='center';
+      ctx.fillStyle='#8a847f'; ctx.fillText(d.before+'%', x1+L.tubeW/2, L.top-10);
+      ctx.fillStyle='#d95f1a'; ctx.fillText(d.after+'%', x2+L.tubeW/2, L.top-10);
     });
+
     for(const p of particles){
       if(!p.settled){
         p.vy += 0.12; p.y += p.vy;
-        if(p.y >= p.targetY){ p.y = p.targetY; p.settled=true; }
+        if(p.y >= p.targetY){ p.y = p.targetY; p.vy = 0; p.settled=true; }
       } else {
-        p.y += Math.sin(ts*0.002 + p.x*0.2) * 0.03;
+        p.y += Math.sin(ts*0.002 + p.baseX*0.2) * 0.03;
+        // hover reaction for orange particles
+        if (p.kind === 'after' && mouse.active) {
+          const dx = p.x - mouse.x;
+          const dy = p.y - mouse.y;
+          const dist = Math.sqrt(dx*dx + dy*dy);
+          if (dist < 55) {
+            const force = (1 - dist/55);
+            p.jump = Math.max(p.jump, force * 14);
+            p.vx += (dx / (dist || 1)) * force * 0.8;
+          }
+        }
+        if (p.kind === 'after') {
+          p.y -= p.jump;
+          p.jump *= 0.82;
+          p.x += p.vx;
+          p.vx *= 0.86;
+          // return to base
+          p.x += (p.baseX - p.x) * 0.08;
+          // keep above target
+          if (p.y > p.targetY) p.y += (p.targetY - p.y) * 0.15;
+        }
       }
+
       ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
-      if(p.kind==='after') ctx.fillStyle = (Math.random()>0.985)?'rgba(255,255,255,0.9)':`rgba(217,95,26,${p.alpha})`;
-      else ctx.fillStyle = `rgba(184,174,168,${p.alpha})`;
+      if(p.kind==='after') {
+        const hot = Math.min(1, p.jump/10);
+        ctx.fillStyle = hot > 0.15 ? `rgba(255,255,255,${0.75*hot})` : `rgba(217,95,26,${p.alpha})`;
+        if (hot > 0.15) {
+          // draw orange under white core
+          ctx.fillStyle = `rgba(217,95,26,${p.alpha})`;
+          ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x,p.y,Math.max(0.8,p.r*0.45),0,Math.PI*2);
+          ctx.fillStyle = `rgba(255,245,240,${0.9*hot})`;
+          ctx.fill();
+          continue;
+        }
+      } else {
+        ctx.fillStyle = `rgba(184,174,168,${p.alpha})`;
+      }
       ctx.fill();
     }
+
     for(const f of pour){
       f.t += dt; if(f.t < 0) continue;
       const p=Math.min(1, f.t/f.dur); const ease=p<0.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
@@ -4219,10 +4266,21 @@ try {
         Object.assign(f, makeFlow(x1,x2,L2,d.before,d.after,400+Math.random()*1200));
       }
     }
-    ctx.fillStyle='#000'; ctx.font='600 12px Inter, Arial, sans-serif'; ctx.textAlign='left';
-    ctx.fillText('Evaluator conviction (%)', L.padX-6, 16);
+
     requestAnimationFrame(frame);
   }
+
+  function setMouse(e){
+    const r = canvas.getBoundingClientRect();
+    mouse.x = (e.clientX - r.left) * (W / r.width);
+    mouse.y = (e.clientY - r.top) * (H / r.height);
+    mouse.active = true;
+  }
+  canvas.addEventListener('mousemove', setMouse);
+  canvas.addEventListener('mouseleave', ()=>{ mouse.active=false; mouse.x=-9999; mouse.y=-9999; });
+  canvas.addEventListener('touchmove', (e)=>{ if(e.touches[0]) setMouse(e.touches[0]); }, {passive:true});
+  canvas.addEventListener('touchend', ()=>{ mouse.active=false; });
+
   function start(){ if(started) return; started=true; resize(); seed(); requestAnimationFrame(frame); }
   const io = new IntersectionObserver((entries)=>{ if(entries.some(e=>e.isIntersecting)){ start(); io.disconnect(); } }, {threshold:0.2});
   io.observe(canvas);
