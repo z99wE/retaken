@@ -596,6 +596,19 @@ button{cursor:pointer}
   .sim-grid{grid-template-columns:1fr}
 }
 
+/* busy overlay */
+.busy-bar{position:fixed;top:0;left:0;right:0;height:4px;z-index:200;background:rgba(255,40,45,.12);overflow:hidden}
+.busy-bar i{display:block;height:100%;width:28%;background:var(--red);animation:busy 1s ease-in-out infinite}
+@keyframes busy{0%{transform:translateX(-120%)}100%{transform:translateX(420%)}}
+.busy-overlay{position:fixed;inset:auto 16px 16px auto;z-index:120;background:#fff;border:1px solid var(--hairline);border-radius:10px;padding:12px 14px;box-shadow:0 10px 30px -12px rgba(0,0,0,.2);display:flex;align-items:center;gap:10px;min-width:260px}
+.busy-overlay[hidden]{display:none !important}
+.busy-dot{width:10px;height:10px;border-radius:50%;background:var(--red);animation:pulse 1s ease-in-out infinite;flex:0 0 auto}
+@keyframes pulse{0%,100%{transform:scale(.7);opacity:.4}50%{transform:scale(1);opacity:1}}
+.busy-overlay strong{display:block;font-size:13px;color:var(--ink)}
+.busy-overlay span{display:block;font-size:12px;color:var(--ink-muted);margin-top:2px}
+.busy-progress{margin-top:8px;height:6px;border-radius:999px;background:rgba(0,0,0,.08);overflow:hidden}
+.busy-progress i{display:block;height:100%;width:12%;background:var(--red);border-radius:999px;transition:width .6s ease}
+
 /* toast */
 .toast{
   position:fixed;right:24px;bottom:24px;left:auto;
@@ -693,6 +706,16 @@ button{cursor:pointer}
 </style>
 </head>
 <body>
+<div class="busy-bar" id="busy-bar" hidden><i></i></div>
+<div class="busy-overlay" id="busy-overlay" hidden>
+  <div class="busy-dot"></div>
+  <div style="min-width:0;flex:1">
+    <strong id="busy-title">Working…</strong>
+    <span id="busy-sub">Please wait.</span>
+    <div class="busy-progress"><i id="busy-progress-fill"></i></div>
+    <span id="busy-marketing" style="display:block;font-size:11px;color:var(--ink-muted);margin-top:6px">Preparing your practice room…</span>
+  </div>
+</div>
 
 <div class="boot" id="boot-screen">
   <div class="boot-inner">
@@ -1839,10 +1862,10 @@ button{cursor:pointer}
         </div>
         <div class="grid2">
           <div class="field">
-            <label for="byok-model-provider">Feedback style</label>
+            <label for="byok-model-provider">Provider type</label>
             <select id="byok-model-provider">
               <option value="">Use default</option>
-              <option value="openai">OpenAI-compatible</option>
+              <option value="openai">OpenAI-compatible (OpenAI, OpenRouter, Groq, NaraRouter, etc.)</option>
               <option value="anthropic">Anthropic</option>
               <option value="offline">Practice mode (no key)</option>
             </select>
@@ -1974,6 +1997,47 @@ function toast(message, bad) {
   el.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.hidden = true; }, bad ? 8000 : 4000);
+}
+
+const BUSY_LINES = [
+  "Agents debating your answer…",
+  "Forking a clean practice machine…",
+  "Saving a rewind point…",
+  "Pressure-testing your story…",
+  "Checking proof, numbers, and clarity…",
+  "Simulating the real room…",
+];
+let _busyTimer = null;
+let _busyProgress = 8;
+function showBusy(title, sub) {
+  const b = $("busy-bar"), o = $("busy-overlay");
+  if (b) b.hidden = false;
+  if (o) { o.hidden = false; $("busy-title").textContent = title || "Working…"; $("busy-sub").textContent = sub || "Please wait."; }
+  _busyProgress = 8;
+  const fill = $("busy-progress-fill");
+  const m = $("busy-marketing");
+  if (fill) fill.style.width = _busyProgress + "%";
+  let i = 0;
+  if (m) m.textContent = BUSY_LINES[i % BUSY_LINES.length];
+  clearInterval(_busyTimer);
+  _busyTimer = setInterval(() => {
+    i++;
+    _busyProgress = Math.min(92, _busyProgress + (Math.random()*10 + 4));
+    if (fill) fill.style.width = _busyProgress + "%";
+    if (m) m.textContent = BUSY_LINES[i % BUSY_LINES.length];
+  }, 1200);
+}
+function hideBusy() {
+  const b = $("busy-bar"), o = $("busy-overlay");
+  const fill = $("busy-progress-fill");
+  if (fill) fill.style.width = "100%";
+  clearInterval(_busyTimer);
+  _busyTimer = null;
+  setTimeout(() => {
+    if (b) b.hidden = true;
+    if (o) o.hidden = true;
+    if (fill) fill.style.width = "8%";
+  }, 250);
 }
 
 async function api(path, body) {
@@ -2756,6 +2820,7 @@ $("deal-form").addEventListener("submit", async (e) => {
   btn.disabled = true;
   const backendLabel = VM_LABELS[offer.backend] || "practice space";
   btn.textContent = `Getting your brief ready…`;
+  showBusy("Preparing your brief…", "Reading your materials and building the first evaluator.");
   try {
     const data = await api("/api/start", offer);
     state.lastAnswer = "";
@@ -2772,6 +2837,7 @@ $("deal-form").addEventListener("submit", async (e) => {
   } catch (err) {
     toast(err.message, true);
   } finally {
+    hideBusy();
     btn.disabled = false;
     btn.textContent = "Analyze & prepare my brief";
   }
@@ -2828,6 +2894,7 @@ $("say-form").addEventListener("submit", async (e) => {
   $("log").appendChild(wrap);
   wrap.scrollIntoView({ block: "nearest", behavior: "smooth" });
   runSimPulse("Swarm is evaluating your answer from multiple angles…");
+  showBusy("Evaluating your answer…", "Saving your place and getting the evaluator's reaction.");
 
   try {
     const data = await api("/api/answer", { text });
@@ -2846,6 +2913,7 @@ $("say-form").addEventListener("submit", async (e) => {
     finishSimPulse("Simulation stopped.");
     toast(err.message, true);
   } finally {
+    hideBusy();
     btn.disabled = false;
     input.disabled = false;
     input.focus();
@@ -2857,6 +2925,7 @@ $("rewind-btn").addEventListener("click", async () => {
   btn.disabled = true;
   btn.textContent = "Rewinding…";
   runSimPulse("Rewinding memory… restoring a clean save point.");
+  showBusy("Rewinding…", "Restoring the clean save point before that answer.");
   try {
     const data = await api("/api/rewind", {});
     state.reportDirty = true;
@@ -2875,6 +2944,7 @@ $("rewind-btn").addEventListener("click", async () => {
     finishSimPulse("Rewind failed.");
     toast(err.message, true);
   } finally {
+    hideBusy();
     btn.textContent = "Rewind my last answer";
     if (state.room) $("rewind-btn").disabled = !state.room.can_rewind;
   }
@@ -2998,6 +3068,7 @@ $("focus-form").addEventListener("submit", async (e) => {
   btn.disabled = true;
   btn.textContent = "Running evaluator swarm…";
   runSimPulse("Swarm running: investor, skeptic, finance, champion, operator, coach…");
+  showBusy("Running evaluator swarm…", "Multiple evaluators are testing your answer.");
   const cards = $("focus-cards");
   const swarmNames = ['Investor','Skeptic','Finance','Champion','Operator','Coach','Customer','Risk'];
   cards.innerHTML = swarmNames.map((n,i)=>`<div class="cell"><div class="top"><div><h3>${n}</h3><div class="role">${i<6?'Running now…':'Queued perspective'}</div></div><span class="score-box">${i<6?'…':'·'}</span></div><p class="said">${i<6?'Evaluating your answer from a different angle…':'Standing by.'}</p></div>`).join('');
@@ -3014,6 +3085,7 @@ $("focus-form").addEventListener("submit", async (e) => {
     finishSimPulse("Swarm stopped.");
     toast(err.message, true);
   } finally {
+    hideBusy();
     btn.disabled = false;
     btn.textContent = "Run evaluator swarm";
   }
@@ -3029,6 +3101,7 @@ async function runExport(openView) {
   refreshBtn.disabled = true;
   const orig = btn.textContent;
   btn.textContent = "Building report…";
+  showBusy("Building report…", "Collecting the room, branches, and scorecard.");
   try {
     const data = await api("/api/export", {});
     state.reportDirty = false;
@@ -3039,6 +3112,7 @@ async function runExport(openView) {
   } catch (err) {
     toast(err.message, true);
   } finally {
+    hideBusy();
     btn.disabled = false;
     briefExport.disabled = false;
     refreshBtn.disabled = false;
