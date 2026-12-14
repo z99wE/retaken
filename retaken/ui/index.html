@@ -143,6 +143,15 @@ button{cursor:pointer}
   .particle-chart{height:300px}
   .particle-chart-labels span{font-size:11px}
 }
+
+/* scroll reveal (first time) */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease, transform .7s ease;will-change:opacity,transform}
+.reveal.reveal-fade{transform:none}
+.reveal.reveal-up{transform:translateY(18px)}
+.reveal.visible{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){
+  .reveal{opacity:1 !important;transform:none !important;transition:none !important}
+}
 /* hero */
 .hero{position:relative;overflow:hidden;padding:44px 0 28px;background:#f8f5f4;border-bottom:1px solid var(--hairline)}
 .hero .arc{display:none}
@@ -4334,6 +4343,75 @@ try {
   const io = new IntersectionObserver((entries)=>{ if(entries.some(e=>e.isIntersecting)){ resize(); draw(); io.disconnect(); } }, {threshold:0.05});
   io.observe(c);
   window.addEventListener('resize', ()=>{ clearTimeout(c._rt); c._rt=setTimeout(resize,120); }, {passive:true});
+})();
+
+/* Scroll reveal (first time only) */
+(function(){
+  const selectors = [
+    '.hero-copy > *',
+    '.hero-visual-inner',
+    '.mono-cell',
+    '.sec-head',
+    '.feat-card',
+    '.img-card',
+    '.buyer-card',
+    '.stats-band .stat-item',
+    '.particle-chart-shell',
+    '.format-note',
+    '.footer-grid > *',
+    '.site-footer .footer-brand',
+    '.rail-inner',
+    '.ws-card',
+    '.room-layout > *',
+    '.focus-layout > *',
+    '.report-wrap .sec-head',
+    '.report-wrap .stats-row',
+    '.report-wrap .tools'
+  ];
+  const nodes = Array.from(document.querySelectorAll(selectors.join(',')));
+  nodes.forEach((el, i) => {
+    if (el.classList.contains('reveal')) return;
+    el.classList.add('reveal','reveal-up');
+  });
+  const show = (el) => el.classList.add('visible');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      show(entry.target);
+      io.unobserve(entry.target); // first time only
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  // observe visible ones; hero above fold should appear immediately
+  nodes.forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight * 0.92 && r.bottom > 0) {
+      // stagger slightly for above-the-fold
+      requestAnimationFrame(() => show(el));
+    } else {
+      io.observe(el);
+    }
+  });
+
+  // When navigating between SPA pages, reveal newly shown content
+  const _origNavigate = typeof navigate === 'function' ? navigate : null;
+  if (_origNavigate) {
+    navigate = function(...args){
+      const res = _origNavigate.apply(this, args);
+      requestAnimationFrame(() => {
+        document.querySelectorAll('.reveal:not(.visible)').forEach((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 && r.height === 0) return; // still hidden
+          if (r.top < window.innerHeight * 0.95 && r.bottom > 0) {
+            show(el);
+          } else {
+            io.observe(el);
+          }
+        });
+      });
+      return res;
+    };
+  }
 })();
 </script>
 </body>
