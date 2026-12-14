@@ -557,27 +557,27 @@ button{cursor:pointer}
 /* boot / loading */
 .boot{
   position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;
-  background:var(--boot-bg,#111);color:#fff;transition:opacity .45s ease, visibility .45s ease;
+  background:var(--boot-bg,#f4eeec);color:var(--ink);transition:opacity .45s ease, visibility .45s ease;
 }
 .boot.hidden{opacity:0;visibility:hidden;pointer-events:none}
 .boot-inner{width:min(920px,92vw);display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center}
-.boot-mark{font:700 14px/1 var(--body);letter-spacing:.08em;color:rgba(255,255,255,.7);margin-bottom:14px}
-.boot h1{font:500 56px/1.02 var(--display);color:#fff;margin:0 0 14px}
-.boot p{margin:0;color:rgba(255,255,255,.78);font-size:16px;line-height:24px;max-width:520px}
-.boot-bar{margin-top:22px;height:6px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;max-width:420px}
-.boot-bar i{display:block;height:100%;width:35%;background:var(--boot-accent,#e7ff7a);border-radius:999px;animation:bootrun 1.2s ease-in-out infinite}
+.boot-mark{font:700 18px/1 var(--display);letter-spacing:-.01em;color:var(--red);margin-bottom:14px}
+.boot h1{font:500 56px/1.02 var(--display);color:var(--ink);margin:0 0 14px}
+.boot p{margin:0;color:var(--ink-soft);font-size:16px;line-height:24px;max-width:520px}
+.boot-bar{margin-top:22px;height:6px;border-radius:999px;background:rgba(0,0,0,.08);overflow:hidden;max-width:420px}
+.boot-bar i{display:block;height:100%;width:35%;background:var(--red);border-radius:999px;animation:bootrun 1.2s ease-in-out infinite}
 @keyframes bootrun{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}
-.boot-status{margin-top:12px;font:700 12px/1 var(--body);color:rgba(255,255,255,.72);letter-spacing:.04em}
-.boot-cube-wrap{border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(255,255,255,.04);padding:16px}
-.boot-cube{width:100%;height:320px;display:block;border-radius:8px;background:rgba(0,0,0,.18)}
+.boot-status{margin-top:12px;font:700 12px/1 var(--body);color:var(--ink-muted);letter-spacing:.02em}
+.boot-cube-wrap{border:1px solid var(--hairline);border-radius:12px;background:#fff;padding:16px;box-shadow:0 10px 30px -18px rgba(0,0,0,.18)}
+.boot-cube{width:100%;height:320px;display:block;border-radius:8px;background:var(--cream)}
 .boot-legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.boot-pill{padding:6px 10px;border-radius:999px;font:700 11px/1 var(--body);background:rgba(255,255,255,.1);color:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.12)}
-.boot-pill.on{background:var(--boot-accent,#e7ff7a);color:#111;border-color:transparent}
+.boot-pill{padding:6px 10px;border-radius:999px;font:700 11px/1 var(--body);background:#fff;color:var(--ink-muted);border:1px solid var(--hairline)}
+.boot-pill.on{background:var(--lime);color:#111;border-color:transparent}
 
 /* sim panel */
 .sim-card{border:1px solid var(--hairline);border-radius:var(--r);padding:16px;background:var(--cream);display:flex;flex-direction:column;gap:10px}
 .sim-card h3{font-size:16px;line-height:22px;font-weight:700}
-.sim-canvas{width:100%;height:220px;display:block;border-radius:6px;background:#111}
+.sim-canvas{width:100%;height:220px;display:block;border-radius:6px;background:var(--cream);border:1px solid var(--hairline)}
 .sim-radar{width:100%;height:220px;display:block;border-radius:6px;background:#fff;border:1px solid var(--hairline)}
 .sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .sim-meta{font-size:12px;line-height:18px;color:var(--ink-muted)}
@@ -710,7 +710,7 @@ button{cursor:pointer}
     </div>
     <div class="boot-cube-wrap">
       <canvas class="boot-cube" id="boot-cube" width="900" height="640"></canvas>
-      <div class="sim-meta" style="color:rgba(255,255,255,.68);margin-top:10px">Simulation preview: agents exploring your scenario from different angles.</div>
+      <div class="sim-meta" style="color:var(--ink-muted);margin-top:10px">Simulation preview: agents exploring your scenario from different angles.</div>
     </div>
   </div>
 </div>
@@ -3345,17 +3345,19 @@ $("byok-form").addEventListener("submit", async (e) => {
 
 /* ----------------------------------------------------------- boot / visuals */
 const BOOT_COLORS = [
-  {bg:'#0b1020', accent:'#e7ff7a'},
-  {bg:'#1a1033', accent:'#ff8bd2'},
-  {bg:'#10261b', accent:'#7dffb2'},
-  {bg:'#2a140f', accent:'#ffd36e'},
-  {bg:'#0f2233', accent:'#7dd3ff'},
-  {bg:'#231a10', accent:'#ff9f7a'},
+  {bg:'#f4eeec', accent:'#ff282d', ink:'#000000', soft:'#444639', panel:'#ffffff'},
+  {bg:'#ffffff', accent:'#ff282d', ink:'#000000', soft:'#444639', panel:'#f4eeec'},
+  {bg:'#f4eeec', accent:'#000000', ink:'#000000', soft:'#444639', panel:'#fffaf8'},
 ];
 function pickBootColor(){
   const c = BOOT_COLORS[Math.floor(Math.random()*BOOT_COLORS.length)];
   const el = document.getElementById('boot-screen');
-  if (el){ el.style.setProperty('--boot-bg', c.bg); el.style.setProperty('--boot-accent', c.accent); el.style.background = `radial-gradient(1200px 700px at 20% 10%, ${c.accent}22, transparent 60%), ${c.bg}`; }
+  if (el){
+    el.style.setProperty('--boot-bg', c.bg);
+    el.style.setProperty('--boot-accent', c.accent);
+    el.style.setProperty('--boot-ink', c.ink);
+    el.style.background = c.bg;
+  }
   return c;
 }
 const _bootColor = pickBootColor();
@@ -3384,14 +3386,14 @@ function drawCube(canvas, opts={}){
     [-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]
   ].map(v=>v.map(n=>n*95));
   const faces = [
-    [0,1,2,3,'#ff282d'],[4,5,6,7,'#e7ff7a'],[0,1,5,4,'#7dd3ff'],[2,3,7,6,'#ff8bd2'],[1,2,6,5,'#7dffb2'],[0,3,7,4,'#ffd36e']
+    [0,1,2,3,'#ff282d'],[4,5,6,7,'#e7ff7a'],[0,1,5,4,'#000000'],[2,3,7,6,'#ff282d'],[1,2,6,5,'#c4b9b3'],[0,3,7,4,'#444639']
   ];
   function frame(){
     if(!running) return;
     t += 0.016;
     ctx.clearRect(0,0,W,H);
     // background grid
-    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.strokeStyle = 'rgba(0,0,0,0.05)';
     ctx.lineWidth = 1;
     for(let i=0;i<W;i+=40){ ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,H); ctx.stroke(); }
     for(let j=0;j<H;j+=40){ ctx.beginPath(); ctx.moveTo(0,j); ctx.lineTo(W,j); ctx.stroke(); }
@@ -3403,10 +3405,13 @@ function drawCube(canvas, opts={}){
       const z = Math.sin(d.a+d.phase)*d.r;
       const y = Math.sin(t*0.8 + d.phase)*40;
       const [px,py,pf] = project(x,y,z);
-      ctx.beginPath(); ctx.fillStyle = i%3===0 ? (_bootColor.accent||'#e7ff7a') : 'rgba(255,255,255,0.55)';
+      const dotColor = i%3===0 ? '#ff282d' : (i%3===1 ? '#000000' : '#8f8882');
+      ctx.beginPath(); ctx.fillStyle = dotColor;
+      ctx.globalAlpha = i%3===0 ? 0.9 : 0.35;
       ctx.arc(px,py, 2.2*pf+0.8, 0, Math.PI*2); ctx.fill();
+      ctx.globalAlpha = 1;
       if (i < agents.length && i % 2 === 0){
-        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.fillStyle = 'rgba(37,32,30,0.55)';
         ctx.font = '10px Inter, sans-serif';
         ctx.fillText(agents[i], px+6, py-6);
       }
@@ -3434,13 +3439,13 @@ function drawCube(canvas, opts={}){
       ctx.fill(); ctx.stroke();
     });
     // vertices
-    projected.forEach(p=>{ ctx.beginPath(); ctx.fillStyle='rgba(255,255,255,0.8)'; ctx.arc(p[0],p[1],2.2,0,Math.PI*2); ctx.fill(); });
+    projected.forEach(p=>{ ctx.beginPath(); ctx.fillStyle='rgba(0,0,0,0.55)'; ctx.arc(p[0],p[1],2.2,0,Math.PI*2); ctx.fill(); });
 
     // center label
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    ctx.font = '700 13px Inter, sans-serif';
+    ctx.fillStyle = 'rgba(0,0,0,0.7)';
+    ctx.font = '700 12px Inter, sans-serif';
     ctx.textAlign='center';
-    ctx.fillText(opts.label || 'SIMULATING', W/2, H-18);
+    ctx.fillText(opts.label || 'Live simulation', W/2, H-18);
     ctx.textAlign='start';
 
     requestAnimationFrame(frame);
@@ -3510,9 +3515,9 @@ let _simCube = null;
 let _focusCube = null;
 function ensureSimCube(){
   const c = document.getElementById('sim-cube');
-  if (c && !_simCube) { _simCube = drawCube(c, {label:'LIVE SIMULATION', agents:['Investor','Skeptic','Finance','Champion','Hiring Mgr','Coach','Peer','Bar raiser']}); }
+  if (c && !_simCube) { _simCube = drawCube(c, {label:'Live simulation', agents:['Investor','Skeptic','Finance','Champion','Hiring Mgr','Coach','Peer','Bar raiser']}); }
   const fc = document.getElementById('focus-cube');
-  if (fc && !_focusCube) { _focusCube = drawCube(fc, {label:'SWARM SIMULATION', agents:['Investor','Skeptic','Finance','Champion','Hiring Mgr','Coach','Peer','Bar raiser']}); }
+  if (fc && !_focusCube) { _focusCube = drawCube(fc, {label:'Swarm simulation', agents:['Investor','Skeptic','Finance','Champion','Hiring Mgr','Coach','Peer','Bar raiser']}); }
   // default radar if empty
   ['sim-radar','focus-radar'].forEach(id=>{
     const r=document.getElementById(id);
@@ -3555,7 +3560,7 @@ function finishSimPulse(label){
 }
 
 /* ----------------------------------------------------------- boot */
-const _bootCubeAnim = drawCube(document.getElementById('boot-cube'), {label:'AGENTS WARMING UP', agents:['Investor','Skeptic','Finance','Champion','Hiring Mgr','Coach','Peer','Recruiter']});
+const _bootCubeAnim = drawCube(document.getElementById('boot-cube'), {label:'Agents warming up', agents:['Investor','Skeptic','Finance','Champion','Hiring Mgr','Coach','Peer','Recruiter']});
 (function bootStatus(){
   const msgs = ['Warming up evaluators…','Loading simulation space…','Preparing rewind points…','Ready.'];
   let i=0; const el=document.getElementById('boot-status');
