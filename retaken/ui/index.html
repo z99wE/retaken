@@ -751,12 +751,6 @@ button{cursor:pointer}
   </div>
 </div>
 
-<div class="promo-strip" id="promo-strip">
-  <div class="inner promo-strip-inner">
-    <span><strong>Practice before it counts.</strong> Build your brief, test your answer, retake the bad one.</span>
-    <a href="/deal" data-route="/deal" class="promo-strip-link">Start a practice →</a>
-  </div>
-</div>
 <header class="nav">
   <div class="inner">
     <div class="nav-left">
@@ -2024,8 +2018,6 @@ function navigate(target, options = {}) {
 
   const isWorkspace = ["deal", "brief", "room", "focus", "report"].includes(page);
   $("workspace-rail").hidden = !isWorkspace;
-  const promo = document.getElementById('promo-strip');
-  if (promo) promo.hidden = isWorkspace;
   document.body.classList.toggle('workspace-mode', isWorkspace);
   const footer = document.querySelector('.site-footer');
   if (footer) footer.hidden = isWorkspace;
