@@ -1776,7 +1776,7 @@ button{cursor:pointer}
         <div id="byok-pane-archil">
           <div class="grid2">
             <div class="field">
-              <label for="byok-archil-key">Hosted space access key (Archil, optional)</label>
+              <label for="byok-archil-key">Hosted practice space API key (optional)</label>
               <div class="key-input-wrap">
                 <input id="byok-archil-key" type="password" autocomplete="off" placeholder="Paste key if you have one">
                 <button class="btn ghost xs toggle-vis" data-target="byok-archil-key" type="button">Show</button>
@@ -1848,7 +1848,7 @@ button{cursor:pointer}
             </select>
           </div>
           <div class="field">
-            <label for="byok-model-key">AI key (OpenAI-compatible / NaraRouter)</label>
+            <label for="byok-model-key">AI feedback API key (OpenAI-compatible)</label>
             <div class="key-input-wrap">
               <input id="byok-model-key" type="password" autocomplete="off" placeholder="Paste your key">
               <button class="btn ghost xs toggle-vis" data-target="byok-model-key" type="button">Show</button>
@@ -1865,6 +1865,10 @@ button{cursor:pointer}
             <input id="byok-model-name" placeholder="Leave blank for default">
           </div>
         </div>
+        <div class="field" style="margin-top:10px">
+          <label for="byok-api-docs">API docs / notes (optional)</label>
+          <input id="byok-api-docs" placeholder="Paste API docs link or notes (helps you remember the setup)">
+        </div>
       </div>
 
       <div class="byok-result" id="byok-check-result" hidden></div>
@@ -1874,7 +1878,7 @@ button{cursor:pointer}
         <button class="btn ghost sm" id="byok-test-btn" type="button">Test connection</button>
         <button class="btn ghost sm" id="byok-clear-btn" type="button">Clear saved settings</button>
       </div>
-      <button class="btn primary sm" id="byok-save-btn" type="submit">Save for this session</button>
+      <button class="btn primary sm" id="byok-save-btn" type="submit">Connect &amp; apply</button>
     </div>
   </form>
 </dialog>
@@ -3193,6 +3197,7 @@ function populateByokDialog() {
   set("byok-model-key", b.model_key);
   set("byok-model-base", b.model_base);
   set("byok-model-name", b.model_name);
+  set("byok-api-docs", b.api_docs);
   const res = $("byok-check-result"); if (res) res.hidden = true;
   syncByokPanes();
 }
@@ -3215,6 +3220,7 @@ function readByokDialog() {
     model_key: get("byok-model-key"),
     model_base: get("byok-model-base"),
     model_name: get("byok-model-name"),
+    api_docs: get("byok-api-docs"),
   };
 }
 
@@ -3357,13 +3363,40 @@ $("byok-form").addEventListener("submit", async (e) => {
   saveByok(next);
   const own = $("f-own-vm-url");
   if (own && next.vm_url) own.value = next.vm_url;
-  closeByok();
+
+  const btn = $("byok-save-btn");
+  const out = $("byok-check-result");
+  btn.disabled = true;
+  btn.textContent = "Connecting…";
+  out.hidden = false;
+  out.innerHTML = '<div>Saving keys…</div><div style="margin-top:4px">Testing connection…</div>';
+  runSimPulse("Connecting your setup and checking keys…");
   try {
-    const s = await api("/api/status");
-    paintStatus(s);
-    toast("Connection settings applied for this browser session.");
+    const res = await api("/api/byok/check", {});
+    if (res.status) paintStatus(res.status);
+    const a = res.archil || {};
+    const h = res.http_vm || {};
+    const m = res.model || {};
+    const selVm = $("byok-vm-provider").value || res.vm_provider || "local";
+    let vmLine = "Practice space: ready on this device.";
+    if (selVm === "http") vmLine = h.ok ? "Custom connection: connected." : (h.configured ? `Custom connection: ${h.error || "could not connect"}` : "Custom connection: add an address.");
+    else if (selVm === "docker") vmLine = (res.docker||{}).ok ? "Your computer: connected." : "Your computer: not available.";
+    else if (selVm === "archil" || a.configured) vmLine = a.ok ? "Hosted practice space: connected." : (a.configured ? `Hosted practice space: ${a.error || "could not connect"}` : "Hosted practice space: no API key set.");
+    const mLine = m.ok ? "AI feedback: ready." : (m.configured ? `AI feedback: ${m.error || "could not connect"}` : "AI feedback: practice mode (no key).");
+    out.innerHTML = `<div>${esc(vmLine)}</div><div style="margin-top:4px">${esc(mLine)}</div><div style="margin-top:8px;color:#355000;font-weight:700">Connected. Moving you to setup…</div>`;
+    finishSimPulse("Connection checked.");
+    toast("Connection settings applied.");
+    await new Promise(r=>setTimeout(r, 900));
+    closeByok();
+    navigate("deal");
+    const sb = $("start-btn"); if (sb) { sb.scrollIntoView({block:"center", behavior:"smooth"}); }
   } catch (err) {
+    finishSimPulse("Connection check failed.");
+    out.textContent = "Could not connect: " + err.message;
     toast(err.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Connect & apply";
   }
 });
 
